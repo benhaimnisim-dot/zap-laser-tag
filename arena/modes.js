@@ -8,9 +8,10 @@ export const MODES = {
   waves: { name: "גלים", text: "כולם יחד נגד שישה גלים של יצורים. באחרון מחכה ענק.", team: true, together: true, bots: 5, ms: 420000 },
   race: { name: "מרוץ אופנועים", text: "שלוש הקפות בעמק, דרך השערים. מותר לירות ולנגוח.", map: "valley", bots: 5, ms: 300000 },
   gun: { name: "מרוץ נשקים", text: "כל שני חיסולים מביאים נשק חדש. עשרה חיסולים מנצחים.", bots: 4 },
+  story: { name: "סיפור", text: "", team: true, together: true, hidden: true, bots: 0, ms: 1200000 },
   ffa: { name: "כל אחד לבד", text: "מי שמפיל הכי הרבה מנצח.", bots: 3 },
 };
-export const cleanMode = (m) => (Object.hasOwn(MODES, m) ? m : "ffa");
+export const cleanMode = (m) => (Object.hasOwn(MODES, m) && !MODES[m].hidden ? m : "ffa");
 
 // ---------- the hill ----------
 export const HILL = { goal: 90, stay: 35000, r: 4.5 };
@@ -66,6 +67,7 @@ export const rungOf = (kills) => Math.min(LADDER.guns.length - 1, Math.floor(kil
 
 /** Has somebody already won? rows: the score table. */
 export function decided(mode, host, rows, now, people) {
+  if (mode === "story") return !!host.story;
   if (mode === "flag") return Math.max(...host.caps) >= FLAG.goal;
   if (mode === "hill") return Math.max(...host.caps) >= HILL.goal;
   if (mode === "gun") return rows.some((r) => r.kills >= ladderGoal);
@@ -77,11 +79,12 @@ export function decided(mode, host, rows, now, people) {
 export function order(mode, host, rows) {
   const list = rows.map((r) => ({ ...r, points: Math.floor(host?.takes?.[r.id] || 0) }));
   if (mode === "race") { const at = (r) => { const i = host.done?.indexOf(r.id) ?? -1; return i < 0 ? 99 : i; }; list.sort((a, b) => at(a) - at(b) || b.points - a.points); }
-  if (mode === "waves") return list.filter((r) => !r.bot);
+  if (mode === "waves" || mode === "story") return list.filter((r) => !r.bot);
   return list;
 }
 /** Who won: { sum, won, tie } as seen by one player. */
 export function resultFor(mode, host, rows, id, team) {
+  if (mode === "story") return { won: host.story === "won", tie: false };
   if (mode === "waves") return { won: host.wave > WAVES.last, tie: false };
   if (MODES[mode].team) { const sum = mode === "flag" || mode === "hill" ? host.caps.map((v) => Math.floor(v)) : [0, 1].map((t) => rows.filter((r) => r.team === t).reduce((n, r) => n + r.kills, 0)); return { sum, won: sum[team] > sum[1 - team], tie: sum[0] === sum[1] }; }
   return { won: rows[0]?.id === id && (rows[0].kills > 0 || rows[0].points > 0), tie: false };

@@ -1,6 +1,7 @@
 // Who is in the room, who hosts it, the clock, the teams and the health records.
 // No drawing or network here: `send` carries messages out, `receive` takes them in.
 import { MODES, cleanMode, decided, order, resultFor, livesFor } from "./modes.js?v=10";
+import { crewOf } from "./story.js?v=10";
 import { MATCH, Fighter, cleanSummary, table, maxHpFor, BEASTS, HATS, MASKS, CAPES, SHIELDS, GUNS, PAINTS, BIKES } from "./rules.js?v=10";
 
 const BEAT = 900, LOST = 7000, GONE = 25000, RESEND = 260, GIVE_UP = 5000, SETTLE = 1600;
@@ -32,7 +33,7 @@ export class Room {
   /** Everybody together against computer players. */
   get together() { return !this.open && !!MODES[this.cfg?.mode]?.together; }
   /** Where it is played: some modes have a place of their own. */
-  get map() { return this.open ? this.cfg.map : MODES[this.cfg?.mode]?.map || this.cfg?.map; }
+  get map() { return this.story ? this.story.map : this.open ? this.cfg.map : MODES[this.cfg?.mode]?.map || this.cfg?.map; }
   get length() { return this.open ? 864e5 : MODES[this.cfg?.mode]?.ms || MATCH.ms; }
   get flagged() { return !this.open && this.cfg?.mode === "flag"; }
   get open() { return this.cfg?.map === "valley" || this.cfg?.map === "base"; }
@@ -64,7 +65,7 @@ export class Room {
   start(now, rand) {
     if (!this.isHost) return;
     const h = this.host, people = 1 + this.others.size; h.phase = "play"; h.round++; h.seed = 1 + Math.floor((rand || Math.random)() * 1e6); h.final = null; h.flags = null; h.caps = [0, 0]; h.takes = {}; h.zone = null; h.done = []; h.firstAt = 0; h.wave = 1; h.size = people; h.lives = livesFor(people);
-    h.bots = makeBots(this.cfg.map === "base" ? 0 : this.open ? 9 : this.together ? 7 : Math.max(0, Math.min(MATCH.seats - people, h.cfg.bots)), this.roster().map((p) => p.name), rand);
+    h.story = null; h.bots = this.story ? crewOf(this.story) : makeBots(this.cfg.map === "base" ? 0 : this.open ? 9 : this.together ? 7 : Math.max(0, Math.min(MATCH.seats - people, h.cfg.bots)), this.roster().map((p) => p.name), rand);
     this.balance(); this.end = now + this.length + MATCH.countdownMs; this.enter(now); this.beat(true, now);
   }
   finish(now) { if (this.isHost && this.phase === "play") { this.host.phase = "end"; this.settle = now + SETTLE; this.beat(true, now); this.on("end"); } }

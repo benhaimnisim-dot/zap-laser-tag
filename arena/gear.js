@@ -74,6 +74,8 @@ export function addHat(b, id, glow) {
     dome("flat", 0x3a332b, 0.218, 1, 1.6); band(0xe3b23c, 0.014); for (const s of [-1, 1]) b.add("flat", 0xe9dcc0, sweep((t) => [s * (0.18 + Math.sin(t * 2) * 0.17), y + 0.06 + t * t * 0.3, -0.02 - t * 0.04], (t) => 0.05 * (1 - t * 0.9), 14, 10)); b.add("glow", glow, ball(0.026, 12, 8), 0, y + 0.1, -0.212);
   } else if (id === "king") {
     b.add("flat", 0xd9dde0, tube(0.2, 0.192, 0.07, 30), 0, y + 0.085, 0.012); for (let i = 0; i < 6; i++) { const a = i * 1.047; b.add("glow", i % 2 ? 0x35d6ff : 0xff5a4a, new T.ConeGeometry(0.036, 0.2, 5), Math.sin(a) * 0.19, y + 0.21, 0.012 - Math.cos(a) * 0.19); }
+  } else if (id === "core") {
+    b.add("glow", 0x2ff5e0, ring(0.215, 0.011, 40).rotateX(H), 0, y + 0.1, 0.012, 0.05); b.add("flat", 0x2a2f36, ring(0.212, 0.02, 40).rotateX(H), 0, y + 0.06, 0.012, 0.05); for (let i = 0; i < 7; i++) { const a = i * 0.898, k = i % 2 ? 0.7 : 1; b.add("glow", i % 2 ? 0x8ffff2 : 0x2ff5e0, new T.IcosahedronGeometry(0.045 * k), Math.sin(a) * 0.2, y + 0.24 + (i % 2 ? 0 : 0.05), 0.012 - Math.cos(a) * 0.2, 0, a, 0, [0.6, 2.1, 0.6]); }
   } else if (id === "crown") {
     b.add("flat", 0xf0b93a, tube(0.2, 0.192, 0.065, 30), 0, y + 0.085, 0.012); for (let i = 0; i < 9; i++) { const a = i * 0.698; b.add("flat", 0xffcf55, new T.ConeGeometry(0.042, 0.13 + (i % 3 ? 0 : 0.04), 5), Math.sin(a) * 0.194, y + 0.175, 0.012 - Math.cos(a) * 0.194); b.add("glow", i % 2 ? 0xff4a5e : 0x4fd8ff, ball(0.017, 8, 6), Math.sin(a) * 0.203, y + 0.085, 0.012 - Math.cos(a) * 0.203); }
   }

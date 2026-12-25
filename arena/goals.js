@@ -3,6 +3,7 @@ import * as T from "./lib/three.js?v=10";
 import { HILL, hillsOf, stepHill, RACE, GATES, stepRace, WAVES, waveOf, livesFor, crowdOf, LADDER, ladderGoal, rungOf } from "./modes.js?v=10";
 import { Arsenal, GUNS } from "./rules.js?v=10";
 import { seeded } from "./build.js?v=10";
+import { Saga } from "./saga.js?v=10";
 import { sign } from "./flags.js?v=10";
 
 const css = (c) => "#" + new T.Color(c).getHexString(), glow = (color, o) => new T.MeshBasicMaterial({ color, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide });
@@ -83,4 +84,4 @@ class Ladder {
   text(rows, i) { return `מקום ${i + 1} · ${rows[i]?.kills || 0} מתוך ${ladderGoal}`; }
 }
 
-export const makeGoal = (b, colors) => (b.room.open ? null : { hill: () => new Hill(b, colors), race: () => new Race(b), waves: () => new Waves(b), gun: () => new Ladder(b) }[b.room.cfg.mode]?.() || null);
+export const makeGoal = (b, colors) => (b.room.open ? null : { hill: () => new Hill(b, colors), race: () => new Race(b), waves: () => new Waves(b), gun: () => new Ladder(b), story: () => new Saga(b) }[b.room.cfg.mode]?.() || null);

@@ -94,5 +94,17 @@ test("daily gifts grow day after day and start over after a break", async () => 
   const { giftOf, GIFTS, missionsOf, MISSIONS, TROPHIES } = await import("../arena/prizes.js"), rules = await import("../arena/rules.js");
   assert.deepEqual(giftOf(undefined, 20261231), { row: 0, coins: GIFTS[0] }); assert.equal(giftOf({ day: 20261231, row: 1 }, 20270101).row, 2); assert.equal(giftOf({ day: 20261230, row: 5 }, 20270101).row, 0); assert.equal(giftOf({ day: 20270101, row: 1 }, 20270101), null);
   for (let d = 20260101; d < 20260129; d++) { const m = missionsOf(d); assert.equal(new Set(m).size, 3); assert.ok(m.every((id) => MISSIONS[id])); }
-  const lists = { hat: rules.HATS, mask: rules.MASKS, cape: rules.CAPES, paint: rules.PAINTS, bike: rules.BIKES }; for (const [id, t] of Object.entries(TROPHIES)) if (t.item) { const [s, k] = t.item.split(":"); assert.equal(lists[s][k]?.prize, id); } for (const l of Object.values(lists)) for (const it of Object.values(l)) if (it.prize) assert.ok(TROPHIES[it.prize]?.item);
+  const lists = { hat: rules.HATS, mask: rules.MASKS, cape: rules.CAPES, paint: rules.PAINTS, bike: rules.BIKES }; for (const [id, t] of Object.entries(TROPHIES)) if (t.item) { const [s, k] = t.item.split(":"); assert.equal(lists[s][k]?.prize, id); } for (const l of Object.values(lists)) for (const it of Object.values(l)) if (it.prize) assert.ok(TROPHIES[it.prize]?.item || /^tale[1-4]$/.test(it.prize));
+});
+test("the story opens one mission after another and gives each star once", async () => {
+  const S = await import("../arena/story.js"), rules = await import("../arena/rules.js"), mine = { owned: {} }; assert.equal(S.TALES.length, 12); assert.equal(new Set(S.TALES.map((m) => m.id)).size, 12);
+  assert.equal(S.isOpen("1a", {}), true); assert.equal(S.isOpen("1b", {}), false); const [a, , c] = S.TALES;
+  assert.deepEqual(S.keepTale(mine, a, S.bitsFor(a, 2, a.par + 1)), { stars: 1, coins: 70, item: null }); assert.equal(S.isOpen("1b", mine.story), true); assert.deepEqual(S.keepTale(mine, a, 7), { stars: 2, coins: 100, item: null }); assert.deepEqual(S.keepTale(mine, a, 1), { stars: 0, coins: 0, item: null }); assert.equal(S.starCount(mine.story), 3); assert.equal(S.nextTale(mine.story).id, "1b");
+  assert.equal(S.keepTale(mine, c, 1).item, "paint:core"); assert.equal(S.keepTale(mine, c, 1).item, null);
+  const lists = { hat: rules.HATS, cape: rules.CAPES, paint: rules.PAINTS, bike: rules.BIKES }; for (const q of S.CHAPTERS) { const [s, k] = q.prize.split(":"); assert.equal(lists[s][k].prize, "tale" + q.id); }
+  for (const m of S.TALES) { const crew = S.crewOf(m); assert.equal(crew.filter((p) => p.id.startsWith("bot")).length, 7); for (const s of m.steps) { for (const [who] of [...(s.say || []), ...(s.end || [])]) assert.ok(S.VOICES[who]); if (s.do === "beat") assert.ok(s.crowd <= 6); } assert.equal(!!m.boss, m.steps.some((s) => s.do === "boss")); }
+});
+test("in the story the boss waits for its turn and no more creatures come than are needed", async () => {
+  const { taleOf, comesOut } = await import("../arena/story.js"), m = taleOf("1c"), out = (step, got, extra) => [0, 1, 2, 3, 4, 5, 6].filter((i) => comesOut(m, step, i, got, extra));
+  assert.deepEqual(out(m.steps[0], 0), [1, 2, 3]); assert.deepEqual(out(m.steps[0], 4), [1]); assert.deepEqual(out(m.steps[1], 0), [0, 1]); assert.deepEqual(out(m.steps[1], 0, 2), [0, 1, 2, 3]); assert.ok(!out(m.steps[1], 1).includes(0));
 });

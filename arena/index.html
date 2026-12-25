@@ -35,6 +35,7 @@
   <div id="slot"></div>
   <div class="deck rise">
     <button id="fight" class="big shine">קרב</button>
+    <button id="taleOpen" class="tile tale"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></svg><span><b>סיפור</b><small id="taleNext"></small></span><em id="taleCount"></em></button>
     <div class="pair"><button id="quick" class="tile"><svg class="ico" viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 8-12h-6z"/></svg>קרב מהיר</button><button id="train" class="tile"><svg class="ico" viewBox="0 0 24 24"><path d="m2 19 6-11 4 7 3-5 7 9z"/><circle cx="17" cy="5" r="2"/></svg>עולם פתוח</button></div>
     <div class="dock"><button id="gear"><svg class="ico" viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></svg>ציוד</button><button id="clanOpen"><svg class="ico" viewBox="0 0 24 24"><path d="M5 22V3m0 1c5-3 8 3 14 0v10c-6 3-9-3-14 0"/></svg>קלאן</button><button id="prizesOpen"><svg class="ico" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3c0 4 2 6 4 6m10-6h4c0 4-2 6-4 6m-5 3v4m-4 3h8"/></svg>פרסים</button></div></div>
 </section>
@@ -44,6 +45,8 @@
   <div class="sheet"><div id="slots" class="slots"></div><div id="items" class="items"></div>
     <p id="itemText"></p><button id="buy" class="big"></button></div>
 </section>
+
+<section id="story" class="screen"><div class="purse"><button id="taleBack" class="soft small">חזרה</button><span id="taleStars" class="pill"></span></div><div id="taleBox"></div></section>
 
 <section id="search" class="screen"><div class="sheet"><h2>קרב מהיר</h2><p id="searchText"></p><p>משחקים עם מי שמחובר עכשיו. אם אין אף אחד, משחקים עם שחקני מחשב עד שמישהו מצטרף.</p><button id="searchBack" class="link">ביטול</button></div></section>
 
@@ -70,6 +73,7 @@
     <button id="menu" data-tap aria-label="תפריט"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
     <button id="mic" data-tap aria-label="מיקרופון" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <div id="top"><div id="clock">4:00</div><div id="score"></div></div><div id="feed"></div><div id="big"></div>
+    <div id="radio" hidden><img alt=""><p><b></b><span></span></p></div>
     <div id="life"><strong id="hpnum">100</strong><div class="hp"><i id="hpbar"></i><i id="absorb"></i></div></div>
     <div id="pad"><button data-do="fire" id="fire" aria-label="ירי"><b id="ammo">14</b><small id="gun"></small></button>
       <button data-do="jump" id="jump" aria-label="קפיצה"><svg viewBox="0 0 24 24"><path d="M12 19V6m-6 6 6-6 6 6"/></svg></button>
@@ -91,7 +95,7 @@
     <button id="quit" class="link">יציאה</button></div></div>
 </section>
 
-<section id="end" class="screen"><div class="sheet tall"><h2 id="result"></h2><p id="resultText"></p><div id="gain"></div><div id="table"></div>
+<section id="end" class="screen"><div class="sheet tall"><h2 id="result"></h2><p id="resultText"></p><div id="gain"></div><div id="starList"></div><div id="table"></div>
   <button id="again" class="big">קרב נוסף</button><button class="leave link">יציאה</button></div></section>
 
 <script src="../lib/mqtt.min.js"></script>

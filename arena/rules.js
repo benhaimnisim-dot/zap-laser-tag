@@ -35,11 +35,11 @@ export function stepFlags(game, bases, men, now) {
 }
 /** Colours for the light of every gun. */
 export const PAINTS = {
-  none: { name: "צבע מקורי", price: 0 }, ice: { name: "קרח", price: 150, color: 0x7fdcff }, lime: { name: "ליים", price: 150, color: 0xb6ff3d }, rose: { name: "ורוד", price: 250, color: 0xff5fb8 }, violet: { name: "סגול", price: 350, color: 0x9a6bff }, sun: { name: "שמש", price: 600, color: 0xffd23d }, white: { name: "אור לבן", prize: "elite", color: 0xffffff },
+  none: { name: "צבע מקורי", price: 0 }, ice: { name: "קרח", price: 150, color: 0x7fdcff }, lime: { name: "ליים", price: 150, color: 0xb6ff3d }, rose: { name: "ורוד", price: 250, color: 0xff5fb8 }, violet: { name: "סגול", price: 350, color: 0x9a6bff }, sun: { name: "שמש", price: 600, color: 0xffd23d }, white: { name: "אור לבן", prize: "elite", color: 0xffffff }, core: { name: "אור הליבה", prize: "tale1", color: 0x2ff5e0 },
 };
 export const BIKES = {
   street: { name: "רחוב", price: 0, color: 0x9b2f2a, glow: 0xffb52e, way: "street" }, dune: { name: "דיונה", price: 300, color: 0xd9a441, glow: 0xfff0c0, way: "off" }, chopper: { name: "צ׳ופר", price: 500, color: 0x23262b, glow: 0xff6a1f, way: "long" },
-  neon: { name: "ניאון", price: 800, color: 0x173a4a, glow: 0x35f5dc, way: "street" }, ghost: { name: "רוח", price: 1100, color: 0xd9dde0, glow: 0x9a6bff, way: "long" }, champ: { name: "אלוף המרוצים", prize: "racer", color: 0xd8a21f, glow: 0xfff3b0, way: "street" },
+  neon: { name: "ניאון", price: 800, color: 0x173a4a, glow: 0x35f5dc, way: "street" }, ghost: { name: "רוח", price: 1100, color: 0xd9dde0, glow: 0x9a6bff, way: "long" }, champ: { name: "אלוף המרוצים", prize: "racer", color: 0xd8a21f, glow: 0xfff3b0, way: "street" }, night: { name: "רוכב הלילה", prize: "tale3", color: 0x14161c, glow: 0x2ff5e0, way: "long" },
 };
 export const NITRO_MS = 2200;
 /** What a hit can leave behind, besides damage. */
@@ -61,7 +61,7 @@ export const BLASTS = [{ color: GUNS.boom.color, splash: GUNS.boom.splash, damag
 export const HATS = {
   none: { name: "בלי כובע", price: 0 }, cap: { name: "מצחייה", price: 80 }, bandana: { name: "בנדנה", price: 120 }, beret: { name: "כומתה", price: 150 }, boonie: { name: "כובע רחב", price: 200 },
   helmet: { name: "קסדה", price: 300 }, samurai: { name: "קסדת סמוראי", price: 600 }, halo: { name: "הילה", price: 800 }, crown: { name: "כתר", price: 1200 },
-  headset: { name: "אוזניות", price: 220 }, spikes: { name: "קוצים", price: 380 }, wizard: { name: "כובע קוסם", price: 550 }, horn: { name: "קסדת הצייד", prize: "hunter" }, king: { name: "כתר הגבעה", prize: "king" },
+  headset: { name: "אוזניות", price: 220 }, spikes: { name: "קוצים", price: 380 }, wizard: { name: "כובע קוסם", price: 550 }, horn: { name: "קסדת הצייד", prize: "hunter" }, king: { name: "כתר הגבעה", prize: "king" }, core: { name: "כתר הליבה", prize: "tale4" },
 };
 export const MASKS = {
   none: { name: "בלי מסכה", price: 0 }, half: { name: "מסכת צללים", price: 0 }, gas: { name: "מסכת אוויר", price: 180 }, visor: { name: "משקף", price: 300 },
@@ -71,7 +71,7 @@ export const MASKS = {
 export const CAPES = {
   none: { name: "בלי גלימה", price: 0 }, red: { name: "גלימה אדומה", price: 150, color: 0xb3261e }, camo: { name: "גלימת הסוואה", price: 250, color: 0x5d6a3c },
   black: { name: "גלימת לילה", price: 400, color: 0x17181d, trim: 0x46b8ff }, ember: { name: "גלימת להבה", price: 700, color: 0x3a0d08, trim: 0xff6a1f }, gold: { name: "גלימת זהב", price: 1300, color: 0xc9962c, trim: 0xfff0b0 },
-  forest: { name: "גלימת יער", price: 300, color: 0x1f4a2a, trim: 0x8dff5a }, royal: { name: "גלימה מלכותית", price: 900, color: 0x3b1a5e, trim: 0xe3b23c }, thief: { name: "גלימת גנב הדגלים", prize: "thief", color: 0x1a2a4a, trim: 0xff5a4a }, clan: { name: "גלימת הקלאן", prize: "loyal", color: 0xe9e0c6, trim: 0xffb52e },
+  forest: { name: "גלימת יער", price: 300, color: 0x1f4a2a, trim: 0x8dff5a }, royal: { name: "גלימה מלכותית", price: 900, color: 0x3b1a5e, trim: 0xe3b23c }, thief: { name: "גלימת גנב הדגלים", prize: "thief", color: 0x1a2a4a, trim: 0xff5a4a }, clan: { name: "גלימת הקלאן", prize: "loyal", color: 0xe9e0c6, trim: 0xffb52e }, shade: { name: "גלימת המחתרת", prize: "tale2", color: 0x14181d, trim: 0x2ff5e0 }, legend: { name: "גלימת האגדה", prize: "legend", color: 0xf4efe2, trim: 0x2ff5e0 },
 };
 export const SHIELDS = {
   light: { name: "מגן קל", text: "סופג 30 נזק", price: 0, absorb: 30, wait: 16000, color: 0x30f5e0 },

@@ -1,12 +1,12 @@
-import { Match, RULES, WEAPONS, HEROES, SKINS, rankOf, levelOf, xpForLevel, scoreOf, newStats } from "./game.js?v=13";
-import { Link, randomCode } from "./net.js?v=13";
-import { loadDetector, startCamera, stopCamera, cameraAlive, grab, findPeople } from "./vision.js?v=13";
-import { readLook, hasLegs, packLook, unpackLook, looksGap, SIMILAR } from "./look.js?v=13";
-import { Tracker } from "./players.js?v=13";
-import { unlockSound, play, music, setMusic, muffle, say, setTalk } from "./sound.js?v=13";
-import { opened, settle as land } from "./brand.js?v=13";
-import * as fx from "./fx.js?v=13";
-import { BEASTS, HATS, MASKS } from "./arena/rules.js?v=13";
+import { Match, RULES, WEAPONS, HEROES, SKINS, rankOf, levelOf, xpForLevel, scoreOf, newStats } from "./game.js?v=14";
+import { Link, randomCode } from "./net.js?v=14";
+import { loadDetector, startCamera, stopCamera, cameraAlive, grab, findPeople } from "./vision.js?v=14";
+import { readLook, hasLegs, packLook, unpackLook, looksGap, SIMILAR } from "./look.js?v=14";
+import { Tracker } from "./players.js?v=14";
+import { unlockSound, play, music, setMusic, muffle, say, setTalk } from "./sound.js?v=14";
+import { opened, settle as land } from "./brand.js?v=14";
+import * as fx from "./fx.js?v=14";
+import { BEASTS, HATS, MASKS } from "./arena/rules.js?v=14";
 
 const $ = (id) => document.getElementById(id);
 const video = $("cam");
@@ -658,7 +658,7 @@ let crowd = null, crowdOff = false, targets = [];
 /** The creatures are a bonus: when they can't be loaded, the match is played without them. */
 async function loadCrowd(onProgress) {
   try {
-    if (!crowd) { const { Crowd } = await import("./crowd.js?v=13"); crowd = new Crowd($("gl")); }
+    if (!crowd) { const { Crowd } = await import("./crowd.js?v=14"); crowd = new Crowd($("gl")); }
     await crowd.load(onProgress);
   } catch (e) { console.error(e); crowd = null; }
 }

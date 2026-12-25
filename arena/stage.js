@@ -1,8 +1,8 @@
 // The picture: canvas, camera, light, and lowering the quality when a phone struggles.
-import * as T from "./lib/three.js?v=13";
-import { prepare } from "./gear.js?v=13";
-import { materials } from "./build.js?v=13";
-import { makeMap } from "./maps.js?v=13";
+import * as T from "./lib/three.js?v=14";
+import { prepare } from "./gear.js?v=14";
+import { materials, air } from "./build.js?v=14";
+import { makeMap } from "./maps.js?v=14";
 
 const LEVELS = [{ ratio: 2, fur: 1 }, { ratio: 1.6, fur: 0.72 }, { ratio: 1.3, fur: 0.55 }, { ratio: 1, fur: 0.4 }, { ratio: 0.8, fur: 0.3, plain: true }];
 export class Stage {
@@ -33,6 +33,7 @@ export class Stage {
   /** The sun's shadow follows whoever is being watched. */
   shine(x, y, z) { const l = this.map.light, q = 1.6; l.target.position.set(Math.round(x / q) * q, y, Math.round(z / q) * q); l.position.copy(l.target.position).addScaledVector(this.map.sun, 62); }
   render(ms) {
+    air.value += Math.min(100, ms || 0) / 1000;
     if (this.turnOf++ % 2 === 0) this.renderer.shadowMap.needsUpdate = true; // shadows are drawn anew on every other picture
     this.renderer.render(this.scene, this.camera);
     if (!ms || ms > 250) return; // a pause, not a slow picture

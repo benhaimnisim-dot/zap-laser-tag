@@ -1,8 +1,8 @@
 // The fighters: furry creatures in battle gear. Fur is drawn as many thin layers around a solid body.
-import * as T from "./lib/three.js?v=13";
-import { Builder } from "./build.js?v=13";
-import { BEASTS, SHIELDS, PAINTS } from "./rules.js?v=13";
-import { DARK, STEEL, rbox, cap, ball, tube, ring, sweep, finish, addHat, addMask, makeGun, makeCape, cut } from "./gear.js?v=13";
+import * as T from "./lib/three.js?v=14";
+import { Builder } from "./build.js?v=14";
+import { BEASTS, SHIELDS, PAINTS } from "./rules.js?v=14";
+import { DARK, STEEL, rbox, cap, ball, tube, ring, sweep, finish, addHat, addMask, makeGun, makeCape, cut } from "./gear.js?v=14";
 
 const H = Math.PI / 2, LAYERS = 40;
 /** Colours: back, belly, face, paws, hair tips. */
@@ -17,25 +17,29 @@ const COATS = {
 
 const furMaterial = new T.MeshLambertMaterial({ vertexColors: true, alphaToCoverage: true });
 const wind = { value: 0 };
+/** Where the light comes from, for the shine of the hair. */
+export const furSun = { dir: { value: new T.Vector3(-0.4, 0.6, -0.5).normalize() }, color: { value: new T.Color(0xfff0dc) } };
 furMaterial.onBeforeCompile = (s) => {
-  s.uniforms.blow = wind;
-  s.vertexShader = `attribute vec4 comb;attribute vec3 tip;attribute float layer;varying vec3 vRoot;varying float vT;varying vec3 vTip;varying float vRim;varying float vPatch;uniform float blow;
+  s.uniforms.blow = wind; s.uniforms.sunDir = furSun.dir; s.uniforms.sunCol = furSun.color;
+  s.vertexShader = `attribute vec4 comb;attribute vec3 tip;attribute float layer;varying vec3 vRoot;varying float vT;varying vec3 vTip;varying float vRim;varying float vPatch;varying vec3 vHair;uniform float blow;
     float w3(vec3 p){return sin(p.x*23.+sin(p.y*19.)*1.7)*sin(p.y*27.+p.z*11.)*.5+sin(p.z*31.+p.x*17.)*.5;}\n` + s.vertexShader
     .replace("#include <begin_vertex>", `vec3 transformed=position;vRoot=position;vT=layer;vTip=tip;
       vec3 bend=vec3(w3(position),w3(position.yzx+3.)*.5,w3(position.zxy+7.));bend.xz+=vec2(sin(blow*2.1+position.y*9.),cos(blow*1.7+position.y*7.))*.3;vPatch=.5+.5*w3(position*.37+4.);
       transformed+=(normal*(1.-layer*.35)+(comb.xyz+bend*.55)*layer)*comb.w*layer;`)
-    .replace("#include <project_vertex>", "#include <project_vertex>\nvRim=1.-abs(dot(normalize(normalMatrix*normal),normalize(mvPosition.xyz)));");
-  s.fragmentShader = `varying vec3 vRoot;varying float vT;varying vec3 vTip;varying float vRim;varying float vPatch;
+    .replace("#include <project_vertex>", "#include <project_vertex>\nvRim=1.-abs(dot(normalize(normalMatrix*normal),normalize(mvPosition.xyz)));vHair=normalMatrix*(normal*.55+comb.xyz);");
+  s.fragmentShader = `varying vec3 vRoot;varying float vT;varying vec3 vTip;varying float vRim;varying float vPatch;varying vec3 vHair;uniform vec3 sunDir,sunCol;
     float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
     float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\n` + s.fragmentShader
     .replace("#include <color_fragment>", `
       float lock=n3(vRoot*vec3(62.,30.,62.)),patchy=vPatch;vec3 lean=vec3(lock-.5,0.,sin(vRoot.x*71.+vRoot.y*43.+vRoot.z*59.)*.3)*vT*2.4;
-      vec3 q=vRoot*430.+lean,cell=floor(q);float hair=h3(cell),reach=(.3+.7*hair)*(.42+.72*lock);
+      vec3 q=vRoot*430.+lean,cell=floor(q);float away=smoothstep(.45,1.7,length(fwidth(vRoot))*430.),tuft=n3(vRoot*vec3(120.,46.,120.)+lean*.5),hair=mix(h3(cell),.35+.5*tuft,away),reach=(.3+.7*hair)*(.42+.72*lock);   // single hairs up close, soft tufts from afar
       float thin=1.-vT/reach;if(thin<0.)discard;
-      float off=length(fract(q)-.5),wide=.36+.5*sqrt(thin),edge=fwidth(off)+.05,a=vT<.12?1.:1.-smoothstep(wide-edge,wide+edge,off);if(a<.08)discard;
+      float off=length(fract(q)-.5),wide=.36+.5*sqrt(thin),edge=fwidth(off)+.05,a=vT<.12?1.:mix(1.-smoothstep(wide-edge,wide+edge,off),smoothstep(0.,.45,thin),away);if(a<.08)discard;
       vec3 c=mix(vColor.rgb,vTip,smoothstep(.35,1.,vT)*.5)*(.86+.28*patchy);
       float deep=smoothstep(0.,.75,vT/ (.3+.7*lock));
-      diffuseColor.rgb=c*mix(.5,1.1,deep)*(.86+.28*hair);diffuseColor.rgb+=vTip*pow(vRim,2.5)*vT*.35;diffuseColor.a=a;`);
+      diffuseColor.rgb=c*mix(.5+.16*away,1.1,deep)*(.86+.28*hair)*mix(vec3(1.),vec3(1.05,.99,.92)*(.84+.32*tuft),.8);diffuseColor.rgb+=vTip*pow(vRim,2.5)*vT*.35;diffuseColor.a=a;`)
+    .replace("#include <emissivemap_fragment>", `{vec3 L=normalize((viewMatrix*vec4(sunDir,0.)).xyz),V=normalize(vViewPosition),D=normalize(vHair+vec3(lock-.5,0.,hair-.5)*.5);float th=dot(D,normalize(L+V)),glossy=pow(max(0.,1.-th*th),34.)*smoothstep(-.15,.35,dot(normalize(vNormal),L));
+      totalEmissiveRadiance+=sunCol*(mix(diffuseColor.rgb,vTip,.6)+.05)*vT*(glossy*(.55-.25*away)+pow(vRim,3.)*pow(max(0.,dot(-V,L)),2.)*1.4);}`);
 };
 
 /** Adds a furry shape. comb: which way hair lies; long: hair length in metres. */

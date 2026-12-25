@@ -1,8 +1,11 @@
-// The three battle maps and the open valley. Each map adds shapes to draw and boxes to bump into.
-import * as T from "./lib/three.js?v=13";
-import { Builder, seeded } from "./build.js?v=13";
-import { makeBase } from "./base.js?v=13";
-import { World } from "./physics.js?v=13";
+// The battle maps and the open valley. Each map adds shapes to draw and boxes to bump into.
+import * as T from "./lib/three.js?v=14";
+import { Builder, seeded, cloudMap, air } from "./build.js?v=14";
+import { makeBase } from "./base.js?v=14";
+import { sea } from "./water.js?v=14";
+import { makeBeach, palmTree } from "./beach.js?v=14";
+import { furSun } from "./beast.js?v=14";
+import { World } from "./physics.js?v=14";
 
 const cyl = (a, b, h, n = 10) => new T.CylinderGeometry(a, b, h, n);
 
@@ -44,16 +47,7 @@ class Site {
     }
     this.solid(mat, roof, x, y + h, z, w + t, 0.25, d + t, { shade: 0.9 });
   }
-  palm(x, z, h = 5, y = 0) {
-    for (let i = 0; i < 6; i++) this.b.add("trunk", i % 2 ? 0x8a6a45 : 0x9c7a50, cyl(0.21, 0.15, h / 6, 9), x + Math.sin(i * 0.5) * 0.12 * i, y + (i + 0.5) * (h / 6), z);
-    const top = x + Math.sin(2.5) * 0.6;
-    for (let k = 0; k < 15; k++) {
-      const a = k * 2.399, low = k / 15, leaf = new T.PlaneGeometry(1.15, 3, 2, 6), p = leaf.attributes.position;
-      for (let i = 0; i < p.count; i++) { const v = (p.getY(i) + 1.5) / 3, side = p.getX(i); p.setXYZ(i, side, (0.95 - low * 0.8) * v - (1.1 + low * 0.7) * v * v - Math.abs(side) * 0.35, 2.7 * v); }
-      leaf.computeVertexNormals(); this.b.add("frond", low > 0.75 ? 0xb09a62 : k % 2 ? 0x9fb56c : 0xb7c27c, leaf, top, y + h, z, 0, a, 0);
-    }
-    this.block(x, y, z, 0.5, h, 0.5);
-  }
+  palm(x, z, h = 5, y = 0) { palmTree(this.b, x, y, z, h, 0.7, seeded(Math.round(Math.abs(x * 31 + z * 17)) + 3)); this.block(x, y, z, 0.5, h, 0.5); }
   barrel(x, z, color, y = 0) { this.b.add("ridge", color, cyl(0.38, 0.38, 1.05, 14), x, y + 0.53, z); this.b.add("plain", 0x333333, cyl(0.36, 0.36, 0.02, 14), x, y + 1.06, z); this.block(x, y, z, 0.7, 1.05, 0.7); }
 }
 /** Runs a builder twice, the second time turned half around, so both teams get the same ground. */
@@ -100,11 +94,12 @@ function port() {
   s.show("plain", 0x30343a, 3, 9.2, 0, 3, 1.1, 3); for (const x of [-9.5, 9.5]) s.show("ridge", 0xe0a21f, x, 8, 0, 0.5, 0.5, 3.4);
   s.show("plain", 0x222222, 3, 4.6, 0, 0.06, 4.6, 0.06); s.show("plain", 0xe8c13a, 3, 4, 0, 1, 0.7, 0.5);
   // sea, ship and far cranes
-  s.show("plain", 0x2c5a68, 0, -1.6, -190, 700, 0.3, 300, { shade: 1 }); s.show("plain", 0x7f7a6c, 0, -1.4, 110, 700, 0.6, 160, { shade: 1 });
+  s.show("plain", 0x7f7a6c, 0, -1.4, 110, 700, 0.6, 160, { shade: 1 });
   s.show("plain", 0x27313d, -20, -1.3, -62, 90, 9, 15); s.show("plain", 0xb8402c, -20, -1.4, -62, 91, 3, 15.4); s.show("plain", 0xe9e6dc, 17, 7.6, -62, 9, 12, 12);
   for (let i = 0; i < 11; i++) for (let j = 0; j < 1 + ((i * 7) % 4); j++) s.show("ridge", C[(i * 5 + j) % 6], -58 + i * 6.4, 7.7 + j * 2.6, -62, 6, 2.6, 11, { scale: 0.5 });
   for (const x of [-75, 48, 82]) { for (const d of [-4, 4]) for (const e of [-3, 3]) s.show("plain", 0xb14a30, x + d, 0, -44 + e, 0.8, 24, 0.8); s.show("plain", 0xb14a30, x, 23, -54, 2, 1.5, 46); }
-  return { site: s, sky: { top: 0x3f6f9e, mid: 0xe9b583, low: 0xf4d3a2, sun: [-0.62, 0.42, -0.5], sunColor: 0xffd9a0, power: 3.3, fill: 0xa9c0d6, ground: 0x7a6750, fillPower: 2.5, fog: [45, 210] } };
+  const sky = { top: 0x3f6f9e, mid: 0xe9b583, low: 0xf4d3a2, sun: [-0.62, 0.42, -0.5], sunColor: 0xffd9a0, power: 3.3, fill: 0xa9c0d6, ground: 0x7a6750, fillPower: 2.5, fog: [45, 210] };
+  return { site: s, extra: [sea(sky, "float inland(vec2 p){return min(-30.,p.y*.6);}", -1.3)], sky };
 }
 
 // ---------- 2: desert village, noon ----------
@@ -190,6 +185,7 @@ function city() {
 }
 
 // ---------- the open valley ----------
+const LAKE = 23;
 const FLAT = [[0, 0, 22, 1.2], [62, -48, 20, 3.4], [-66, -40, 18, 4.2], [-54, 58, 20, 2.2], [58, 62, 18, 5]];
 export function valleyHeight(x, z) {
   let h = 2.6 * Math.sin(x * 0.031 + 1.3) * Math.cos(z * 0.027) + 1.9 * Math.sin(z * 0.047 + x * 0.018) + 0.7 * Math.sin(x * 0.11) * Math.sin(z * 0.094) + 2.4;
@@ -213,7 +209,6 @@ function valley() {
   }
   land.setAttribute("color", new T.Float32BufferAttribute(col, 3));
   for (let i = 0; i < land.attributes.uv.count; i++) land.attributes.uv.setXY(i, p.getX(i) * 0.22, p.getZ(i) * 0.22);
-  const lake = new T.Mesh(new T.CircleGeometry(30, 40).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: 0x2f7d8a, roughness: 0.12, metalness: 0.3, transparent: true, opacity: 0.88 })); lake.position.set(12, -0.75, 62);
   // home camp with a shooting range
   const y0 = 1.2;
   s.house(-9, y0, -9, 7, 6, 3, "s", W[1], {}); s.house(10, y0, -10, 6, 7, 3, "ws", W[0], {});
@@ -252,10 +247,13 @@ function valley() {
   const stone = new Builder(), ico = new T.IcosahedronGeometry(1, 3); { const v = ico.attributes.position; for (let i = 0; i < v.count; i++) { const x = v.getX(i), y = v.getY(i), z = v.getZ(i), k = 1 + 0.14 * Math.sin(x * 5 + 1) * Math.cos(z * 4) + 0.1 * Math.sin(y * 9 + x * 6) + 0.05 * Math.sin(z * 17 + y * 13); v.setXYZ(i, x * k, y * k, z * k); } ico.computeVertexNormals(); } stone.add("plain", 0x8d8778, ico, 0, 0.1, 0, 0, 0, 0, [0.85, 0.65, 0.8]);
   s.coins = [[6, 44], [34, 58], [-20, 40], [-40, 8], [-84, -10], [-30, -60], [8, -52], [36, -20], [88, -14], [90, 40], [30, 96], [-84, 84]].map(([x, z]) => [x, valleyHeight(x, z), z]);
   s.spawns[0].push([0, 3], [3, 6], [-3, 5]); s.spawns[1].push(...s.camps);
-  return { site: s, land, extra: [lake], copies: [["trunk", bark, spots], ["fir", leafy, spots], ["plain", stone, stones], ["grass", blades, tufts, true]], sky: { top: 0x3a6ea8, mid: 0xe7b98c, low: 0xf6d9a8, sun: [0.7, 0.4, -0.45], sunColor: 0xffdba8, power: 3.4, fill: 0xa9c4df, ground: 0x6c6a3e, fillPower: 2.1, fog: [60, 260] } };
+  const sky = { top: 0x3a6ea8, mid: 0xe7b98c, low: 0xf6d9a8, sun: [0.7, 0.4, -0.45], sunColor: 0xffdba8, power: 3.4, fill: 0xa9c4df, ground: 0x6c6a3e, fillPower: 2.1, fog: [60, 260] };
+  const lake = sea(sky, `float inland(vec2 p){return (length(p-vec2(12.,62.))-${LAKE.toFixed(1)})*.75;}`, -0.75, new T.CircleGeometry(30, 48).rotateX(-Math.PI / 2)); lake.position.x = 12; lake.position.z = 62;
+  return { site: s, land, extra: [lake], copies: [["trunk", bark, spots], ["fir", leafy, spots], ["plain", stone, stones], ["grass", blades, tufts, true]], sky };
 }
 
 export const MAPS = {
+  beach: { name: "החוף", text: "אי טרופי, דקלים, מזח וחיות", make: () => makeBeach(Site) },
   port: { name: "הנמל", text: "מכולות, מעברים צרים וגגות", make: port },
   village: { name: "הכפר", text: "בתים, מדרגות ושוק במדבר", make: village },
   city: { name: "העיר בלילה", text: "כיכר מוגבהת ואורות ניאון", make: city },
@@ -267,14 +265,15 @@ function sky(o) {
   const c = (v) => new T.Color(v), stars = o.stars ? 1 : 0;
   return new T.Mesh(new T.SphereGeometry(400, 32, 20), new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false, fog: false,
-    uniforms: { a: { value: c(o.top) }, b: { value: c(o.mid) }, c: { value: c(o.low) }, s: { value: new T.Vector3(...o.sun).normalize() }, sc: { value: c(o.sunColor) }, st: { value: stars } },
+    uniforms: { a: { value: c(o.top) }, b: { value: c(o.mid) }, c: { value: c(o.low) }, s: { value: new T.Vector3(...o.sun).normalize() }, sc: { value: c(o.sunColor) }, st: { value: stars }, map: { value: cloudMap() }, t: air },
     vertexShader: "varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}",
-    fragmentShader: `varying vec3 d;uniform vec3 a,b,c,s,sc;uniform float st;
+    fragmentShader: `varying vec3 d;uniform vec3 a,b,c,s,sc;uniform float st,t;uniform sampler2D map;
       float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
-      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+      float puff(vec2 p){return texture2D(map,p*.085+t*.0006).r*.68+texture2D(map,p*.27-t*.0009).r*.32;}
       void main(){vec3 v=normalize(d);float y=v.y;vec3 k=mix(c,b,smoothstep(-.02,.16,y));k=mix(k,a,smoothstep(.1,.62,y));
       float m=max(dot(v,s),0.);k+=sc*(pow(m,900.)*3.+pow(m,14.)*.28*(1.-st*.6));
-      if(y>.02){vec2 p=v.xz/(y+.12)*1.4;float q=n(p)*.55+n(p*2.3)*.3+n(p*5.1)*.15;k=mix(k,mix(b,vec3(1.),.45)*(1.-st*.55),smoothstep(.52,.82,q)*smoothstep(.02,.25,y)*.6*(1.-st*.5));}
+      if(y>.015){vec2 p=v.xz/(y+.14)*1.5;float q=puff(p),l=q-puff(p+s.xz*.42);          // brighter on the side of the sun
+      vec3 lit=mix(b,vec3(1.),.62)*(1.02+clamp(l*2.4,-.34,.3))+sc*pow(m,6.)*.16;k=mix(k,lit*(1.-st*.66),smoothstep(.5,.72,q)*smoothstep(.015,.2,y)*.86*(1.-st*.45));}
       if(st>.5){vec2 g=floor(v.xz/(abs(y)+.25)*90.);k+=vec3(step(.9975,h(g)))*smoothstep(.1,.5,y)*.8;}
       gl_FragColor=vec4(k,1.);
       #include <colorspace_fragment>
@@ -286,18 +285,21 @@ function sky(o) {
 export function makeMap(id, mats) {
   const made = MAPS[id].make(), s = made.site, o = made.sky, group = new T.Group();
   group.add(...s.b.meshes(mats), sky(o));
-  if (made.land) { const m = new T.Mesh(made.land, mats.plain); m.receiveShadow = true; group.add(m); }
+  if (made.land) { const m = new T.Mesh(made.land, mats[made.ground || "plain"]); m.receiveShadow = true; group.add(m); }
   if (made.extra) group.add(...made.extra);
+  if (made.still) group.add(...made.still.meshes(mats, false)); // far things, without shadows
+  const life = made.life?.(); if (life) group.add(life.group);
   for (const [mat, shape, spots, small] of made.copies || []) {
     const m = new T.InstancedMesh(shape.geometry(mat), mats[mat], spots.length), at = new T.Matrix4(), q = new T.Quaternion();
     spots.forEach(([x, y, z, k], i) => m.setMatrixAt(i, at.compose(new T.Vector3(x, y - 0.1, z), q.setFromEuler(new T.Euler(0, i * 2.4, 0)), new T.Vector3(k, k * (0.9 + (i % 5) * 0.08), k))));
     m.castShadow = !small; m.receiveShadow = true; m.frustumCulled = false; group.add(m);
   }
+  furSun.dir.value.set(...o.sun).normalize(); furSun.color.value.set(o.sunColor).multiplyScalar(o.stars ? 0.5 : 1);
   const light = new T.DirectionalLight(o.sunColor, o.power); light.castShadow = true;
   light.shadow.mapSize.set(1536, 1536); light.shadow.bias = -0.0005; light.shadow.normalBias = 0.03;
   Object.assign(light.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 130 });
   group.add(light, light.target, new T.HemisphereLight(o.fill, o.ground, o.fillPower));
   for (const [x, y, z, c, power, far] of s.lamps) { const l = new T.PointLight(c, power, far, 1.7); l.position.set(x, y, z); group.add(l); }
   s.w.buildPaths();
-  return { id, world: s.w, group, light, sun: new T.Vector3(...o.sun).normalize(), fog: new T.Fog(new T.Color(o.low).lerp(new T.Color(o.mid), 0.5), ...o.fog), spawns: s.spawns, pads: s.pads.map(([x, y, z, kind], i) => ({ i, x, y, z, kind })), targets: s.targets || [], camps: s.camps || [], coins: s.coins || [], bikes: made.bikes, bikeSkins: made.skins };
+  return { id, world: s.w, group, light, life, sun: new T.Vector3(...o.sun).normalize(), fog: new T.Fog(new T.Color(o.low).lerp(new T.Color(o.mid), 0.5), ...o.fog), spawns: s.spawns, pads: s.pads.map(([x, y, z, kind], i) => ({ i, x, y, z, kind })), targets: s.targets || [], camps: s.camps || [], coins: s.coins || [], bikes: made.bikes, bikeSkins: made.skins };
 }

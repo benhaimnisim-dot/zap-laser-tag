@@ -1,17 +1,17 @@
 // One round on this phone: my fighter, everybody else, shots, pickups and the marks on the screen.
-import * as T from "./lib/three.js?v=13";
-import { rayBody, lob } from "./physics.js?v=13";
-import { MATCH, GUNS, GUN_IDS, SHIELDS, BEASTS, BLASTS, POWERS, POWER_MS, HEALS, NADES, Arsenal, PAINTS, NITRO_MS, FLAG, newFlags, stepFlags } from "./rules.js?v=13";
-import { Beast } from "./beast.js?v=13";
-import { makeGun, makeSyringe, makeNade } from "./gear.js?v=13";
-import { FlagShow, basesOf } from "./flags.js?v=13";
-import { makeGoal } from "./goals.js?v=13";
-import { Bikes, RIDE } from "./bikes.js?v=13";
-import { Moves, slowed, touch } from "./moves.js?v=13";
-import { seeded } from "./build.js?v=13";
-import { Brain } from "./bots.js?v=13";
-import { Effects } from "./effects.js?v=13";
-import { play, say, music, muffle, engine } from "../sound.js?v=13";
+import * as T from "./lib/three.js?v=14";
+import { rayBody, lob } from "./physics.js?v=14";
+import { MATCH, GUNS, GUN_IDS, SHIELDS, BEASTS, BLASTS, POWERS, POWER_MS, HEALS, NADES, Arsenal, PAINTS, NITRO_MS, FLAG, newFlags, stepFlags } from "./rules.js?v=14";
+import { Beast } from "./beast.js?v=14";
+import { makeGun, makeSyringe, makeNade } from "./gear.js?v=14";
+import { FlagShow, basesOf } from "./flags.js?v=14";
+import { makeGoal } from "./goals.js?v=14";
+import { Bikes, RIDE } from "./bikes.js?v=14";
+import { Moves, slowed, touch } from "./moves.js?v=14";
+import { seeded } from "./build.js?v=14";
+import { Brain } from "./bots.js?v=14";
+import { Effects } from "./effects.js?v=14";
+import { play, say, music, muffle, engine, surf } from "../sound.js?v=14";
 
 export const TEAM = [0x35d6ff, 0xff5a4a], TEAM_NAMES = ["כחולים", "אדומים"];
 const R = 0.34, HIT_R = 0.46, HIT_H = 1.78, EYE = 1.42, SPEED = 5.5, JUMP = 6.9, PAD_BACK = 18000, css = (c) => "#" + new T.Color(c).getHexString(), v3 = (x, y, z) => new T.Vector3(x, y, z);
@@ -175,12 +175,12 @@ export class Battle {
     if (!room.open && !room.story && live && room.left(now) < 30000 && !this.late) { this.late = true; music("last"); this.say("30 שניות אחרונות", 1600); say("שלושים שניות אחרונות"); }
     this.moveMe(dt, now, live); for (const a of this.actors.values()) if (!a.me) a.bot && room.isHost ? this.moveBot(a, dt, now, live) : this.follow(a, dt, now);
     for (const s of [...this.shells]) { const step = Math.min(s.left, GUNS.boom.speed * dt); let t = step, hit = false; for (const b of this.actors.values()) if (b !== s.a && this.up(b) && this.foe(s.a, b)) { const k = rayBody(s.p.x, s.p.y, s.p.z, s.d.x, s.d.y, s.d.z, b.x, b.y, b.z, HIT_R * b.big + 0.15, HIT_H * b.big); if (k != null && k <= t) { t = k; hit = true; } } s.p.addScaledVector(s.d, t); s.left -= t; if (hit || s.left <= 0.01) { this.shells.splice(this.shells.indexOf(s), 1); if (s.m) { s.m.life = 0; s.m.visible = false; } this.explode(s.p, s.a, s.hurt, now); } }
-    this.moves.update(dt, now); this.goal?.step(dt, now, live); if (this.flags) this.field(dt, now, live); this.watch(dt, frozen); const cam = this.stage.camera.position, look = this.stage.camera.getWorldDirection(v3());
+    this.moves.update(dt, now); this.goal?.step(dt, now, live); if (this.flags) this.field(dt, now, live); if (this.map.life) surf(true); this.map.life?.update(dt, [...this.actors.values()].filter((a) => this.up(a)), true); this.watch(dt, frozen); const cam = this.stage.camera.position, look = this.stage.camera.getWorldDirection(v3());
     for (const a of this.actors.values()) {
       const vx = (a.x - (a.lastX ?? a.x)) / dt, vz = (a.z - (a.lastZ ?? a.z)) / dt; a.lastX = a.x; a.lastZ = a.z; const raw = Math.hypot(vx, vz), v = Math.min(8, raw), k = Math.min(1, dt * 12); if (raw < 60) a.speedRaw = (a.speedRaw || 0) + (raw - (a.speedRaw || 0)) * k; a.speed += ((v > 40 ? 0 : v) - a.speed) * k; const fwd = -vx * Math.sin(a.yaw) - vz * Math.cos(a.yaw), side = vx * Math.cos(a.yaw) - vz * Math.sin(a.yaw);
       const dx = a.x - cam.x, dz = a.z - cam.z, d = Math.hypot(dx, dz), seen = d < 5 || (dx * look.x + dz * look.z) / d > (this.stage.camera.aspect > 1 ? 0.45 : 0.6); a.beast.setGun(a.gun, a.paint);
       const f = this.room.fightOf(a.id), safe = a.flags & 8; a.beast.update(dt, { x: a.x, y: a.y, z: a.z, yaw: a.yaw, pitch: a.pitch, speed: a.speed, side: v > 0.5 ? side / v : 0, back: fwd < -0.5, air: a.flags & 1, down: a.flags & 4, shield: a.flags & 2, load: a.flags & 32, ride: a.ride && !(a.flags & 4) ? a.ride.m && { yaw: a.ride.yaw, tilt: a.ride.m.rotation.x, lean: a.ride.m.rotation.z } : null, hidden: !seen || a.y < -40 || (safe && Math.sin(now / 45) > 0.5) || (a.flags & 16 && (this.foe(me, a) || Math.sin(now / 60) > -0.4)) || (a.me && this.zoom) });
-      if (a.beast.root.scale.x !== a.big) a.beast.root.scale.setScalar(a.big); if (seen) a.beast.detail(Math.max(0.06, (a.me ? 0.6 : d < 5 ? 0.55 : d < 12 ? 0.34 : d < 24 ? 0.17 : 0.08) * this.stage.fur)); a.dist = d; if (a.beast.stepped && d < 14 && v > 1.5) play("step", (a.me ? 0.3 : 0.5) / (1 + d * 0.25)); if (a.wasDown && !(a.flags & 4) && a.y > -40) { this.fx.ring(v3(a.x, a.y + 0.9, a.z), a.glow, 1.7, 0.5); this.fx.spray(v3(a.x, a.y + 0.6, a.z), a.glow, 26, 3.5); } a.wasDown = a.flags & 4; a.hp = f ? f.hp / f.maxHp || f.hp / f.max : 1;
+      if (a.beast.root.scale.x !== a.big) a.beast.root.scale.setScalar(a.big); if (seen) a.beast.detail(Math.max(0.06, (a.me ? 0.6 : d < 5 ? 0.55 : d < 12 ? 0.34 : d < 24 ? 0.17 : 0.08) * this.stage.fur)); a.dist = d; if (a.beast.stepped && d < 14 && v > 1.5) play(this.map.life && a.y < -0.05 ? "splash" : "step", (a.me ? 0.3 : 0.5) / (1 + d * 0.25)); if (a.wasDown && !(a.flags & 4) && a.y > -40) { this.fx.ring(v3(a.x, a.y + 0.9, a.z), a.glow, 1.7, 0.5); this.fx.spray(v3(a.x, a.y + 0.6, a.z), a.glow, 26, 3.5); } a.wasDown = a.flags & 4; a.hp = f ? f.hp / f.maxHp || f.hp / f.max : 1;
     }
     this.bikes.update(dt); this.props(dt, now, live); this.fx.update(dt); if (live || !started) this.ship(now); this.draw(dt, now, live); this.stage.shine(me.x, me.y, me.z);
   }
@@ -286,5 +286,5 @@ export class Battle {
     this.goal?.dots?.(dot); for (const k of this.bikes.list) if (!k.rider && !this.race) dot(k.x, k.z, "#fff", 2.4); if (this.flags) this.flags.items.forEach((o, t) => { const [x, , z] = this.bases[t]; dot(x, z, css(TEAM[t]) + "77", 7, true); dot(o.x, o.z, "#fff", 5, true); dot(o.x, o.z, css(TEAM[t]), 3.8, true); });
     for (const a of this.actors.values()) if (!a.me && this.up(a)) { if (!this.foe(me, a)) dot(a.x, a.z, "#4dd6ff", 3.4, true); else if (a.visible || a.beast.kick > 0.15) dot(a.x, a.z, "#ff5a4a", 3.6); } g.fillStyle = "#fff"; g.beginPath(); g.moveTo(x0, y0 - 6); g.lineTo(x0 + 4.5, y0 + 5); g.lineTo(x0 - 4.5, y0 + 5); g.fill();
   }
-  dispose() { engine(null); if (this.hud.radio) this.hud.radio.hidden = true; for (const a of this.actors.values()) a.beast.dispose(); this.fx.dispose(); this.things.traverse((o) => { o.geometry?.dispose(); }); this.things.removeFromParent(); this.stage.zoom(1); clearTimeout(this.bigT); this.hud.big.textContent = ""; this.hud.feed.textContent = ""; muffle(false); }
+  dispose() { engine(null); surf(false); if (this.hud.radio) this.hud.radio.hidden = true; for (const a of this.actors.values()) a.beast.dispose(); this.fx.dispose(); this.things.traverse((o) => { o.geometry?.dispose(); }); this.things.removeFromParent(); this.stage.zoom(1); clearTimeout(this.bigT); this.hud.big.textContent = ""; this.hud.feed.textContent = ""; muffle(false); }
 }

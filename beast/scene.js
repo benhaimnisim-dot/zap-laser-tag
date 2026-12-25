@@ -1,8 +1,8 @@
 // Draws the camera picture, and creatures' heads on it at the place, size and angle of the real heads.
-import * as T from "../arena/lib/three.js?v=13";
-import { BeastHead } from "../arena/beast.js?v=13";
-import { prepare } from "../arena/gear.js?v=13";
-import { focal, Steady } from "./head.js?v=13";
+import * as T from "../arena/lib/three.js?v=14";
+import { BeastHead } from "../arena/beast.js?v=14";
+import { prepare } from "../arena/gear.js?v=14";
+import { focal, Steady } from "./head.js?v=14";
 
 const FIT = 0.8, LIFT = 0.035, STARS = 5; // a creature's head next to a person's, and how far above the ears its middle is
 const v = new T.Vector3(), up = new T.Vector3(), back = new T.Vector3(), way = new T.Vector3(), m = new T.Matrix4(), q = new T.Quaternion(), ray = new T.Quaternion(), AHEAD = new T.Vector3(0, 0, -1);

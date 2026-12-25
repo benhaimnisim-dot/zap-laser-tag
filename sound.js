@@ -68,6 +68,8 @@ const SOUNDS = {
   reload() { burst(900, 0.08, 0.6); tone("sine", 300, 900, 0.35, 0.3, 0.3); burst(1800, 0.07, 0.7, 0.75); },
   hit() { tone("triangle", 880, 890, 0.09, 0.5); tone("triangle", 1320, 1330, 0.16, 0.5, 0.07); },
   whiz() { burst(2600, 0.22, 0.35); },
+  gull() { for (let i = 0, n = 2 + Math.floor(Math.random() * 3); i < n; i++) { tone("sawtooth", 1150 - i * 60, 760 - i * 30, 0.17, 0.3, i * 0.2); tone("triangle", 1500 - i * 70, 1050, 0.15, 0.4, i * 0.2 + 0.02); } },
+  splash() { burst(1100, 0.16, 0.9); burst(2600, 0.12, 0.5, 0.03); },
   growl() { tone("sawtooth", 150, 62, 0.5, 0.55); tone("square", 96, 48, 0.55, 0.3); burst(260, 0.45, 1.6); burst(620, 0.3, 0.8, 0.05); },
   hurt() { tone("sawtooth", 260, 60, 0.4, 0.7); burst(500, 0.3, 1.2); },
   down() { [440, 350, 280, 175].forEach((f, i) => tone("square", f, f * 0.94, 0.22, 0.35, i * 0.17)); },
@@ -84,6 +86,15 @@ export function engine(k) {
   if (k == null) { if (motor) { const m = motor; motor = null; m.g.gain.setTargetAtTime(0, t, 0.08); setTimeout(() => m.all.forEach((o) => { try { o.stop(); } catch { /* stopped */ } }), 600); } return; }
   if (!motor) { const g = ctx.createGain(), f = ctx.createBiquadFilter(), a = ctx.createOscillator(), b = ctx.createOscillator(); g.gain.value = 0; a.type = "sawtooth"; b.type = "square"; f.frequency.value = 300; a.connect(f); b.connect(f); f.connect(g).connect(out); a.start(); b.start(); motor = { g, f, a, b, all: [a, b] }; }
   const hz = 42 + k * 78 + (k * 5 % 1) * 14; motor.a.frequency.setTargetAtTime(hz, t, 0.05); motor.b.frequency.setTargetAtTime(hz / 2, t, 0.05); motor.f.frequency.setTargetAtTime(240 + k * 620, t, 0.08); motor.g.gain.setTargetAtTime(0.07 + k * 0.07, t, 0.08);
+}
+let shore;
+/** Waves on the beach, for as long as they are on. */
+export function surf(on) {
+  if (!ctx || !!shore === !!on) return; const t = ctx.currentTime;
+  if (!on) { const s = shore; shore = null; s.g.gain.setTargetAtTime(0, t, 0.4); setTimeout(() => s.all.forEach((o) => { try { o.stop(); } catch { /* stopped */ } }), 1800); return; }
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), slow = ctx.createOscillator(), depth = ctx.createGain(), open = ctx.createGain();
+  s.buffer = noise; s.loop = true; f.type = "lowpass"; f.frequency.value = 520; g.gain.value = 0; g.gain.setTargetAtTime(0.075, t, 1.2); slow.frequency.value = 0.13; depth.gain.value = 0.045; open.gain.value = 330;
+  slow.connect(depth).connect(g.gain); slow.connect(open).connect(f.frequency); s.connect(f).connect(g).connect(out); s.start(); slow.start(); shore = { g, all: [s, slow] };
 }
 /** volume: 1 is close by, near 0 is far away. */
 export function play(name, volume = 1) { if (ctx?.state !== "running" || volume < 0.03) return; loud = volume; SOUNDS[name](); loud = 1; }

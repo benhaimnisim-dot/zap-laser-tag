@@ -1,9 +1,9 @@
 // Grenades and special powers: flying, landing, hurting, and how other phones see them.
-import * as T from "./lib/three.js?v=10";
-import { BLASTS, POWERS, FX, NADE_MS } from "./rules.js?v=10";
-import { BALL, fly } from "./physics.js?v=10";
-import { makeNade } from "./gear.js?v=10";
-import { play } from "../sound.js?v=10";
+import * as T from "./lib/three.js?v=11";
+import { BLASTS, POWERS, FX, NADE_MS } from "./rules.js?v=11";
+import { BALL, fly } from "./physics.js?v=11";
+import { makeNade } from "./gear.js?v=11";
+import { play } from "../sound.js?v=11";
 
 const v3 = (x, y, z) => new T.Vector3(x, y, z), KINDS = Object.keys(POWERS), cm = (v) => Math.round(v * 100);
 let proto;

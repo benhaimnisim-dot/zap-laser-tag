@@ -1,5 +1,5 @@
 // Computer players. They run on the host's phone and use the same guns and rules as people.
-import { GUNS, POWERS } from "./rules.js?v=10";
+import { GUNS, POWERS } from "./rules.js?v=11";
 
 const SKILL = [{ error: 0.085, react: 850, hurt: 0.45, turn: 3.2, speed: 3.7 }, { error: 0.055, react: 520, hurt: 0.7, turn: 4.6, speed: 4.4 }, { error: 0.03, react: 280, hurt: 0.95, turn: 7, speed: 5 }];
 const turnTo = (a, b, step) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + Math.max(-step, Math.min(step, d)); };

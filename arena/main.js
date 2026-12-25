@@ -1,21 +1,21 @@
-import { BEASTS, POWERS, GUNS, GUN_IDS, HATS, MASKS, CAPES, SHIELDS, PAINTS, BIKES, UPGRADES, UPGRADE_PRICES, MATCH, coinsFor } from "./rules.js?v=10";
-import { MODES, WAVES, LADDER } from "./modes.js?v=10";
-import { MAPS } from "./maps.js?v=10";
-import { Stage } from "./stage.js?v=10";
-import { Showroom } from "./showroom.js?v=10";
-import { Room, cleanLook } from "./room.js?v=10";
-import { Mesh, randomCode } from "./peers.js?v=10";
-import { Battle, TEAM, TEAM_NAMES } from "./battle.js?v=10";
-import { Controls } from "./controls.js?v=10";
-import { Voice, canTalk } from "./voice.js?v=10";
-import { Hall, TOUR, nickname } from "./quick.js?v=10";
-import { TaleView, starRow } from "./taleview.js?v=10";
-import { CHAPTERS, TALES, taleOf, bitsFor, keepTale, nextTale, starCount } from "./story.js?v=10";
-import { ClanView, PrizeView } from "./views.js?v=10";
-import { TROPHIES, count, dayOf } from "./prizes.js?v=10";
-import { opened, settle } from "../brand.js?v=10";
-import { rankOf, levelOf, xpForLevel } from "../game.js?v=10";
-import { unlockSound, play, music, setMusic, setTalk, say } from "../sound.js?v=10";
+import { BEASTS, POWERS, GUNS, GUN_IDS, HATS, MASKS, CAPES, SHIELDS, PAINTS, BIKES, UPGRADES, UPGRADE_PRICES, MATCH, coinsFor } from "./rules.js?v=11";
+import { MODES, WAVES, LADDER } from "./modes.js?v=11";
+import { MAPS } from "./maps.js?v=11";
+import { Stage } from "./stage.js?v=11";
+import { Showroom } from "./showroom.js?v=11";
+import { Room, cleanLook } from "./room.js?v=11";
+import { Mesh, randomCode } from "./peers.js?v=11";
+import { Battle, TEAM, TEAM_NAMES } from "./battle.js?v=11";
+import { Controls } from "./controls.js?v=11";
+import { Voice, canTalk } from "./voice.js?v=11";
+import { Hall, TOUR, nickname } from "./quick.js?v=11";
+import { TaleView, starRow } from "./taleview.js?v=11";
+import { CHAPTERS, TALES, taleOf, bitsFor, keepTale, nextTale, starCount } from "./story.js?v=11";
+import { ClanView, PrizeView } from "./views.js?v=11";
+import { TROPHIES, count, dayOf } from "./prizes.js?v=11";
+import { opened, settle } from "../brand.js?v=11";
+import { rankOf, levelOf, xpForLevel } from "../game.js?v=11";
+import { unlockSound, play, music, setMusic, setTalk, say } from "../sound.js?v=11";
 
 const $ = (id) => document.getElementById(id), LTR = "\u200e";
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
@@ -109,7 +109,7 @@ function event(type, d) {
   if (type === "round") { if (run.base) MAPS.base.clan = mine.clan; battle?.dispose(); rewarded = 0; run.kills = run.coins = 0; $("pause").hidden = true; const hud = Object.fromEntries(["over", "red", "clock", "score", "feed", "big", "hpnum", "hpbar", "absorb", "ammo", "gun", "fire", "shield", "zoom", "nade", "nades", "radio", "bike", "power", "guns", "back", "backnum", "backby"].map((k) => [k, $(k)])), css = getComputedStyle(document.documentElement); hud.safeT = parseFloat(css.getPropertyValue("--top")) || 0; hud.safeR = parseFloat(css.getPropertyValue("--r")) || 0;
     controls ||= new Controls($("touch")); controls.active = true; controls.reset(); controls.sense = 0.5 + mine.sense * 0.1; show("game"); battle = new Battle({ stage, room, controls, hud, settings: mine, speedLevel: up("speed"), reloadLevel: up("reload"), send: (m, now) => (link ? link.sendFast(m, now) : true), onCoins: (n) => { run.coins += n; } }); return; }
   if (type === "end") { if (controls) controls.active = false; document.exitPointerLock?.(); ending(); return; }
-  if (type === "final") { if (screen() === "end") ending(); return; }
+  if (type === "final") { if (screen() === "end" && !room.story) ending(); return; }
   if (type === "players" || type === "left") { battle?.sync(); if (screen() === "lobby") lobby(); else if (room?.phase === "lobby" && screen() === "end") { battle?.dispose(); battle = null; lobby(); } else if (screen() === "end") ending(); if (type === "players" && d?.id && screen() === "lobby") play("up"); if (type === "left" && battle && screen() === "game") battle.say(d.name + " יצא", 1500); return; }
   battle?.event(type, d);
 }

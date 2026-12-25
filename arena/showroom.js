@@ -1,8 +1,8 @@
 // A dark studio where the player's own creature stands and can be turned around.
-import * as T from "./lib/three.js?v=10";
-import { Beast } from "./beast.js?v=10";
-import { makeBike } from "./bikes.js?v=10";
-import { picture } from "./build.js?v=10";
+import * as T from "./lib/three.js?v=11";
+import { Beast } from "./beast.js?v=11";
+import { makeBike } from "./bikes.js?v=11";
+import { picture } from "./build.js?v=11";
 
 const STILL = matchMedia("(prefers-reduced-motion:reduce)").matches;
 export class Showroom {
@@ -11,7 +11,7 @@ export class Showroom {
     // A painted evening far behind: the harbour, the village and the city of the three battle maps.
     const flat = (map, extra) => new T.MeshBasicMaterial({ map, toneMapped: false, transparent: true, depthWrite: false, ...extra }), load = (src, draw) => { const i = new Image(); i.onload = () => draw(i); i.src = src; }, paint = (mesh, img, w, h) => { mesh.material = flat(picture(w, h, (g) => g.drawImage(img, 0, 0, w, h), false)); mesh.visible = true; };
     const sky = (this.sky = new T.Mesh(new T.PlaneGeometry(30, 15), flat(null))); sky.position.set(0, 5.5, 9); sky.rotation.y = Math.PI; sky.visible = false; sky.renderOrder = -3; load("../art/dusk.webp", (i) => paint(sky, i, 2048, 1024)); s.add(sky);
-    this.name = new T.Mesh(new T.PlaneGeometry(1, 300 / 726), flat(null)); this.name.visible = false; this.name.renderOrder = -1; load("../logo.svg?v=10", (i) => { paint(this.name, i, 1024, 424); this.named = true; this.name.visible = false; }); s.add(this.name);
+    this.name = new T.Mesh(new T.PlaneGeometry(1, 300 / 726), flat(null)); this.name.visible = false; this.name.renderOrder = -1; load("../logo.svg?v=11", (i) => { paint(this.name, i, 1024, 424); this.named = true; this.name.visible = false; }); s.add(this.name);
     const ray = picture(64, 256, (g, w, h) => { const f = g.createLinearGradient(0, 0, w, 0), v = g.createLinearGradient(0, 0, 0, h); f.addColorStop(0, "#fff0"); f.addColorStop(0.5, "#fff"); f.addColorStop(1, "#fff0"); g.fillStyle = f; g.fillRect(0, 0, w, h); g.globalCompositeOperation = "destination-in"; v.addColorStop(0, "#0000"); v.addColorStop(1, "#000"); g.fillStyle = v; g.fillRect(0, 0, w, h); }, false);
     this.rays = [[-2.6, 0x2ff5e0, 0.5], [2.9, 0xff7a3a, -0.45], [0.9, 0x2ff5e0, -0.12]].map(([x, color, a]) => { const m = new T.Mesh(new T.PlaneGeometry(0.75, 13).translate(0, 6.5, 0), flat(ray, { color, blending: T.AdditiveBlending, opacity: 0.42 })); m.position.set(x, 0, 8); m.rotation.y = Math.PI; m.renderOrder = -2; m.a = a; s.add(m); return m; });
     const n = 70, at = new Float32Array(n * 3); for (let i = 0; i < n; i++) at.set([(Math.random() - 0.5) * 7, Math.random() * 5, Math.random() * 5 - 0.8], i * 3); this.sparks = new T.Points(new T.BufferGeometry().setAttribute("position", new T.BufferAttribute(at, 3)), new T.PointsMaterial({ color: 0xffb060, size: 0.028, transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false })); s.add(this.sparks);

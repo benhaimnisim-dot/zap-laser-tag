@@ -1,8 +1,8 @@
 // The fighters: furry creatures in battle gear. Fur is drawn as many thin layers around a solid body.
-import * as T from "./lib/three.js?v=10";
-import { Builder } from "./build.js?v=10";
-import { BEASTS, SHIELDS, PAINTS } from "./rules.js?v=10";
-import { DARK, STEEL, rbox, cap, ball, tube, ring, sweep, finish, addHat, addMask, makeGun, makeCape, cut } from "./gear.js?v=10";
+import * as T from "./lib/three.js?v=11";
+import { Builder } from "./build.js?v=11";
+import { BEASTS, SHIELDS, PAINTS } from "./rules.js?v=11";
+import { DARK, STEEL, rbox, cap, ball, tube, ring, sweep, finish, addHat, addMask, makeGun, makeCape, cut } from "./gear.js?v=11";
 
 const H = Math.PI / 2, LAYERS = 40;
 /** Colours: back, belly, face, paws, hair tips. */

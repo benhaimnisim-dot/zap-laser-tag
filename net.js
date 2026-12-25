@@ -1,4 +1,4 @@
-// Live link between the two phones. Small encrypted messages go through two free
+// Live link between the phones. Small encrypted messages go through two free
 // public relays at once, so the game keeps going if one of them is slow or down.
 const RELAYS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
 const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
@@ -14,7 +14,7 @@ export class Link {
   get online() { return this.clients.some((c) => c.connected); }
 
   async open() {
-    const bytes = new TextEncoder().encode("zap-laser-tag:" + this.code);
+    const bytes = new TextEncoder().encode("zap-laser-tag:2:" + this.code);
     const hash = new Uint8Array(await crypto.subtle.digest("SHA-512", bytes));
     this.key = await crypto.subtle.importKey("raw", hash.slice(0, 32), "AES-GCM", false, ["encrypt", "decrypt"]);
     const topic = "zaptag/" + Array.from(hash.slice(32, 48), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -48,7 +48,7 @@ export class Link {
     const tag = msg.from + msg.n;
     if (this.seen.has(tag)) return; // the copy from the other relay
     this.seen.add(tag);
-    if (this.seen.size > 400) this.seen.delete(this.seen.values().next().value);
+    if (this.seen.size > 1500) this.seen.delete(this.seen.values().next().value);
     this.onMessage(msg);
   }
   /** Phones drop connections while the screen is off. */

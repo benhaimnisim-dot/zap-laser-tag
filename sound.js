@@ -34,7 +34,11 @@ function burst(freq, len, vol, delay = 0) {
   s.start(t, Math.random() * 0.5, len);
 }
 const SOUNDS = {
-  zap() { tone("sawtooth", 1500, 180, 0.17, 0.3); tone("square", 2400, 400, 0.09, 0.12); },
+  pulse() { tone("sawtooth", 1100, 110, 0.2, 0.32); tone("sine", 180, 45, 0.18, 0.7); burst(3200, 0.05, 0.4); },
+  storm() { tone("square", 700, 150, 0.09, 0.2); tone("sine", 220, 60, 0.09, 0.5); burst(1500, 0.05, 0.5); },
+  beam() { tone("sawtooth", 90, 55, 0.6, 0.5); tone("sawtooth", 1900, 90, 0.5, 0.28); tone("sine", 130, 30, 0.6, 0.9); burst(700, 0.4, 0.7); },
+  scan() { tone("sine", 900, 1300, 0.08, 0.3); },
+  level() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone("triangle", f, f, 0.25, 0.5, i * 0.1)); },
   empty() { tone("square", 190, 140, 0.07, 0.25); },
   reload() { burst(900, 0.08, 0.6); tone("sine", 300, 900, 0.35, 0.3, 0.3); burst(1800, 0.07, 0.7, 0.75); },
   hit() { tone("triangle", 880, 890, 0.09, 0.5); tone("triangle", 1320, 1330, 0.16, 0.5, 0.07); },

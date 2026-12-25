@@ -8,9 +8,9 @@
 <meta name="format-detection" content="telephone=no">
 <!-- The page can only talk to itself and the two message relays, so camera frames have nowhere to go. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884">
-<title>זאפ! לייזר טאג לשניים</title>
+<title>זאפ! לייזר טאג</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body data-screen="home">
 
@@ -18,19 +18,18 @@
 <canvas id="fx"></canvas>
 
 <section id="home" class="screen">
-  <div class="poster" aria-hidden="true"><svg viewBox="0 0 390 330" preserveAspectRatio="xMidYMax meet">
-    <rect width="390" height="330" fill="#2b1a5a"/>
-    <g stroke="#432a86" stroke-width="26"><path d="M195 190-60-90M195 190 120-120M195 190 270-120M195 190 450-90M195 190-120 120M195 190 510 120"/></g>
-    <circle cx="195" cy="190" r="112" fill="#ff5a4e"/><circle cx="195" cy="190" r="82" fill="#ffd23f"/><circle cx="195" cy="190" r="50" fill="#ff5a4e"/>
-    <g id="kidL"><path d="M0 330c0-70 26-104 70-104s66 34 66 104z" fill="#19c9b5"/><circle cx="70" cy="180" r="48" fill="#ffc79a"/><path d="M20 176c-4-62 104-66 100-2-22-20-74-22-100 2z" fill="#22134a"/><rect x="30" y="168" width="84" height="26" rx="13" fill="#22134a"/><rect x="37" y="174" width="70" height="14" rx="7" fill="#5ff5e2"/><path d="M58 206q14 12 28 0" fill="none" stroke="#22134a" stroke-width="5" stroke-linecap="round"/><path d="M92 262h52" stroke="#ffc79a" stroke-width="22" stroke-linecap="round"/><rect x="128" y="236" width="50" height="24" rx="10" fill="#ffd23f"/><rect x="134" y="252" width="16" height="28" rx="7" fill="#ff8f1f"/><rect x="172" y="241" width="16" height="14" rx="5" fill="#fff"/></g>
-    <g transform="translate(390 0) scale(-1 1)"><path d="M0 330c0-70 26-104 70-104s66 34 66 104z" fill="#fff"/><circle cx="70" cy="180" r="48" fill="#a8693f"/><path d="M18 186C2 100 138 100 122 186c-10-30-24-36-52-36s-42 6-52 36z" fill="#ff8f1f"/><rect x="30" y="168" width="84" height="26" rx="13" fill="#22134a"/><rect x="37" y="174" width="70" height="14" rx="7" fill="#ffd23f"/><path d="M58 206q14 12 28 0" fill="none" stroke="#22134a" stroke-width="5" stroke-linecap="round"/><path d="M92 262h52" stroke="#a8693f" stroke-width="22" stroke-linecap="round"/><rect x="128" y="236" width="50" height="24" rx="10" fill="#19c9b5"/><rect x="134" y="252" width="16" height="28" rx="7" fill="#0f8f84"/><rect x="172" y="241" width="16" height="14" rx="5" fill="#fff"/></g>
-    <path d="m195 208 9 20 22-6-10 20 18 12-22 4 1 22-18-13-18 13 1-22-22-4 18-12-10-20 22 6z" fill="#fff"/>
-  </svg></div>
+  <div class="rank"><b id="level"></b><div><span id="xpText"></span><div class="bar thin"><i id="xpBar"></i></div></div></div>
+  <div class="stage">
+    <svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="190" fill="#ff5a4e"/><circle cx="200" cy="200" r="142" fill="#432a86"/><circle cx="200" cy="200" r="92" fill="#ff5a4e"/></svg>
+    <img id="stageImg" alt="">
+    <button class="step" data-step="-1" aria-label="הקודם"><svg viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></svg></button>
+    <button class="step" data-step="1" aria-label="הבא"><svg viewBox="0 0 24 24"><path d="m16 4-8 8 8 8"/></svg></button>
+    <div class="tabs"><button data-tab="hero">דמות</button><button data-tab="gun">נשק</button></div>
+    <p id="itemText"><b id="itemName"></b> <span id="itemInfo"></span></p>
+  </div>
   <div class="panel">
-    <h1>זאפ!</h1>
-    <p id="homeText">לייזר טאג לשניים. מכוונים את הטלפון לחבר ויורים.</p>
-    <label for="name">איך קוראים לך?</label>
-    <input id="name" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="שם או כינוי">
+    <dl id="stats"></dl>
+    <input id="name" aria-label="שם או כינוי" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="שם או כינוי">
     <button id="start" class="big">פתיחת משחק</button>
     <button id="practice" class="soft">אימון לבד</button>
     <p class="tiny">המצלמה נשארת בטלפון. שום תמונה לא נשמרת ולא נשלחת.</p>
@@ -45,39 +44,38 @@
 
 <section id="lobby" class="screen">
   <div class="panel">
-    <h2 id="lobbyTitle">מזמינים את החבר</h2>
+    <h2 id="lobbyTitle"></h2>
     <div id="invite">
-      <p>החבר פותח את המצלמה באייפון ומכוון לריבוע:</p>
+      <p>פותחים את המצלמה באייפון ומכוונים לריבוע:</p>
       <div id="qr"></div>
       <button id="share" class="soft">שליחת קישור</button>
     </div>
-    <div class="versus"><b id="meName"></b><span>נגד</span><b id="opName">מחכים…</b></div>
+    <button id="more" class="soft">הזמנת עוד שחקנים</button>
+    <div id="mode" class="tabs"><button data-mode="solo">כל אחד לעצמו</button><button data-mode="teams">קבוצות</button></div>
+    <div id="players"></div>
     <p id="lobbyText"></p>
-    <button id="ready" class="big" disabled>מוכנים!</button>
+    <button id="ready" class="big">מתחילים!</button>
     <p class="tiny">משחקים במקום פתוח, בלי מדרגות וכבישים, ומסתכלים גם לאן הולכים. כדאי להגביר את הקול.</p>
     <button class="leave link">יציאה</button>
   </div>
 </section>
 
+<section id="scan" class="screen">
+  <div class="top"><h2 id="scanTitle"></h2><p id="scanText"></p></div>
+  <div class="frame"></div>
+  <div class="low"><div class="bar"><i id="scanBar"></i></div><p class="tiny">נשמרים רק צבעי הבגדים, בלי תמונה ובלי פנים.</p><button id="scanStop" class="soft">חזרה</button></div>
+</section>
+
 <section id="game" class="screen">
   <header>
-    <div class="side me"><b class="n"></b><strong id="myScore">0</strong><div class="hearts" id="myHearts"></div></div>
+    <div class="side me"><b class="n"></b><strong id="myScore">0</strong><div class="hp"><i id="myHp"></i></div></div>
     <div id="clock">3:00</div>
-    <div class="side op"><b class="n"></b><strong id="opScore">0</strong><div class="hearts" id="opHearts"></div></div>
+    <div class="side op"><b class="n"></b><strong id="opScore">0</strong><div class="hp"><i id="opHp"></i></div></div>
   </header>
   <div id="notice" role="status"></div>
   <div id="cross"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34"/><path d="M50 4v22M50 74v22M4 50h22M74 50h22"/><circle class="dot" cx="50" cy="50" r="4"/></svg></div>
   <div id="pop"></div>
-  <div id="gun"><svg viewBox="0 0 300 300" aria-hidden="true">
-    <path d="M176 196l46 0 24 104h-84z" fill="#c93b31"/><path d="M186 196l24 0 16 104h-46z" fill="#ff5a4e"/>
-    <path d="M96 92l108-14 58 78-14 62-116 6-48-62z" fill="#e0a800"/>
-    <path d="M88 84l106-16 58 76-112 20z" fill="#ffd23f"/>
-    <path d="M140 164l112-20-6 66-108 10z" fill="#ff8f1f"/>
-    <path d="M44 34l56-10 66 76-58 14z" fill="#19c9b5"/><path d="M108 114l58-14 2 30-54 12z" fill="#0f8f84"/><path d="M44 34l64 80 6 28-66-78z" fill="#0b6f67"/>
-    <ellipse cx="60" cy="40" rx="38" ry="25" transform="rotate(-14 60 40)" fill="#fff"/><ellipse cx="59" cy="39" rx="27" ry="17" transform="rotate(-14 59 39)" fill="#2b1a5a"/><ellipse id="tip" cx="59" cy="39" rx="17" ry="10" transform="rotate(-14 59 39)" fill="#5ff5e2"/>
-    <path d="M150 62l30-5 20 28-31 6z" fill="#ff5a4e"/><path d="M155 34l16-3 6 27-18 3z" fill="#c93b31"/><circle cx="162" cy="31" r="11" fill="#fff"/>
-    <g fill="#2b1a5a"><path d="M157 172l78-13-3 34-73 8z"/></g><g id="cells"><path d="M163 176l14-2-1 22-12 1z"/><path d="M182 173l14-2-2 23-12 1z"/><path d="M201 170l13-2-2 24-12 1z"/><path d="M219 167l11-2-3 25-10 1z"/></g>
-  </svg></div>
+  <div id="gun"><img id="gunImg" alt=""><img id="gunGlow" alt=""></div>
   <footer>
     <button id="fire" aria-label="ירייה"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M58 10 24 56h22l-6 34 36-48H52z"/></svg></button>
     <button id="reload"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 14A17 17 0 1 0 41 27" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M41 4v14H27z" fill="currentColor"/></svg><span id="ammo">10</span></button>
@@ -90,9 +88,11 @@
 <section id="end" class="screen">
   <div class="panel">
     <h2 id="endTitle"></h2>
-    <div class="final"><div><b class="n me"></b><strong id="endMe"></strong></div><div><b class="n op"></b><strong id="endOp"></strong></div></div>
+    <div id="table"></div>
+    <div class="gain"><b id="gainText"></b><div class="bar thin"><i id="gainBar"></i></div><p id="gainInfo"></p></div>
     <p id="endText"></p>
     <button id="again" class="big">משחק חוזר</button>
+    <button id="toLobby" class="soft">חזרה לחדר</button>
     <button class="leave link">יציאה</button>
   </div>
 </section>
@@ -105,6 +105,6 @@
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script type="module" src="main.js"></script>
+<script type="module" src="main.js?v=2"></script>
 </body>
 </html>

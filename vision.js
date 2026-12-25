@@ -1,5 +1,6 @@
 // Camera, and finding a person in the picture. Everything runs on the phone.
 import { ObjectDetector } from "./lib/vision.mjs";
+import { readLook } from "./look.js?v=2";
 
 const FILES = [["lib/vision_wasm_internal.wasm", 13793926], ["lib/people.tflite", 4602795]];
 const MIN_SCORE = 0.35;
@@ -71,19 +72,22 @@ export function grab(video, zoom, canvas = makeCanvas()) {
   return { canvas, side };
 }
 
-/** The person on the crosshair, if any. Box is in video pixels from the middle of the picture. */
-export function findTarget(shot) {
-  if (!shot || !detector) return null;
+/** Everyone in the picture, the one on the crosshair first. Boxes are in video pixels from the middle. */
+export function findPeople(shot, withLooks) {
+  if (!shot || !detector) return [];
+  const found = detector.detect(shot.canvas).detections;
+  if (!found.length) return [];
+  const img = withLooks ? shot.canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, SIZE, SIZE) : null;
   const k = shot.side / SIZE, slack = SIZE * 0.025;
-  let best = null;
-  for (const d of detector.detect(shot.canvas).detections) {
-    const b = d.boundingBox;
-    const x = b.originX - SIZE / 2, y = b.originY - SIZE / 2;
-    const inset = b.width * 0.12; // the edges of a box are mostly air
-    const aimed = x + inset - slack <= 0 && x + b.width - inset + slack >= 0 && y - slack <= 0 && y + b.height + slack >= 0;
-    const score = d.categories[0].score;
-    if (!best || aimed > best.aimed || (aimed === best.aimed && score > best.score))
-      best = { x: x * k, y: y * k, w: b.width * k, h: b.height * k, aimed, score };
-  }
-  return best;
+  return found.map((d) => {
+    const b = d.boundingBox, raw = { x: b.originX, y: b.originY, w: b.width, h: b.height };
+    const x = raw.x - SIZE / 2, y = raw.y - SIZE / 2;
+    const inset = raw.w * 0.12; // the edges of a box are mostly air
+    return {
+      raw, img, x: x * k, y: y * k, w: raw.w * k, h: raw.h * k, score: d.categories[0].score,
+      aimed: x + inset - slack <= 0 && x + raw.w - inset + slack >= 0 && y - slack <= 0 && y + raw.h + slack >= 0,
+      off: Math.abs(x + raw.w / 2) / raw.w,
+      look: img && readLook(img, raw),
+    };
+  }).sort((a, b) => b.aimed - a.aimed || a.off - b.off);
 }

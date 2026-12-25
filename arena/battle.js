@@ -1,17 +1,17 @@
 // One round on this phone: my fighter, everybody else, shots, pickups and the marks on the screen.
-import * as T from "./lib/three.js?v=9";
-import { rayBody, lob } from "./physics.js?v=9";
-import { MATCH, GUNS, GUN_IDS, SHIELDS, BEASTS, BLASTS, POWERS, POWER_MS, HEALS, NADES, Arsenal, PAINTS, NITRO_MS, FLAG, newFlags, stepFlags } from "./rules.js?v=9";
-import { Beast } from "./beast.js?v=9";
-import { makeGun, makeSyringe, makeNade } from "./gear.js?v=9";
-import { FlagShow, basesOf } from "./flags.js?v=9";
-import { makeGoal } from "./goals.js?v=9";
-import { Bikes, RIDE } from "./bikes.js?v=9";
-import { Moves, slowed, touch } from "./moves.js?v=9";
-import { seeded } from "./build.js?v=9";
-import { Brain } from "./bots.js?v=9";
-import { Effects } from "./effects.js?v=9";
-import { play, say, music, muffle, engine } from "../sound.js?v=9";
+import * as T from "./lib/three.js?v=10";
+import { rayBody, lob } from "./physics.js?v=10";
+import { MATCH, GUNS, GUN_IDS, SHIELDS, BEASTS, BLASTS, POWERS, POWER_MS, HEALS, NADES, Arsenal, PAINTS, NITRO_MS, FLAG, newFlags, stepFlags } from "./rules.js?v=10";
+import { Beast } from "./beast.js?v=10";
+import { makeGun, makeSyringe, makeNade } from "./gear.js?v=10";
+import { FlagShow, basesOf } from "./flags.js?v=10";
+import { makeGoal } from "./goals.js?v=10";
+import { Bikes, RIDE } from "./bikes.js?v=10";
+import { Moves, slowed, touch } from "./moves.js?v=10";
+import { seeded } from "./build.js?v=10";
+import { Brain } from "./bots.js?v=10";
+import { Effects } from "./effects.js?v=10";
+import { play, say, music, muffle, engine } from "../sound.js?v=10";
 
 export const TEAM = [0x35d6ff, 0xff5a4a], TEAM_NAMES = ["כחולים", "אדומים"];
 const R = 0.34, HIT_R = 0.46, HIT_H = 1.78, EYE = 1.42, SPEED = 5.5, JUMP = 6.9, PAD_BACK = 18000, css = (c) => "#" + new T.Color(c).getHexString(), v3 = (x, y, z) => new T.Vector3(x, y, z);

@@ -1,18 +1,19 @@
-import { BEASTS, POWERS, GUNS, GUN_IDS, HATS, MASKS, CAPES, SHIELDS, PAINTS, BIKES, UPGRADES, UPGRADE_PRICES, MATCH, coinsFor } from "./rules.js?v=9";
-import { MODES, WAVES, LADDER } from "./modes.js?v=9";
-import { MAPS } from "./maps.js?v=9";
-import { Stage } from "./stage.js?v=9";
-import { Showroom } from "./showroom.js?v=9";
-import { Room, cleanLook } from "./room.js?v=9";
-import { Mesh, randomCode } from "./peers.js?v=9";
-import { Battle, TEAM, TEAM_NAMES } from "./battle.js?v=9";
-import { Controls } from "./controls.js?v=9";
-import { Voice, canTalk } from "./voice.js?v=9";
-import { Hall, TOUR, nickname } from "./quick.js?v=9";
-import { ClanView, PrizeView } from "./views.js?v=9";
-import { TROPHIES, count, dayOf } from "./prizes.js?v=9";
-import { rankOf, levelOf } from "../game.js?v=9";
-import { unlockSound, play, music, setMusic, setTalk, say } from "../sound.js?v=9";
+import { BEASTS, POWERS, GUNS, GUN_IDS, HATS, MASKS, CAPES, SHIELDS, PAINTS, BIKES, UPGRADES, UPGRADE_PRICES, MATCH, coinsFor } from "./rules.js?v=10";
+import { MODES, WAVES, LADDER } from "./modes.js?v=10";
+import { MAPS } from "./maps.js?v=10";
+import { Stage } from "./stage.js?v=10";
+import { Showroom } from "./showroom.js?v=10";
+import { Room, cleanLook } from "./room.js?v=10";
+import { Mesh, randomCode } from "./peers.js?v=10";
+import { Battle, TEAM, TEAM_NAMES } from "./battle.js?v=10";
+import { Controls } from "./controls.js?v=10";
+import { Voice, canTalk } from "./voice.js?v=10";
+import { Hall, TOUR, nickname } from "./quick.js?v=10";
+import { ClanView, PrizeView } from "./views.js?v=10";
+import { TROPHIES, count, dayOf } from "./prizes.js?v=10";
+import { opened, settle } from "../brand.js?v=10";
+import { rankOf, levelOf, xpForLevel } from "../game.js?v=10";
+import { unlockSound, play, music, setMusic, setTalk, say } from "../sound.js?v=10";
 
 const $ = (id) => document.getElementById(id), LTR = "\u200e";
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
@@ -34,9 +35,12 @@ let stage, showroom, room, link, battle, controls, code, rewarded = 0, run = nul
 const screen = () => document.body.dataset.screen, show = (s) => { document.body.dataset.screen = s; };
 
 // ---------- home and the creature ----------
+/** Where the name, the creature and the buttons stand on the home screen. */
+let spot = null;
+function place() { const n = $("slot").getBoundingClientRect(), deck = document.querySelector("#home .deck").offsetTop, wide = innerWidth > innerHeight, head = n.bottom - n.height * (wide ? 0.5 : 0.34); spot = { name: n, head, feet: wide ? innerHeight + 24 : Math.max(deck - 12, head + innerHeight * 0.5), show: !!spot?.show }; }
+addEventListener("resize", () => { if (screen() === "home") place(); });
 function home() {
-  show("home"); music("calm"); const level = levelOf(profile.xp); $("rank").textContent = rankOf(level); $("coins").textContent = mine.coins; showroom.ride(null); showroom.wear(look); $("prizesOpen").classList.toggle("dot", prizes.waiting); $("fight").textContent = hashCode() ? "הצטרפות לקרב" : "קרב";
-  $("stats").replaceChildren(...[["חיסולים", mine.kills], ["נפילות", mine.downs], ["קרבות", mine.games], ["ניצחונות", mine.wins]].map(([k, v]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", String(v))); return d; }));
+  show("home"); music("calm"); const level = levelOf(profile.xp); $("rank").textContent = rankOf(level); $("xp").style.width = ((profile.xp - xpForLevel(level)) / (xpForLevel(level + 1) - xpForLevel(level))) * 100 + "%"; place(); $("coins").textContent = mine.coins; showroom.ride(null); showroom.wear(look); $("prizesOpen").classList.toggle("dot", prizes.waiting); $("fight").textContent = hashCode() ? "הצטרפות לקרב" : "קרב";
 }
 const clanCode = () => /^#clan-([a-z0-9]{16})$/.exec(location.hash)?.[1];
 const hashCode = () => /^#([a-z0-9]{8})$/.exec(location.hash)?.[1];
@@ -157,11 +161,11 @@ function loop(t) {
   requestAnimationFrame(loop); const ms = t - last, s = screen(); if (ms < (s === "game" && !mine.saver ? 12 : 30)) return; last = t; const dt = Math.min(0.05, Math.max(0.001, ms / 1000)); // calmer outside a battle, so the phone cools down
   if (battle && (s === "game" || s === "end")) { battle.frame(dt, s === "end"); stage.render(ms); }
   else if (s === "clan" && clans.clan?.at) { stage.renderer.shadowMap.enabled = true; clans.frame(dt, 0); }
-  else if (["first", "home", "shop", "clan", "prizes", "search"].includes(s)) { stage.renderer.shadowMap.enabled = stage.renderer.shadowMap.needsUpdate = true; showroom.frame(dt, stage.camera, s === "shop" && ["mask", "hat"].includes(slot) ? 1 : 0, Math.max(0.5, stage.fur)); stage.renderer.render(showroom.scene, stage.camera); }
+  else if (["load", "first", "home", "shop", "clan", "prizes", "search"].includes(s) && !battle) { stage.renderer.shadowMap.enabled = stage.renderer.shadowMap.needsUpdate = true; showroom.frame(dt, stage.camera, s === "shop" && ["mask", "hat"].includes(slot) ? 1 : 0, Math.max(0.5, stage.fur), s === "home" ? spot : null); stage.renderer.render(showroom.scene, stage.camera); }
 }
 try {
   stage = new Stage($("view")); showroom = new Showroom(); showroom.wear(look); setTalk(profile.talk); buttons(); setMusic(profile.music); awake();
   const app = { mine, uid: mine.uid, name: () => profile.name || "שחקן", save, show, home, play, stage, enterBase, itemName: (k) => { const [s, id] = k.split(":"); return SLOTS[s].list[id].name; } }; clans = new ClanView(app); prizes = new PrizeView(app); if (mine.clan) setTimeout(() => { if (!clans.net && !room) clans.sync(12000); }, 2500);
   if (location.search === "?test") window.arena = { get room() { return room; }, get battle() { return battle; }, get link() { return link; }, stage, mine, showroom, clans, prizes, get voice() { return voice; }, get hall() { return hall; } };
-  stage.save(mine.saver); requestAnimationFrame(loop); if (!mine.look) first(); else if (clanCode()) { save(); clans.invite(clanCode()); } else if (hashCode()) enter(hashCode(), false); else home(); // a scanned code leads straight into the room
-} catch (e) { console.error(e); $("loadText").textContent = "הטלפון הזה לא הצליח לפתוח את העולם. כדאי לסגור לשוניות אחרות ולנסות שוב."; }
+  stage.save(mine.saver); requestAnimationFrame(loop); opened.then(() => { if (!mine.look) first(); else if (clanCode()) { save(); clans.invite(clanCode()); } else if (hashCode()) enter(hashCode(), false); else home(); const at = screen() === "home"; settle(at && $("slot"), () => { place(); spot.show = true; }); }); // a scanned code leads straight into the room
+} catch (e) { console.error(e); $("brand")?.remove(); $("loadText").textContent = "הטלפון הזה לא הצליח לפתוח את העולם. כדאי לסגור לשוניות אחרות ולנסות שוב."; }

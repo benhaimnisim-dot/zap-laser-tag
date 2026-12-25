@@ -1,9 +1,9 @@
 // The clan screen, with its base turning behind it, and the prizes screen.
-import * as T from "./lib/three.js?v=9";
-import { BUILD, DECOR, STYLES, SPOTS, COLORS, EMBLEMS, found, clean, build, give, levelOf, decorAt, styleOf, boxOf, bonusOf, ClanSync, drawEmblem } from "./clan.js?v=9";
-import { DECOR_AT, LOOK_AT } from "./base.js?v=9";
-import { MAPS } from "./maps.js?v=9";
-import { GIFTS, giftOf, dayOf, MISSIONS, missionsOf, TROPHIES, newTrophies, count } from "./prizes.js?v=9";
+import * as T from "./lib/three.js?v=10";
+import { BUILD, DECOR, STYLES, SPOTS, COLORS, EMBLEMS, found, clean, build, give, levelOf, decorAt, styleOf, boxOf, bonusOf, ClanSync, drawEmblem } from "./clan.js?v=10";
+import { DECOR_AT, LOOK_AT } from "./base.js?v=10";
+import { MAPS } from "./maps.js?v=10";
+import { GIFTS, giftOf, dayOf, MISSIONS, missionsOf, TROPHIES, newTrophies, count } from "./prizes.js?v=10";
 
 const $ = (id) => document.getElementById(id), hex = (c) => "#" + c.toString(16).padStart(6, "0"), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 function badge(clan, size = 54) { const c = el("canvas", "badge"), g = c.getContext("2d"); c.width = c.height = size * 2; g.fillStyle = hex(clan.color); g.fillRect(0, 0, size * 2, size * 2); drawEmblem(g, clan.emblem, size * 0.4, size * 0.4, size * 1.2); c.style.width = c.style.height = size + "px"; return c; }
@@ -68,7 +68,7 @@ export class PrizeView {
   get waiting() { const m = this.app.mine, day = dayOf(); return !!giftOf(m.gift, day) || newTrophies(m).length > 0 || (m.day?.day === day && missionsOf(day).some((id) => !m.day.got.includes(id) && (m.day.n[id] || 0) >= MISSIONS[id].need)); }
   open() { this.app.show("prizes"); this.draw(); }
   draw() {
-    const m = this.app.mine, day = dayOf(), box = $("prizeBox"), kids = [], gift = giftOf(m.gift, day), bonus = bonusOf(m.clan), pay = (n) => { m.coins += n; this.app.play("coin"); this.app.save(); this.draw(); }; count(m, day, {}); $("coins3").textContent = m.coins;
+    const m = this.app.mine, day = dayOf(), box = $("prizeBox"), kids = [], gift = giftOf(m.gift, day), bonus = bonusOf(m.clan), pay = (n) => { m.coins += n; this.app.play("coin"); this.app.save(); this.draw(); }; count(m, day, {}); $("coins3").textContent = m.coins; const sum = el("dl"); for (const [k, v] of [["חיסולים", m.kills], ["נפילות", m.downs], ["קרבות", m.games], ["ניצחונות", m.wins]]) { const d = el("div"); d.append(el("dt", "", k), el("dd", "", String(v))); sum.append(d); } kids.push(sum);
     kids.push(el("h2", "", "מתנה יומית")); const at = gift ? gift.row : m.gift?.row ?? 0, days = el("div", "days"); GIFTS.forEach((n, i) => { const d = el("div", i < at || (!gift && i === at) ? "done" : i === at ? "on" : ""); d.append(el("small", "", "יום " + (i + 1)), el("b", "", String(n))); days.append(d); }); const take = el("button", "big", gift ? `לקחת ${gift.coins + bonus} מטבעות` : "המתנה הבאה מחר"); take.disabled = !gift; take.onclick = () => { if (!gift) return; m.gift = { day, row: gift.row }; pay(gift.coins + bonus); }; kids.push(days, take); if (bonus) kids.push(el("p", "", `כולל ${bonus} מטבעות מהבסיס של הקלאן.`));
     kids.push(el("h2", "", "משימות להיום")); for (const id of missionsOf(day)) { const q = MISSIONS[id], n = Math.min(q.need, Math.floor(m.day.n[id] || 0)), got = m.day.got.includes(id), r = el("div", "row two"), t = el("div"), bar = el("i"); t.append(el("b", "", q.text), el("small", "", got ? "בוצע" : `${n} מתוך ${q.need}`)); const track = el("div", "track"); bar.style.width = (n / q.need) * 100 + "%"; track.append(bar); t.append(track); const b = el("button", n >= q.need && !got ? "ready coin" : "coin", String(q.coins)); b.disabled = got || n < q.need; b.onclick = () => { m.day.got.push(id); pay(q.coins); }; r.append(t, b); kids.push(r); }
     kids.push(el("h2", "", "גביעים")); for (const [id, q] of Object.entries(TROPHIES)) { const have = m.stats?.[q.stat] || 0, got = !!m.trophies?.[id], full = have >= q.need, r = el("div", "row two" + (got ? " got" : "")), t = el("div"), item = q.item && this.app.itemName(q.item); t.append(el("b", "", q.name), el("small", "", q.text + (item ? `. פרס: ${item}` : ""))); if (!got && q.need > 1) { const track = el("div", "track"), bar = el("i"); bar.style.width = Math.min(100, (have / q.need) * 100) + "%"; track.append(bar); t.append(track); } const b = el("button", got ? "" : full ? "ready coin" : "coin", got ? "אצלך" : String(q.coins)); b.disabled = got || !full; b.onclick = () => { (m.trophies ||= {})[id] = 1; if (q.item) m.owned[q.item] = 1; this.app.play("level"); pay(q.coins); }; r.append(t, b); kids.push(r); }

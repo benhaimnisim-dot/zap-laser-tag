@@ -10,12 +10,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884">
 <title>ZAP הזירה</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="../brand.css?v=10">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body data-screen="load">
 <canvas id="view"></canvas>
+<div id="brand" role="img" aria-label="ZAP"><div class="zap"><img src="../logo.svg?v=10" alt=""><img src="../logo.svg?v=10" alt=""><b></b><i></i></div></div>
 
-<section id="load" class="screen"><strong class="logo" dir="ltr">ZAP</strong><h2>נכנסים לזירה</h2><p id="loadText">בונים את היצורים והעולם</p></section>
+<section id="load" class="screen"><img class="logo" src="../logo.svg?v=10" alt="ZAP"><h2>נכנסים לזירה</h2><p id="loadText">בונים את היצורים והעולם</p></section>
 
 <section id="first" class="screen">
   <h2 class="head">מי אתה בזירה?</h2>
@@ -29,12 +31,12 @@
 
 <section id="home" class="screen">
   <nav class="switch"><a href="../">יחד, במצלמה</a><b>מרחוק, בזירה</b></nav>
-  <div class="purse"><span id="rank"></span><span class="coin" id="coins"></span></div>
-  <strong class="logo" dir="ltr">ZAP</strong>
-  <div class="sheet"><dl id="stats"></dl>
-    <button id="fight" class="big">קרב</button>
-    <div class="pair"><button id="quick" class="soft">קרב מהיר</button><button id="train" class="soft">עולם פתוח</button></div>
-    <div class="trio"><button id="gear" class="soft">ציוד</button><button id="clanOpen" class="soft">קלאן</button><button id="prizesOpen" class="soft">פרסים</button></div></div>
+  <div class="purse rise"><div class="me"><b id="rank"></b><span><i id="xp"></i></span></div><span class="coin pill" id="coins"></span></div>
+  <div id="slot"></div>
+  <div class="deck rise">
+    <button id="fight" class="big shine">קרב</button>
+    <div class="pair"><button id="quick" class="tile"><svg class="ico" viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 8-12h-6z"/></svg>קרב מהיר</button><button id="train" class="tile"><svg class="ico" viewBox="0 0 24 24"><path d="m2 19 6-11 4 7 3-5 7 9z"/><circle cx="17" cy="5" r="2"/></svg>עולם פתוח</button></div>
+    <div class="dock"><button id="gear"><svg class="ico" viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></svg>ציוד</button><button id="clanOpen"><svg class="ico" viewBox="0 0 24 24"><path d="M5 22V3m0 1c5-3 8 3 14 0v10c-6 3-9-3-14 0"/></svg>קלאן</button><button id="prizesOpen"><svg class="ico" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3c0 4 2 6 4 6m10-6h4c0 4-2 6-4 6m-5 3v4m-4 3h8"/></svg>פרסים</button></div></div>
 </section>
 
 <section id="shop" class="screen">
@@ -94,6 +96,6 @@
 
 <script src="../lib/mqtt.min.js"></script>
 <script src="../lib/qrcode.js"></script>
-<script type="module" src="main.js?v=9"></script>
+<script type="module" src="main.js?v=10"></script>
 </body>
 </html>

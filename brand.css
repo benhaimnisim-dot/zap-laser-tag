@@ -1,0 +1,23 @@
+/* The opening: the name slams together where a laser cuts it, then flies to its place on the home screen. */
+#brand{position:fixed;inset:0;z-index:9;display:grid;place-items:center;direction:ltr;overflow:hidden}
+#brand:before{content:"";position:absolute;inset:0;background:radial-gradient(80% 50% at 50% 50%,#0000,#0a0d18cc),#0e1830 url(art/dusk.webp) 50% 100%/cover;transition:opacity .55s}
+.zap{position:relative;width:min(88vw,520px,140vh);aspect-ratio:726/300;transform-origin:0 0}
+.zap img{position:absolute;inset:0;width:100%;height:100%}
+.zap img:first-child{clip-path:polygon(0 0,100% 0,100% 55.5%,0 58.5%);animation:zap-in .42s .1s cubic-bezier(.2,.9,.3,1.15) both}
+.zap img:nth-child(2){--x:70vw;clip-path:polygon(0 58.4%,100% 55.4%,100% 100%,0 100%);animation:zap-in .42s .1s cubic-bezier(.2,.9,.3,1.15) both}
+.zap i{position:absolute;left:-60vw;right:-60vw;top:57%;height:10px;margin-top:-5px;border-radius:5px;background:#fff;box-shadow:0 0 14px 5px #2ff5e0,0 0 70px 22px #2ff5e077;transform:rotate(-.7deg) scaleX(0);transform-origin:0 50%;animation:zap-beam .75s .4s ease-out both}
+.zap b{position:absolute;inset:-60%;background:radial-gradient(closest-side,#fff8dccc,#ffb52e55 35%,#0000);opacity:0;animation:zap-flash .6s .52s ease-out both}
+@keyframes zap-in{from{transform:translateX(var(--x,-70vw));opacity:0}}
+@keyframes zap-beam{0%{transform:rotate(-.7deg) scaleX(0)}35%{transform:rotate(-.7deg) scaleX(1);opacity:1}100%{transform:rotate(-.7deg) scaleX(1);opacity:0}}
+@keyframes zap-flash{0%{opacity:0;transform:scale(.6)}20%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+#brand.off{pointer-events:none}#brand.off:before{opacity:0}#brand.off .zap{transition:transform .6s cubic-bezier(.6,0,.2,1),opacity .3s}
+@media(prefers-reduced-motion:reduce){.zap *,.zap{animation:none!important;transition:none!important}.zap i,.zap b{opacity:0}}
+/* Things on the home screens rise into place behind it. */
+@keyframes rise{from{transform:translateY(46px);opacity:0}}
+.fresh .rise{animation:rise .55s .12s cubic-bezier(.2,.8,.3,1) backwards}
+@media(prefers-reduced-motion:reduce){.fresh .rise{animation:none}}
+.ico{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.shine{position:relative;overflow:hidden}
+.shine:after{content:"";position:absolute;inset:0 auto 0 0;width:34%;background:linear-gradient(100deg,#fff0,#fff6,#fff0);transform:translateX(-120%) skewX(-18deg);animation:shine 4.5s 2s infinite}
+@keyframes shine{0%{transform:translateX(-120%) skewX(-18deg)}22%,100%{transform:translateX(420%) skewX(-18deg)}}
+@media(prefers-reduced-motion:reduce){.shine:after{display:none}}

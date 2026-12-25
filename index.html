@@ -11,9 +11,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884">
 <title>ZAP לייזר טאג</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="brand.css?v=10">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body data-screen="home">
+<div id="brand" role="img" aria-label="ZAP"><div class="zap"><img src="logo.svg?v=10" alt=""><img src="logo.svg?v=10" alt=""><b></b><i></i></div></div>
 
 <video id="cam" playsinline muted autoplay></video>
 <canvas id="fx"></canvas>
@@ -23,19 +25,18 @@
   <div class="rank"><b id="level"></b><div><span id="xpText"></span><div class="bar thin"><i id="xpBar"></i></div></div>
     <button id="music" class="switch" aria-label="מוזיקה"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
     <button id="talk" class="switch" aria-label="קריין"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l6 5V5l-6 5zM17 9q3 3 0 6M19.500 6q6 6 0 12"/></svg></button></div>
+  <img id="slot" src="logo.svg?v=10" alt="ZAP">
   <div class="stage">
-    <strong class="logo" dir="ltr">ZAP</strong>
-    <svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="190" fill="#3b4630"/><path d="M200 200V10A190 190 0 0 1 364 105z" fill="#ffb52e" opacity=".5"/><g fill="none" stroke="#6f7d55" stroke-width="3"><circle cx="200" cy="200" r="188"/><circle cx="200" cy="200" r="126"/><circle cx="200" cy="200" r="64"/><path d="M200 12v376M12 200h376"/></g></svg>
     <img id="stageImg" alt="">
     <button class="step" data-step="-1" aria-label="הקודם"><svg viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></svg></button>
     <button class="step" data-step="1" aria-label="הבא"><svg viewBox="0 0 24 24"><path d="m16 4-8 8 8 8"/></svg></button>
     <div class="tabs"><button data-tab="hero">דמות</button><button data-tab="gun">נשק</button><button data-tab="skin">צבע</button></div>
     <p id="itemText"><b id="itemName"></b> <span id="itemInfo"></span></p>
   </div>
-  <div class="panel">
+  <div class="panel rise">
     <dl id="stats"></dl>
     <input id="name" aria-label="שם או כינוי" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="שם או כינוי">
-    <button id="start" class="big">פתיחת משחק</button>
+    <button id="start" class="big shine">פתיחת משחק</button>
     <button id="practice" class="soft">אימון לבד</button>
     <p class="tiny">המצלמה נשארת בטלפון. שום תמונה לא נשמרת ולא נשלחת.</p>
   </div>
@@ -112,6 +113,6 @@
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script type="module" src="main.js?v=9"></script>
+<script type="module" src="main.js?v=10"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 // The picture: canvas, camera, light, and lowering the quality when a phone struggles.
-import * as T from "./lib/three.js?v=9";
-import { prepare } from "./gear.js?v=9";
-import { materials } from "./build.js?v=9";
-import { makeMap } from "./maps.js?v=9";
+import * as T from "./lib/three.js?v=10";
+import { prepare } from "./gear.js?v=10";
+import { materials } from "./build.js?v=10";
+import { makeMap } from "./maps.js?v=10";
 
 const LEVELS = [{ ratio: 2, fur: 1 }, { ratio: 1.6, fur: 0.72 }, { ratio: 1.3, fur: 0.55 }, { ratio: 1, fur: 0.4 }, { ratio: 0.8, fur: 0.3, plain: true }];
 export class Stage {

@@ -1,10 +1,11 @@
-import { Match, RULES, WEAPONS, HEROES, SKINS, rankOf, levelOf, xpForLevel, scoreOf, newStats } from "./game.js?v=9";
-import { Link, randomCode } from "./net.js?v=9";
-import { loadDetector, startCamera, stopCamera, cameraAlive, grab, findPeople } from "./vision.js?v=9";
-import { readLook, hasLegs, packLook, unpackLook, looksGap, SIMILAR } from "./look.js?v=9";
-import { Tracker } from "./players.js?v=9";
-import { unlockSound, play, music, setMusic, muffle, say, setTalk } from "./sound.js?v=9";
-import * as fx from "./fx.js?v=9";
+import { Match, RULES, WEAPONS, HEROES, SKINS, rankOf, levelOf, xpForLevel, scoreOf, newStats } from "./game.js?v=10";
+import { Link, randomCode } from "./net.js?v=10";
+import { loadDetector, startCamera, stopCamera, cameraAlive, grab, findPeople } from "./vision.js?v=10";
+import { readLook, hasLegs, packLook, unpackLook, looksGap, SIMILAR } from "./look.js?v=10";
+import { Tracker } from "./players.js?v=10";
+import { unlockSound, play, music, setMusic, muffle, say, setTalk } from "./sound.js?v=10";
+import { opened, settle as land } from "./brand.js?v=10";
+import * as fx from "./fx.js?v=10";
 
 const $ = (id) => document.getElementById(id);
 const video = $("cam");
@@ -796,4 +797,4 @@ $("share").onclick = async () => {
 };
 
 $("name").value = profile.name;
-fx.resize(); home(); requestAnimationFrame(frame);
+fx.resize(); home(); requestAnimationFrame(frame); opened.then(() => land($("slot"), () => document.body.classList.add("ready")));

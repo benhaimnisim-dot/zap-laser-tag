@@ -1,13 +1,13 @@
-import { BEASTS, GUNS, GUN_IDS, HATS, MASKS, CAPES, SHIELDS, UPGRADES, UPGRADE_PRICES, MATCH, coinsFor } from "./rules.js?v=4";
-import { MAPS } from "./maps.js?v=4";
-import { Stage } from "./stage.js?v=4";
-import { Showroom } from "./showroom.js?v=4";
-import { Room, cleanLook } from "./room.js?v=4";
-import { Mesh, randomCode } from "./peers.js?v=4";
-import { Battle, TEAM, TEAM_NAMES } from "./battle.js?v=4";
-import { Controls } from "./controls.js?v=4";
-import { rankOf, levelOf } from "../game.js?v=4";
-import { unlockSound, play, music, setMusic, setTalk, say } from "../sound.js?v=4";
+import { BEASTS, GUNS, GUN_IDS, HATS, MASKS, CAPES, SHIELDS, UPGRADES, UPGRADE_PRICES, MATCH, coinsFor } from "./rules.js?v=5";
+import { MAPS } from "./maps.js?v=5";
+import { Stage } from "./stage.js?v=5";
+import { Showroom } from "./showroom.js?v=5";
+import { Room, cleanLook } from "./room.js?v=5";
+import { Mesh, randomCode } from "./peers.js?v=5";
+import { Battle, TEAM, TEAM_NAMES } from "./battle.js?v=5";
+import { Controls } from "./controls.js?v=5";
+import { rankOf, levelOf } from "../game.js?v=5";
+import { unlockSound, play, music, setMusic, setTalk, say } from "../sound.js?v=5";
 
 const $ = (id) => document.getElementById(id), LTR = "\u200e";
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
@@ -104,7 +104,7 @@ const tap = (id, fn) => $(id).addEventListener("click", () => { unlockSound(); f
 function buttons() {
   document.querySelectorAll("[data-kind]").forEach((b) => (b.onclick = () => { const k = Object.keys(BEASTS); look = { ...look, kind: k[(k.indexOf(look.kind) + +b.dataset.kind + k.length) % k.length] }; drawKind(); })); document.querySelectorAll("[data-sex]").forEach((b) => (b.onclick = () => { look = { ...look, sex: b.dataset.sex }; drawKind(); }));
   tap("chosen", () => { profile.name = $("name").value.trim().slice(0, 12) || "שחקן"; save(); setMusic(profile.music); home(); if (hashCode()) enter(hashCode(), false); }); tap("fight", () => (hashCode() ? enter(hashCode(), false) : enter(null, true))); tap("train", () => enter(null, true, "valley")); tap("gear", () => { picked = null; shop(); }); tap("shopBack", home);
-  tap("invite", async () => { const url = inviteLink(), text = `${profile.name || "חבר"} מחכה לך בזירה של זאפ!`; try { if (navigator.share) return await navigator.share({ text, url }); await navigator.clipboard.writeText(url); $("invite").textContent = "הקישור הועתק"; setTimeout(() => ($("invite").textContent = "שליחת קישור לחבר"), 1800); } catch (e) { if (e.name !== "AbortError") prompt("הקישור להעתקה:", url); } });
+  tap("invite", async () => { const url = inviteLink(), text = `${profile.name || "חבר"} מחכה לך בזירה של ZAP`; try { if (navigator.share) return await navigator.share({ text, url }); await navigator.clipboard.writeText(url); $("invite").textContent = "הקישור הועתק"; setTimeout(() => ($("invite").textContent = "שליחת קישור לחבר"), 1800); } catch (e) { if (e.name !== "AbortError") prompt("הקישור להעתקה:", url); } });
   document.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => room.configure({ mode: b.dataset.mode }))); document.querySelectorAll("[data-skill]").forEach((b) => (b.onclick = () => room.configure({ skill: +b.dataset.skill }))); const bots = (d) => room.configure({ bots: Math.max(0, Math.min(MATCH.seats - 1, room.cfg.bots + d)) }); $("less").onclick = () => bots(-1); $("plus").onclick = () => bots(1);
   tap("start", () => room.start(Date.now())); tap("again", () => { battle?.dispose(); battle = null; room.lobby(); lobby(); }); document.querySelectorAll(".leave").forEach((b) => (b.onclick = () => leave()));
   const settings = () => { $("auto").setAttribute("aria-checked", mine.auto); $("music").setAttribute("aria-checked", profile.music); $("sense").textContent = mine.sense; if (controls) controls.sense = 0.5 + mine.sense * 0.1; save(); }; tap("menu", () => { $("pause").hidden = false; controls.active = false; controls.reset(); settings(); }); tap("resume", () => { $("pause").hidden = true; controls.active = true; });

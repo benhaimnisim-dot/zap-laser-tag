@@ -1,10 +1,10 @@
-import { Match, RULES, WEAPONS, HEROES, SKINS, rankOf, levelOf, xpForLevel, scoreOf, newStats } from "./game.js?v=4";
-import { Link, randomCode } from "./net.js?v=4";
-import { loadDetector, startCamera, stopCamera, cameraAlive, grab, findPeople } from "./vision.js?v=4";
-import { readLook, hasLegs, packLook, unpackLook, looksGap, SIMILAR } from "./look.js?v=4";
-import { Tracker } from "./players.js?v=4";
-import { unlockSound, play, music, setMusic, muffle, say, setTalk } from "./sound.js?v=4";
-import * as fx from "./fx.js?v=4";
+import { Match, RULES, WEAPONS, HEROES, SKINS, rankOf, levelOf, xpForLevel, scoreOf, newStats } from "./game.js?v=5";
+import { Link, randomCode } from "./net.js?v=5";
+import { loadDetector, startCamera, stopCamera, cameraAlive, grab, findPeople } from "./vision.js?v=5";
+import { readLook, hasLegs, packLook, unpackLook, looksGap, SIMILAR } from "./look.js?v=5";
+import { Tracker } from "./players.js?v=5";
+import { unlockSound, play, music, setMusic, muffle, say, setTalk } from "./sound.js?v=5";
+import * as fx from "./fx.js?v=5";
 
 const $ = (id) => document.getElementById(id);
 const video = $("cam");
@@ -790,7 +790,7 @@ document.querySelectorAll("[data-mode]").forEach((b) => { b.onclick = () => { if
 $("share").onclick = async () => {
   const url = location.href;
   try {
-    if (navigator.share) await navigator.share({ title: "זאפ! לייזר טאג", text: "מזמינים אותך לקרב לייזר טאג!", url });
+    if (navigator.share) await navigator.share({ title: "ZAP לייזר טאג", text: "מזמינים אותך לקרב לייזר טאג!", url });
     else { await navigator.clipboard.writeText(url); setText("share", "הקישור הועתק"); }
   } catch (e) { if (e.name !== "AbortError") setText("share", "לא הצלחנו לשתף. אפשר לסרוק את הריבוע"); }
 };

@@ -1,12 +1,12 @@
 // One round on this phone: my fighter, everybody else, shots, pickups and the marks on the screen.
-import * as T from "./lib/three.js?v=4";
-import { rayBody } from "./physics.js?v=4";
-import { MATCH, GUNS, GUN_IDS, SHIELDS, BEASTS } from "./rules.js?v=4";
-import { Beast } from "./beast.js?v=4";
-import { makeGun } from "./gear.js?v=4";
-import { Brain } from "./bots.js?v=4";
-import { Effects } from "./effects.js?v=4";
-import { play, say, music, muffle } from "../sound.js?v=4";
+import * as T from "./lib/three.js?v=5";
+import { rayBody } from "./physics.js?v=5";
+import { MATCH, GUNS, GUN_IDS, SHIELDS, BEASTS } from "./rules.js?v=5";
+import { Beast } from "./beast.js?v=5";
+import { makeGun } from "./gear.js?v=5";
+import { Brain } from "./bots.js?v=5";
+import { Effects } from "./effects.js?v=5";
+import { play, say, music, muffle } from "../sound.js?v=5";
 
 export const TEAM = [0x35d6ff, 0xff5a4a], TEAM_NAMES = ["כחולים", "אדומים"];
 const R = 0.34, HIT_R = 0.46, HIT_H = 1.78, EYE = 1.42, SPEED = 5.5, JUMP = 6.9, PAD_BACK = 18000, css = (c) => "#" + new T.Color(c).getHexString(), v3 = (x, y, z) => new T.Vector3(x, y, z);

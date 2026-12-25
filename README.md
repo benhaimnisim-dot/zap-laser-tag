@@ -1,4 +1,4 @@
-# זאפ! לייזר טאג
+# ZAP לייזר טאג
 
 Two games on one site: the live camera game (this folder), and the online arena (`arena/`).
 

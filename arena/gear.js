@@ -107,6 +107,6 @@ export function makeCape(id) {
   const c = CAPES[id], g = new T.PlaneGeometry(0.56, 1.02, 6, 10), col = [], body = new T.Color(c.color), trim = new T.Color(c.trim ?? c.color);
   for (let i = 0; i < g.attributes.position.count; i++) { const row = Math.floor(i / 7), k = i % 7, edge = c.trim && (row >= 10 || k === 0 || k === 6); const q = edge ? trim : body; col.push(q.r, q.g, q.b); }
   g.setAttribute("color", new T.Float32BufferAttribute(col, 3));
-  const m = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.85 })); m.castShadow = true; m.position.set(0, 0.5, 0.2);
+  const m = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.92, map: shared.cloth.map, bumpMap: shared.cloth.map, bumpScale: 1.5 })); m.castShadow = true; m.position.set(0, 0.52, 0.265);
   return m;
 }

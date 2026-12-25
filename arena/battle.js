@@ -187,7 +187,7 @@ export class Battle {
   }
   watch(dt, frozen) {
     const cam = this.stage.camera, me = this.me, v = this.view, tall = cam.aspect < 1; this.shake = Math.max(0, this.shake - dt * 1.7); if (frozen) v.yaw += dt * 0.25;
-    const pitch = frozen ? -0.28 : v.pitch, down = me.flags & 4, d = v3(-Math.sin(v.yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(v.yaw) * Math.cos(pitch)), right = v3(Math.cos(v.yaw), 0, -Math.sin(v.yaw)), side = this.zoom || frozen ? 0 : tall ? 0.5 : 0.72, p = v3(me.x, me.y + (down ? 1 : this.zoom ? 1.5 : 1.72), me.z);
+    const pitch = frozen ? -0.28 : v.pitch, down = me.flags & 4, d = v3(-Math.sin(v.yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(v.yaw) * Math.cos(pitch)), right = v3(Math.cos(v.yaw), 0, -Math.sin(v.yaw)), side = this.zoom || frozen ? 0 : tall ? 0.58 : 0.72, p = v3(me.x, me.y + (down ? 1 : this.zoom ? 1.5 : 1.72), me.z);
     const s = side ? Math.min(side, Math.max(0, this.world.ray(p.x, p.y, p.z, right.x, 0, right.z, side + 0.2).t - 0.2)) : 0; p.addScaledVector(right, s); const want = this.zoom ? 0.02 : frozen ? 5 : down ? 4.6 : tall ? 3.3 : 2.9, free = this.world.ray(p.x, p.y, p.z, -d.x, -d.y, -d.z, want + 0.25).t - 0.25; this.dist = Math.min(Math.max(0.05, free), this.dist + (want - this.dist) * Math.min(1, dt * 7)); if (this.zoom) this.dist = 0.02;
     cam.position.copy(p).addScaledVector(d, -this.dist); const w = this.shake * this.shake * 0.09; cam.lookAt(cam.position.clone().add(d)); if (w) { cam.rotation.z += (Math.random() - 0.5) * w; cam.position.y += (Math.random() - 0.5) * w * 2; }
     if (this.dist < 0.8) me.beast.root.visible = false;

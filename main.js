@@ -1,16 +1,21 @@
-import { Match, RULES, WEAPONS, HEROES, levelOf, xpForLevel, scoreOf, newStats } from "./game.js?v=2";
-import { Link, randomCode } from "./net.js?v=2";
-import { loadDetector, startCamera, stopCamera, cameraAlive, grab, findPeople } from "./vision.js?v=2";
-import { readLook, hasLegs, packLook, unpackLook, looksGap, SIMILAR } from "./look.js?v=2";
-import { Tracker } from "./players.js?v=2";
-import { unlockSound, play } from "./sound.js?v=2";
-import * as fx from "./fx.js?v=2";
+import { Match, RULES, WEAPONS, HEROES, SKINS, rankOf, levelOf, xpForLevel, scoreOf, newStats } from "./game.js?v=3";
+import { Link, randomCode } from "./net.js?v=3";
+import { loadDetector, startCamera, stopCamera, cameraAlive, grab, findPeople } from "./vision.js?v=3";
+import { readLook, hasLegs, packLook, unpackLook, looksGap, SIMILAR } from "./look.js?v=3";
+import { Tracker } from "./players.js?v=3";
+import { unlockSound, play, music, setMusic, muffle, say, setTalk } from "./sound.js?v=3";
+import * as fx from "./fx.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const video = $("cam");
 const LOST_MS = 5000, SEAT_MS = 20000;   // silence before we say a player is gone, and before the seat is freed
 const RESEND_MS = 300, GIVE_UP_MS = 3000;
-const TEAMS = ["קבוצת טורקיז", "קבוצת אלמוג"], SHORT = ["טורקיז", "אלמוג"];
+const TEAMS = ["קבוצת טורקיז", "קבוצת אלמוג"], SHORT = ["טורקיז", "אלמוג"], ZOMBIES = ["שורדים", "נגועים"];
+const MODES = {
+  solo: "כל אחד לעצמו. נוק־אאוט למי שמוביל שווה עוד 50 נקודות.",
+  teams: "יורים על חבר לקבוצה כדי להחזיר לו חיים.",
+  zombies: "אחד מתחיל נגוע, ומי שנפסל מצטרף לנגועים. השורדים צריכים להחזיק עד הסוף.",
+};
 const TARGET = "target";                 // the pretend player in practice
 
 const store = (area, key, value) => {
@@ -25,21 +30,24 @@ const setText = (id, v) => { const e = $(id); if (e.textContent !== v) e.textCon
 const LTR = "\u200e"; // keeps "+20" from flipping inside Hebrew
 
 // ---------- my character ----------
-const profile = { name: "", hero: "barak", gun: "pulse", xp: 0, games: 0, wins: 0, shots: 0, hits: 0, downs: 0, ...store(localStorage, "zap-profile") };
+const profile = { name: "", hero: "netz", gun: "pulse", skin: "black", music: true, talk: true, xp: 0, games: 0, wins: 0, shots: 0, hits: 0, downs: 0, ...store(localStorage, "zap-profile") };
 if (!profile.name) profile.name = store(localStorage, "zap-name") || "";
-if (!HEROES[profile.hero]) profile.hero = "barak";
+if (!HEROES[profile.hero]) profile.hero = "netz";
+if (!SKINS[profile.skin]) profile.skin = "black";
 if (!WEAPONS[profile.gun]) profile.gun = "pulse";
 const saveProfile = () => store(localStorage, "zap-profile", profile);
 const weapon = () => WEAPONS[profile.gun];
+const gunPicture = (gun, skin) => `art/${gun}-${skin}.webp`;
 
 // ---------- room and match state ----------
 let role, code, myId, link, practice = false, full = false;
 let team = 0, teamPicked = false, myLook = null, mode = "solo";
-let hostId = null, seats = [];
+let hostId = null, seats = [], term = 0; // term goes up each time the room passes to another phone
 let players = new Map();                 // everyone else: id -> last state heard, plus heardAt
 let match = new Match();
 let pending = new Map(), givenLooks = new Map();
 let ammo = 0, reloadUntil = 0, nextShot = 0, holding = false, lastWhiz = 0;
+let streak = 0, leaderSeen = null, leaderAt = 0, lastCall = false, healedAt = new Map();
 let lastBeep = 0, ended = 0, gain = null, wakeLock, timers = [], noteUntil = 0;
 let inviteOpen = false, tracker = new Tracker();
 
@@ -50,8 +58,16 @@ const here = (p) => practice || Date.now() - p.heardAt < LOST_MS;
 const others = () => seats.filter((id) => id !== myId).map((id) => players.get(id)).filter(Boolean);
 const inMatch = (p) => match.roster.includes(p.id);
 const nameOf = (id) => (id === myId ? myName() : players.get(id)?.name || "שחקן");
-const teamOf = (id) => (id === myId ? team : players.get(id)?.team);
-const ally = (p) => match.teams && p.team === team;
+const sideOf = (id) => {
+  if (match.mode === "solo") return null;
+  if (match.mode === "zombies") {
+    if (id === myId) return match.me.side;
+    const p = players.get(id);
+    if (p?.m === match.id) return p.side;
+  }
+  return match.sides[id] || 0;
+};
+const ally = (p) => match.mode !== "solo" && sideOf(p.id) === sideOf(myId);
 /** Records of who hit whom; a state from another match says nothing about this one. */
 const records = () => [match.me.from, ...match.roster.filter((id) => id !== myId).map((id) => players.get(id)).filter((p) => p?.m === match.id).map((p) => p.from)];
 const viewsOf = (look) => { let v = viewsOf.memo.get(look); if (!v) viewsOf.memo.set(look, (v = unpackLook(look))); return v; };
@@ -59,15 +75,16 @@ viewsOf.memo = new Map();
 
 // ---------- home: the character screen ----------
 const hashCode = () => /^#([a-z0-9]{12})$/.exec(location.hash)?.[1];
-let tab = "hero", browse = { hero: profile.hero, gun: profile.gun };
+const LISTS = { hero: HEROES, gun: WEAPONS, skin: SKINS };
+let tab = "hero", browse = {};
 
 function drawHome() {
   const level = levelOf(profile.xp), from = xpForLevel(level), to = xpForLevel(level + 1);
-  setText("level", "רמה " + level);
-  setText("xpText", `עוד ${to - profile.xp} נקודות לרמה ${level + 1}`);
+  setText("level", rankOf(level));
+  setText("xpText", `רמה ${level}. עוד ${to - profile.xp} נקודות לדרגת ${rankOf(level + 1)}`);
   $("xpBar").style.width = ((profile.xp - from) / (to - from)) * 100 + "%";
-  const list = tab === "hero" ? HEROES : WEAPONS, id = browse[tab], item = list[id], locked = item.level > level;
-  $("stageImg").src = `art/${id}.webp`;
+  const id = browse[tab], item = LISTS[tab][id], locked = item.level > level;
+  $("stageImg").src = tab === "hero" ? `art/${id}.webp` : tab === "gun" ? gunPicture(id, profile.skin) : gunPicture(profile.gun, id);
   document.querySelector(".stage").classList.toggle("locked", locked);
   setText("itemName", item.name);
   setText("itemInfo", locked ? "נפתח ברמה " + item.level : item.text || "");
@@ -79,17 +96,18 @@ function drawHome() {
   }));
 }
 function step(by) {
-  const ids = Object.keys(tab === "hero" ? HEROES : WEAPONS), list = tab === "hero" ? HEROES : WEAPONS;
+  const list = LISTS[tab], ids = Object.keys(list);
   const id = ids[(ids.indexOf(browse[tab]) + by + ids.length) % ids.length];
   browse[tab] = id;
-  if (list[id].level <= levelOf(profile.xp)) { profile[tab] = id; saveProfile(); }
+  if ((list[id].level || 1) <= levelOf(profile.xp)) { profile[tab] = id; saveProfile(); }
   drawHome();
 }
 function home() {
   const joining = hashCode();
   $("start").textContent = joining ? "הצטרפות למשחק" : "פתיחת משחק";
   $("practice").hidden = !!joining;
-  browse = { hero: profile.hero, gun: profile.gun };
+  browse = { hero: profile.hero, gun: profile.gun, skin: profile.skin };
+  music("calm"); muffle(false);
   drawHome();
   show("home");
 }
@@ -123,25 +141,26 @@ async function enter(asPractice) {
   look();
   if (practice) {
     myId = "me"; team = 0; seats = ["me", TARGET]; match = new Match();
-    players = new Map([[TARGET, { id: TARGET, name: "מטרה", hero: "tzel", team: 1, m: 1, ...newStats() }]]);
-    return beginMatch(1, RULES.countdownMs, RULES.countdownMs + RULES.matchMs, seats, false);
+    players = new Map([[TARGET, { id: TARGET, name: "מטרה", hero: "barzel", team: 1, m: 1, ...newStats() }]]);
+    return beginMatch(1, RULES.countdownMs, RULES.countdownMs + RULES.matchMs, { roster: seats, mode: "solo", sides: {} });
   }
   openRoom();
 }
 
 // ---------- room ----------
 function openRoom() {
-  const saved = store(sessionStorage, "zap-room2"), joining = hashCode();
+  const saved = store(sessionStorage, "zap-room3"), joining = hashCode();
   players = new Map(); seats = []; hostId = null; inviteOpen = false;
   if (saved && saved.code === joining) {
-    ({ role, code, myId, team, teamPicked, myLook, mode, hostId, seats } = saved);
+    ({ role, code, myId, team, teamPicked, myLook, mode, hostId, seats, term } = saved);
     match = new Match(saved.match);
-    ended = saved.ended || 0;
+    ended = saved.ended || 0; gain = null;
+    if (saved.settled) ended = 0;
     for (const p of saved.players) players.set(p.id, p);
   } else {
     role = joining ? "guest" : "host"; code = joining || randomCode(); myId = randomCode();
-    team = 0; teamPicked = role === "host"; myLook = null; mode = "solo"; match = new Match(); ended = 0;
-    if (role === "host") { hostId = myId; seats = [myId]; }
+    team = 0; teamPicked = role === "host"; myLook = null; mode = "solo"; match = new Match(); ended = 0; term = 0;
+    if (role === "host") { hostId = myId; seats = [myId]; term = 1; }
   }
   history.replaceState(null, "", "#" + code);
   link = new Link(code, myId, receive);
@@ -154,9 +173,10 @@ function openRoom() {
   if (phase === "countdown" || phase === "play") { equip(); show("game"); } else show("lobby");
 }
 const save = () => {
-  if (!practice && code) store(sessionStorage, "zap-room2", { role, code, myId, team, teamPicked, myLook, mode, hostId, seats, match, ended, players: [...players.values()] });
+  if (!practice && code) store(sessionStorage, "zap-room3", { role, code, myId, team, teamPicked, myLook, mode, hostId, seats, term, match, ended, settled: !!gain, players: [...players.values()] });
 };
 function leave() {
+  settle();
   if (link) { const l = link; l.send({ t: "bye" }); setTimeout(() => l.close(), 400); }
   link = null; code = null; full = false; practice = false;
   players.clear(); seats = []; pending.clear(); givenLooks.clear();
@@ -164,7 +184,7 @@ function leave() {
   match = new Match();
   stopCamera(video);
   wakeLock?.release().catch(() => {}); wakeLock = null;
-  try { sessionStorage.removeItem("zap-room2"); } catch {}
+  try { sessionStorage.removeItem("zap-room3"); } catch {}
   history.replaceState(null, "", location.pathname + location.search);
   home();
 }
@@ -172,26 +192,37 @@ function leave() {
 // ---------- the live link ----------
 function sendState() {
   if (!link || full) return;
-  const now = Date.now(), { hp, from, downs, lastBy, acks } = match.me;
-  if (role === "host" && !["countdown", "play"].includes(match.phase(now))) {
-    seats = seats.filter((id) => id === myId || now - (players.get(id)?.heardAt || 0) < SEAT_MS);
+  const now = Date.now(), { hp, from, downs, lastBy, acks, side } = match.me;
+  if (role === "guest") takeOverRoom(now);
+  if (role === "host") {
+    if (!["countdown", "play"].includes(match.phase(now))) seats = seats.filter((id) => id === myId || now - (players.get(id)?.heardAt || 0) < SEAT_MS);
+    // Everyone is infected: no reason to wait for the clock.
+    if (match.mode === "zombies" && match.phase(now) === "play" && match.roster.every((id) => sideOf(id) === 1)) match.endAt = now;
   }
   link.send({
     t: "s", role, name: myName(), hero: profile.hero, lvl: levelOf(profile.xp), team, picked: teamPicked, look: myLook,
-    m: match.id, hp, hitBy: from, downs, lastBy, acks, down: match.isDown(now), shield: match.isShielded(now),
-    ...(role === "host" && { seats, mode, roster: match.roster, teams: match.teams, startIn: match.startAt - now, left: match.endAt - now }),
+    m: match.id, hp, hitBy: from, downs, lastBy, side, acks: acks.slice(-24), down: match.isDown(now), shield: match.isShielded(now),
+    ...(role === "host" && { term, seats, mode, roster: match.roster, matchMode: match.mode, sides: match.sides, startIn: match.startAt - now, left: match.endAt - now }),
   });
   for (const [id, g] of givenLooks) { // keep handing over a scan until its owner shows it
     if (players.get(id)?.look === g.look || now - g.at > 12000) givenLooks.delete(id);
     else link.send({ t: "look", to: id, look: g.look });
   }
 }
+/** If the phone that opened the room is gone, the first of the others runs it from now on. */
+function takeOverRoom(now) {
+  if (!hostId || !link.online || now - (players.get(hostId)?.heardAt || 0) < SEAT_MS) return;
+  const present = seats.filter((id) => id !== hostId && (id === myId || (players.has(id) && here(players.get(id))))).sort();
+  if (present[0] !== myId) return;
+  role = "host"; hostId = myId; term++;
+  save();
+}
 function clean(m) {
   const hitBy = {};
-  for (const [id, r] of Object.entries(m.hitBy || {}).slice(0, 16)) hitBy[id] = [clampInt(r?.[0], 99999), clampInt(r?.[1], 999)];
+  for (const [id, r] of Object.entries(m.hitBy || {}).slice(0, 16)) hitBy[id] = [clampInt(r?.[0], 99999), clampInt(r?.[1], 999), clampInt(r?.[2], 9999)];
   return {
-    id: String(m.from), n: +m.n, name: String(m.name ?? "").slice(0, 12) || "שחקן", hero: HEROES[m.hero] ? m.hero : "barak",
-    lvl: clampInt(m.lvl, 999) || 1, team: m.team ? 1 : 0, picked: !!m.picked, look: typeof m.look === "string" && unpackLook(m.look) ? m.look : null,
+    id: String(m.from), n: +m.n, name: String(m.name ?? "").slice(0, 12) || "שחקן", hero: HEROES[m.hero] ? m.hero : "netz",
+    lvl: clampInt(m.lvl, 999) || 1, team: m.team ? 1 : 0, side: m.side ? 1 : 0, picked: !!m.picked, look: typeof m.look === "string" && unpackLook(m.look) ? m.look : null,
     m: clampInt(m.m, 1e6), hp: clampInt(m.hp, RULES.hp), from: hitBy, downs: clampInt(m.downs, 999), lastBy: m.lastBy,
     down: !!m.down, shield: !!m.shield, acks: Array.isArray(m.acks) ? m.acks.slice(-24) : [], heardAt: Date.now(),
   };
@@ -200,10 +231,12 @@ function receive(msg) {
   const now = Date.now(), old = players.get(msg.from);
   if (msg.t === "s") {
     if (old && msg.n <= old.n) return;
-    if (msg.role === "host") {
-      if (role === "host" || (hostId && hostId !== msg.from)) return;
+    const msgTerm = clampInt(msg.term, 1e6);
+    // Two phones may both think they run the room after a dropout: the later one wins.
+    if (role === "host" && msg.role === "host" && (msgTerm > term || (msgTerm === term && msg.from < myId))) { role = "guest"; hostId = msg.from; }
+    if (role === "guest" && msg.role === "host" && (hostId === msg.from || !hostId || msgTerm > term)) {
       const list = Array.isArray(msg.seats) ? msg.seats.map(String).slice(0, RULES.seats) : [];
-      hostId = msg.from; mode = msg.mode === "teams" ? "teams" : "solo";
+      hostId = msg.from; term = msgTerm; mode = MODES[msg.mode] ? msg.mode : "solo";
       if (list.length >= RULES.seats && !list.includes(myId)) {
         if (!full) { full = true; problem("המשחק מלא", `יש כבר ${RULES.seats} שחקנים. אפשר לפתוח משחק חדש.`, "למסך הראשי", leave); }
         return;
@@ -220,8 +253,12 @@ function receive(msg) {
       const known = others().filter((o) => o.picked);
       if (known.some((o) => o.id === hostId)) { team = known.filter((o) => o.team).length < known.length / 2 ? 1 : 0; teamPicked = true; }
     }
-    if (p.id === hostId && role === "guest" && clampInt(msg.m, 1e6) > match.id && Array.isArray(msg.roster) && msg.roster.includes(myId) && msg.left > 0)
-      beginMatch(p.m, +msg.startIn || 0, +msg.left, msg.roster.map(String).slice(0, RULES.seats), !!msg.teams);
+    if (p.id === hostId && role === "guest" && Array.isArray(msg.roster) && msg.roster.includes(myId)) {
+      if (p.m > match.id && msg.left > 0) {
+        const roster = msg.roster.map(String).slice(0, RULES.seats);
+        beginMatch(p.m, +msg.startIn || 0, +msg.left, { roster, mode: MODES[msg.matchMode] ? msg.matchMode : "solo", sides: Object.fromEntries(roster.map((id) => [id, msg.sides?.[id] ? 1 : 0])) });
+      } else if (p.m === match.id && match.endAt - (now + +msg.left) > 1200) match.endAt = now + +msg.left; // ended early
+    }
     if (!old || now - old.heardAt > LOST_MS) sendState();
     save();
   } else if (msg.t === "look" && msg.to === myId) {
@@ -231,11 +268,13 @@ function receive(msg) {
   } else if (msg.t === "x") {
     old.heardAt = now;
     if (!msg.to) { if (msg.m === match.id && match.phase(now) === "play") play("whiz"); return; }
-    if (msg.to !== myId || (match.teams && old.team === team)) return;
-    const result = match.takeHit(String(msg.id), msg.m, msg.from, msg.dmg, now);
+    if (msg.to !== myId || (ally(old) && !match.me.acks.some((a) => a.id === msg.id))) return;
+    const result = match.takeHit(String(msg.id), msg.m, msg.from, msg.dmg, now, leader() === myId);
     if (result === "hit" || result === "down") hurt(result, old.name);
     if (result !== "repeat" || now - (receive.reply || 0) > 200) { receive.reply = now; sendState(); }
     save();
+  } else if (msg.t === "heal") {
+    if (msg.to === myId && ally(old) && match.takeHeal(msg.m, msg.from, now)) { play("heal"); note(`${LTR}+${RULES.healHp} חיים מ${LTR}${old.name}`, 1800); sendState(); save(); }
   } else if (msg.t === "bye") {
     old.heardAt = 0;
     if (role === "host" && match.phase(now) !== "play") seats = seats.filter((id) => id !== msg.from);
@@ -246,16 +285,21 @@ function confirmHits(p) {
   for (const a of p.acks) {
     if (!pending.delete(a?.id)) continue;
     if (!a.dealt) pop(p.shield ? "מגן!" : "");
-    else if (a.down) knockout(p.name, a.dealt);
+    else if (a.down) knockout(a.dealt, a.bounty);
     else pop(LTR + "+" + a.dealt);
   }
 }
-function knockout(name, dealt) {
-  pop("נוק־אאוט! " + LTR + "+" + (dealt + RULES.knockoutPoints)); fx.sparks(true); play("up");
-  if (!practice) profile.downs++;
+function knockout(dealt, bounty) {
+  streak++;
+  pop((streak > 1 ? `רצף ${streak}! ` : "נוק־אאוט! ") + LTR + "+" + (dealt + RULES.knockoutPoints + (bounty ? RULES.bountyPoints : 0)));
+  fx.sparks(true); play("up");
+  if (bounty) note("הפלת את המקום הראשון! " + LTR + "+" + RULES.bountyPoints, 2500);
+  if (practice) return;
+  profile.downs++;
+  if (streak > 1) say(["", "", "רצף שתיים", "רצף שלוש", "רצף ארבע"][streak] || "אי אפשר לעצור אותך");
 }
 function feed(p, old) {
-  if (old?.m === p.m && p.downs > old.downs && p.lastBy !== myId) note(`נוק־אאוט: ${p.name}, על ידי ${nameOf(p.lastBy)}`, 2500);
+  if (old?.m === p.m && p.downs > old.downs && p.lastBy !== myId) note(match.mode === "zombies" && p.side !== old.side ? `עוד נגוע: ${p.name}` : `נוק־אאוט: ${p.name}, על ידי ${nameOf(p.lastBy)}`, 2500);
 }
 function resend(now) {
   for (const [id, s] of pending) {
@@ -267,12 +311,14 @@ function resend(now) {
 // ---------- match ----------
 function equip() {
   ammo = weapon().ammo; reloadUntil = 0; nextShot = 0;
-  $("gunImg").src = `art/${profile.gun}.webp`; $("gunGlow").src = `art/${profile.gun}-glow.webp`;
+  $("gunImg").src = gunPicture(profile.gun, profile.skin); $("gunGlow").src = `art/${profile.gun}-glow.webp`;
   drawAmmo();
 }
-function beginMatch(id, startIn, left, roster, teams) {
+function beginMatch(id, startIn, left, setup) {
+  settle();
   const now = Date.now();
-  match.begin(id, now + startIn, now + left, roster, teams);
+  match.begin(id, now + startIn, now + left, setup, myId);
+  streak = 0; leaderSeen = null; lastCall = false; healedAt.clear();
   pending.clear(); tracker = new Tracker();
   lastBeep = 0; ended = 0; gain = null; beginMatch.shots = beginMatch.hits = 0;
   equip(); show("game");
@@ -280,18 +326,36 @@ function beginMatch(id, startIn, left, roster, teams) {
 }
 beginMatch.shots = beginMatch.hits = 0;
 
+/** The one player strictly ahead of all others, in a game where that matters. */
+function leader() {
+  if (match.mode !== "solo" || match.roster.length < 3) return null;
+  const all = records(), [a, b] = match.roster.map((id) => ({ id, score: scoreOf(id, all) })).sort((x, y) => y.score - x.score);
+  return a.score > b.score ? a.id : null;
+}
 function sides() {
-  const all = records(), score = (id) => scoreOf(id, all);
-  const mine = score(myId);
-  if (match.teams) {
-    const total = (t) => match.roster.filter((id) => teamOf(id) === t).reduce((s, id) => s + score(id), 0);
-    return { mine: total(team), theirs: total(1 - team), rival: null, meLabel: SHORT[team], opLabel: SHORT[1 - team], score };
+  const all = records(), score = (id) => scoreOf(id, all), my = sideOf(myId);
+  if (match.mode === "zombies") {
+    const count = (side) => match.roster.filter((id) => sideOf(id) === side).length;
+    return { mine: count(my), theirs: count(1 - my), rival: null, meLabel: ZOMBIES[my], opLabel: ZOMBIES[1 - my], score };
+  }
+  if (match.mode === "teams") {
+    const total = (t) => match.roster.filter((id) => sideOf(id) === t).reduce((s, id) => s + score(id), 0);
+    return { mine: total(my), theirs: total(1 - my), rival: null, meLabel: SHORT[my], opLabel: SHORT[1 - my], score };
   }
   const rival = match.roster.filter((id) => id !== myId).map((id) => players.get(id)).filter(Boolean).sort((a, b) => score(b.id) - score(a.id))[0];
-  return { mine, theirs: rival ? score(rival.id) : 0, rival, meLabel: myName(), opLabel: rival?.name || "", score };
+  return { mine: score(myId), theirs: rival ? score(rival.id) : 0, rival, meLabel: myName(), opLabel: rival?.name || "", score };
+}
+/** 1 won, 0 tie, -1 lost. */
+function outcome(s) {
+  if (match.mode !== "zombies") return Math.sign(s.mine - s.theirs);
+  const survived = match.roster.some((id) => sideOf(id) === 0);
+  return (survived ? match.me.side === 0 : match.sides[myId] === 1) ? 1 : -1;
 }
 function tick() {
   const now = Date.now(), phase = match.phase(now), where = screen();
+  const finalPart = phase === "play" && match.endAt - now < 30000;
+  if (!document.hidden) music(where !== "game" ? "calm" : finalPart ? "last" : phase === "play" ? "fight" : null);
+  if (where !== "game") muffle(false);
   if (where === "lobby") return drawLobby();
   if (where === "end") return drawEnd();
   if (where !== "game") return;
@@ -305,14 +369,21 @@ function tick() {
     t.down = t.hp === 0;
   }
   const down = match.isDown(now), n = Math.min(3, Math.ceil((match.startAt - now) / 1000));
-  $("cover").classList.toggle("on", phase === "countdown" || down);
+  $("cover").classList.toggle("on", phase === "countdown" || down); $("cover").classList.toggle("light", phase !== "countdown");
+  muffle(down);
   $("coverBig").classList.toggle("long", phase !== "countdown");
   if (phase === "countdown") {
-    setText("coverBig", String(n)); setText("coverText", "מתרחקים כמה צעדים ומתכוננים");
+    setText("coverBig", String(n)); setText("coverText", (match.mode === "zombies" ? (match.me.side ? "התפקיד שלך: נגוע. מדביקים את כולם! " : "התפקיד שלך: לשרוד. ") : "") + "עוצרים ומסתכלים מסביב. במשחק הולכים, לא רצים.");
     if (lastBeep !== n) { lastBeep = n; play("beep"); }
   } else {
-    if (lastBeep > 0) { lastBeep = 0; play("go"); }
+    if (lastBeep > 0) { lastBeep = 0; if (match.mode === "zombies") play("siren"); else play("go"); say("קדימה!"); }
     if (down) { setText("coverBig", "נוק־אאוט"); setText("coverText", `על ידי ${nameOf(match.me.lastBy)}. חוזרים בעוד ${Math.ceil((match.me.downUntil - now) / 1000)}`); }
+  }
+  if (finalPart && !lastCall) { lastCall = true; note("30 שניות אחרונות!", 2500); say("שלושים שניות אחרונות"); }
+  const first = leader();
+  if (first && first !== leaderSeen && now - leaderAt > 7000) {
+    if (leaderSeen) say(nameOf(first) + " במקום הראשון");
+    leaderSeen = first; leaderAt = now;
   }
   $("fire").classList.toggle("off", phase !== "play" || down || !!reloadUntil);
 
@@ -323,7 +394,7 @@ function tick() {
   setText("myScore", String(s.mine)); setText("opScore", String(s.theirs));
   document.querySelector(".side.me .n").textContent = s.meLabel;
   document.querySelector(".side.op .n").textContent = s.opLabel;
-  const mineTeal = !match.teams || team === 0;
+  const mineTeal = !sideOf(myId);
   document.querySelector(".side.me").classList.toggle("alt", !mineTeal);
   document.querySelector(".side.op").classList.toggle("alt", !mineTeal);
   $("myHp").style.width = match.me.hp + "%";
@@ -343,23 +414,26 @@ function finish() {
   ended = match.id;
   finish.at = Date.now();
   show("end"); drawEnd();
-  const s = sides();
-  play(s.mine >= s.theirs ? "win" : "lose");
+  const result = outcome(sides());
+  play(result >= 0 ? "win" : "lose");
+  if (!practice) say(result > 0 ? "ניצחון!" : result === 0 ? "תיקו" : "סוף המשחק");
   sendState(); save();
 }
-/** Points go to the character once, a moment after the end so late hits are counted. */
-function award() {
-  const s = sides(), own = s.score(myId), before = levelOf(profile.xp);
-  const won = !practice && s.mine > s.theirs;
+/** Points go to the character once: a moment after the end so late hits count, or on leaving the end screen. */
+function settle() {
+  if (gain || !match.id || ended !== match.id) return;
+  const own = sides().score(myId), before = levelOf(profile.xp);
+  const won = !practice && outcome(sides()) > 0;
   const points = practice ? Math.round(own / 4) : own + 50 + (won ? 100 : 0);
   profile.xp += points;
   profile.shots += beginMatch.shots; profile.hits += beginMatch.hits;
   if (!practice) { profile.games++; if (won) profile.wins++; }
   saveProfile();
   const level = levelOf(profile.xp);
-  const fresh = [...Object.values(HEROES), ...Object.values(WEAPONS)].filter((i) => i.level > before && i.level <= level).map((i) => i.name);
+  const fresh = [...Object.values(HEROES), ...Object.values(SKINS)].filter((i) => i.level > before && i.level <= level).map((i) => i.name);
   gain = { points, level, up: level > before, fresh };
   if (gain.up) play("level");
+  save();
 }
 function banner(v) {
   const e = $("notice");
@@ -401,6 +475,7 @@ function drawLobby() {
   const alone = !present.length;
   $("invite").hidden = !(host && alone) && !inviteOpen;
   $("more").hidden = alone || inviteOpen || everyone.length >= RULES.seats;
+  setText("modeText", MODES[mode]); $("modeText").hidden = alone;
   setText("lobbyTitle", alone ? (host ? "מזמינים חברים" : "מצטרפים למשחק") : `${everyone.length} שחקנים בחדר`);
   $("mode").hidden = alone;
   document.querySelectorAll("[data-mode]").forEach((b) => { b.classList.toggle("on", b.dataset.mode === mode); b.disabled = !host; });
@@ -409,7 +484,7 @@ function drawLobby() {
     const make = (p) => {
       const mine = p.id === myId;
       const r = row(p.hero, teams ? p.team : null, mine ? p.name + " (אני)" : p.name,
-        `רמה ${p.lvl} · ` + (p.look ? "סריקה מוכנה" : mine ? "מבקשים מחבר לסרוק אותך" : "עוד אין סריקה"));
+        `${rankOf(p.lvl)} · ` + (p.look ? "סריקה מוכנה" : mine ? "מבקשים מחבר לסרוק אותך" : "עוד אין סריקה"));
       if (!mine) {
         const b = el("button", p.look ? "done" : "", p.look ? "סריקה חוזרת" : "סריקה");
         b.onclick = () => startScan(p.id);
@@ -427,27 +502,41 @@ function drawLobby() {
 
   const missing = everyone.filter((p) => !p.look), same = twins(everyone);
   const running = !host && players.get(hostId)?.m > match.id;
-  const emptySide = teams && [0, 1].some((t) => !everyone.some((p) => p.team === t));
-  const mustScan = everyone.length > 2 && missing.length > 0;
+  const blocked = startBlock();
   $("ready").hidden = !host;
-  $("ready").disabled = alone || emptySide || mustScan;
+  $("ready").disabled = !!blocked || alone;
   setText("lobbyText", !link?.online ? "מתחברים…"
     : alone ? (host ? "" : "מחפשים את המשחק. הוא צריך להיות פתוח אצל מי שהזמין אותך.")
     : running ? "המשחק כבר רץ. נכנסים בסיבוב הבא."
-    : emptySide ? "צריך לפחות שחקן אחד בכל קבוצה."
-    : mustScan ? "לפני שמתחילים, סורקים את " + missing.map((p) => p.name).join(", ") + "."
+    : blocked ? blocked
     : same ? `${same[0].name} ו${LTR}-${same[1].name} לבושים דומה, והמשחק עלול להתבלבל. כדאי להוריד מעיל או להוסיף משהו צבעוני, ולסרוק שוב.`
     : missing.length ? "בלי סריקה, כל אדם שעל הכוונת נחשב פגיעה."
     : host ? "הכול מוכן." : `מחכים להתחלה אצל ${nameOf(hostId)}.`);
+}
+/** Why a match cannot start now, or an empty string. */
+function startBlock() {
+  const all = [{ id: myId, name: myName(), team, look: myLook }, ...others().filter(here)];
+  if (all.length < 2) return "מחכים לעוד שחקנים.";
+  if (mode === "zombies" && all.length < RULES.zombiesMin) return `להדבקה צריך לפחות ${RULES.zombiesMin} שחקנים.`;
+  if (mode === "teams" && [0, 1].some((t) => !all.some((p) => p.team === t))) return "צריך לפחות שחקן אחד בכל קבוצה.";
+  const missing = all.filter((p) => !p.look);
+  return all.length > 2 && missing.length ? "לפני שמתחילים, סורקים את " + missing.map((p) => p.name).join(", ") + "." : "";
 }
 function startMatch() {
   unlockSound();
   if (practice) {
     Object.assign(players.get(TARGET), newStats(), { m: match.id + 1 });
-    return beginMatch(match.id + 1, RULES.countdownMs, RULES.countdownMs + RULES.matchMs, seats, false);
+    return beginMatch(match.id + 1, RULES.countdownMs, RULES.countdownMs + RULES.matchMs, { roster: seats, mode: "solo", sides: {} });
   }
-  const roster = [myId, ...others().filter(here).map((p) => p.id)];
-  beginMatch(match.id + 1, RULES.countdownMs, RULES.countdownMs + RULES.matchMs, roster, mode === "teams");
+  if (startBlock()) return;
+  const roster = [myId, ...others().filter(here).map((p) => p.id)], sides = {};
+  if (mode === "teams") for (const id of roster) sides[id] = id === myId ? team : players.get(id).team;
+  if (mode === "zombies") {
+    const left = [...roster];
+    for (let n = Math.ceil(roster.length / 5); n > 0; n--) sides[left.splice(Math.floor(Math.random() * left.length), 1)[0]] = 1;
+  }
+  const last = Math.max(match.id, ...[...players.values()].map((p) => p.m)); // a new host may have missed a round
+  beginMatch(last + 1, RULES.countdownMs, RULES.countdownMs + RULES.matchMs, { roster, mode, sides });
 }
 
 // ---------- scanning a player's clothes ----------
@@ -483,29 +572,45 @@ function scanStep(people, now) {
 }
 
 // ---------- end ----------
+function awards(s) {
+  if (practice) return [];
+  const all = records(), lines = [], sum = (id, i) => all.reduce((n, from) => n + (from?.[id]?.[i] || 0), 0);
+  const top = (value) => { const [a, b] = match.roster.map((id) => ({ id, v: value(id) })).sort((x, y) => y.v - x.v); return a?.v > 0 && a.v > (b?.v ?? 0) ? a : null; };
+  const heavy = top((id) => sum(id, 0)), medic = match.mode === "teams" && top((id) => sum(id, 2));
+  const downs = (id) => (id === myId ? match.me.downs : players.get(id)?.m === match.id ? players.get(id).downs : 0);
+  const tough = match.roster.length > 2 && top((id) => 1000 - downs(id));
+  const [foe, times] = Object.entries(match.me.from).map(([id, r]) => [id, r[1]]).sort((a, b) => b[1] - a[1])[0] || [];
+  if (heavy) lines.push(["אש כבדה", nameOf(heavy.id)]);
+  if (medic) lines.push(["חובש מצטיין", nameOf(medic.id)]);
+  if (tough) lines.push(["הכי קשה להפיל", nameOf(tough.id)]);
+  if (times) lines.push(["היריב שלך", `${nameOf(foe)} (${times} נוק־אאוט)`]);
+  return lines.slice(0, 4);
+}
 function drawEnd() {
-  if (!gain && Date.now() - (finish.at || 0) > 1200) award();
-  const s = sides(), host = role === "host";
-  const list = match.roster.filter((id) => id !== TARGET).map((id) => ({ id, name: nameOf(id), hero: id === myId ? profile.hero : players.get(id)?.hero || "barak", team: teamOf(id), score: s.score(id) })).sort((a, b) => b.score - a.score);
-  setText("endTitle", practice ? "סוף האימון" : s.mine > s.theirs ? "ניצחון!" : s.mine === s.theirs ? "תיקו!" : match.teams ? "ניצחון ל" + TEAMS[1 - team] : "מקום ראשון: " + s.opLabel);
-  redraw("table", [match.teams, list], () => {
-    const make = (p, i) => { const r = row(p.hero, match.teams ? p.team : null, (match.teams ? "" : i + 1 + ". ") + p.name); r.append(el("strong", "", String(p.score))); return r; };
-    if (!match.teams) return list.map(make);
-    return [0, 1].sort((a, b) => (a === team ? s.mine : s.theirs) < (b === team ? s.mine : s.theirs) ? 1 : -1).flatMap((t) => {
-      const h = el("div", "teamhead", TEAMS[t]); h.append(el("span", "", String(t === team ? s.mine : s.theirs)));
-      return [h, ...list.filter((p) => p.team === t).map(make)];
+  if (Date.now() - (finish.at || 0) > 1200) settle();
+  const s = sides(), host = role === "host", result = outcome(s), split = match.mode !== "solo", heads = match.mode === "zombies" ? ZOMBIES : TEAMS, my = sideOf(myId);
+  const list = match.roster.filter((id) => id !== TARGET).map((id) => ({ id, name: nameOf(id), hero: id === myId ? profile.hero : players.get(id)?.hero || "netz", side: sideOf(id), score: s.score(id) })).sort((a, b) => b.score - a.score);
+  setText("endTitle", practice ? "סוף האימון" : result > 0 ? "ניצחון!" : result === 0 ? "תיקו!" : match.mode === "teams" ? "ניצחון ל" + TEAMS[1 - my] : match.mode === "zombies" ? (list.some((p) => p.side === 0) ? "השורדים ניצחו" : "כולם נדבקו") : "מקום ראשון: " + s.opLabel);
+  redraw("table", [match.mode, list], () => {
+    const make = (p, i) => { const r = row(p.hero, p.side, (split ? "" : i + 1 + ". ") + p.name); r.append(el("strong", "", String(p.score))); return r; };
+    if (!split) return list.map(make);
+    return [0, 1].sort((a, b) => (b === my ? s.mine : s.theirs) - (a === my ? s.mine : s.theirs)).flatMap((t) => {
+      const h = el("div", "teamhead", heads[t]); h.append(el("span", "", String(t === my ? s.mine : s.theirs)));
+      return [h, ...list.filter((p) => p.side === t).map(make)];
     });
   });
+  redraw("awards", awards(s), () => awards(s).map(([k, v]) => { const d = el("div"); d.append(el("small", "", k), el("b", "", v)); return d; }));
   if (gain) {
     const from = xpForLevel(gain.level), to = xpForLevel(gain.level + 1);
-    setText("gainText", (gain.up ? `עלית לרמה ${gain.level}! ` : "") + `${LTR}+${gain.points} נקודות לדמות`);
+    setText("gainText", (gain.up ? `דרגה חדשה: ${rankOf(gain.level)}! ` : "") + `${LTR}+${gain.points} נקודות לדמות`);
     $("gainBar").style.width = ((profile.xp - from) / (to - from)) * 100 + "%";
-    setText("gainInfo", gain.fresh.length ? "נפתחו: " + gain.fresh.join(", ") : `עוד ${to - profile.xp} נקודות לרמה ${gain.level + 1}`);
+    setText("gainInfo", gain.fresh.length ? "נפתחו: " + gain.fresh.join(", ") : `עוד ${to - profile.xp} נקודות לדרגת ${rankOf(gain.level + 1)}`);
   } else { setText("gainText", "סופרים נקודות…"); setText("gainInfo", ""); }
   $("again").hidden = !practice && !host;
-  $("again").disabled = !gain || (!practice && !others().some(here));
+  const blocked = !practice && startBlock();
+  $("again").disabled = !gain || !!blocked;
   $("toLobby").hidden = practice;
-  setText("endText", practice || host ? "" : `סיבוב נוסף מתחילים אצל ${nameOf(hostId)}.`);
+  setText("endText", practice ? "" : host ? blocked || "" : `סיבוב נוסף מתחילים אצל ${nameOf(hostId)}.`);
 }
 
 // ---------- seeing and shooting ----------
@@ -524,9 +629,10 @@ function identify(people, known) {
   return people;
 }
 function showTags(people) {
+  const first = leader();
   fx.setTags(people.filter((p) => p.who).map((p) => {
     const s = players.get(p.who) || {}, now = s.m === match.id;
-    return { key: p.who, x: p.x, y: p.y, w: p.w, h: p.h, name: s.name, hp: now ? s.hp : RULES.hp, shield: now && s.shield, ally: ally(s) };
+    return { key: p.who, x: p.x, y: p.y, w: p.w, h: p.h, name: s.name, first: p.who === first, hp: now ? s.hp : RULES.hp, shield: now && s.shield, ally: ally(s) };
   }), video);
   const t = people[0]?.aimed && people[0].who ? players.get(people[0].who) : null;
   $("cross").classList.toggle("lock", !!t && !ally(t)); $("cross").classList.toggle("ally", !!t && ally(t));
@@ -560,6 +666,7 @@ function fire() {
   if (screen() !== "game" || match.phase(now) !== "play" || match.isDown(now) || reloadUntil || now < nextShot) return;
   if (ammo === 0) return reload();
   nextShot = now + w.cooldownMs;
+  if (match.isShielded(now)) { match.me.shieldUntil = 0; sendState(); } // no shooting from behind a shield
   ammo--; drawAmmo(); beginMatch.shots++;
   const first = goodZoom || 1, shots = [grab(video, first), grab(video, 3 - first)]; // the picture at the moment of the press
   play(profile.gun);
@@ -582,24 +689,32 @@ function fire() {
 function landed(person, m, w) {
   const now = Date.now(), target = person?.who && players.get(person.who);
   if (!target || ally(target)) {
-    if (target) pop("זה מהקבוצה שלך!");
+    if (target) heal(target, m, now);
     else if (person) pop("לא מהמשחק");
     if (link && now - lastWhiz > 1000) { lastWhiz = now; link.send({ t: "x", m }); }
     return;
   }
+  if (!practice && target.m === m && target.down) return pop("כבר בחוץ");
   beginMatch.hits++;
   fx.sparks(false); play("hit");
   if (practice) {
     if (target.hp === 0) return;
     const dealt = Math.min(target.hp, w.damage), record = (target.from[myId] ||= [0, 0]);
     target.hp -= dealt; record[0] += dealt;
-    if (target.hp === 0) { record[1]++; target.downUntil = now + 1500; knockout("", dealt); }
+    if (target.hp === 0) { record[1]++; target.downUntil = now + 1500; knockout(dealt); }
     else pop(LTR + "+" + dealt);
     return;
   }
   const id = randomCode(10), msg = { t: "x", id, m, to: target.id, dmg: w.damage };
   pending.set(id, { first: now, last: now, msg });
   link.send(msg);
+}
+function heal(p, m, now) {
+  if (p.m !== m || p.down || p.hp >= RULES.hp) return pop("מהצוות שלך");
+  if (now - (healedAt.get(p.id) || 0) < RULES.healEveryMs) return;
+  healedAt.set(p.id, now);
+  play("heal"); pop(`${LTR}+${RULES.healHp} חיים ל${LTR}${p.name}`);
+  link.send({ t: "heal", to: p.id, m });
 }
 function reload() {
   if (reloadUntil || ammo === weapon().ammo || screen() !== "game") return;
@@ -620,6 +735,7 @@ function pop(v) {
 }
 function hurt(result, by) {
   play(result === "down" ? "down" : "hurt");
+  if (result === "down") streak = 0;
   if (result === "hit") note("פגיעה מ" + LTR + by, 1200);
   navigator.vibrate?.(result === "down" ? [200, 80, 200] : 150); // not available in Safari
   const now = Date.now();
@@ -641,6 +757,7 @@ async function keepAwake() {
 }
 document.addEventListener("visibilitychange", async () => {
   holding = false;
+  music(document.hidden ? null : "calm");
   if (document.hidden || !timers.length) return;
   keepAwake(); link?.wake();
   await new Promise((r) => setTimeout(r, 400));
@@ -658,7 +775,11 @@ $("reload").onclick = reload;
 $("start").onclick = () => enter(false);
 $("practice").onclick = () => enter(true);
 $("ready").onclick = $("again").onclick = startMatch;
-$("toLobby").onclick = () => show("lobby");
+$("toLobby").onclick = () => { settle(); show("lobby"); };
+const drawSwitches = () => { for (const k of ["music", "talk"]) { $(k).setAttribute("aria-pressed", !!profile[k]); $(k).classList.toggle("on", !!profile[k]); } };
+$("music").onclick = () => { profile.music = !profile.music; saveProfile(); setMusic(profile.music); drawSwitches(); unlockSound(); if (screen() === "home") music("calm"); };
+$("talk").onclick = () => { profile.talk = !profile.talk; saveProfile(); setTalk(profile.talk); drawSwitches(); if (profile.talk) say("קריין פועל"); };
+setMusic(profile.music); setTalk(profile.talk); drawSwitches();
 $("more").onclick = () => { inviteOpen = true; drawLobby(); };
 $("scanStop").onclick = () => { scanning = null; show("lobby"); };
 $("name").oninput = () => { profile.name = $("name").value.trim(); saveProfile(); };

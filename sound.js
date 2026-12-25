@@ -1,5 +1,5 @@
 // All sounds are made on the spot, so there is nothing to download.
-let ctx, out, noise;
+let ctx, out, noise, tune, tuneFilter;
 
 export function unlockSound() {
   try {
@@ -8,6 +8,9 @@ export function unlockSound() {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       out = ctx.createDynamicsCompressor();
       out.connect(ctx.destination);
+      tune = ctx.createGain(); tuneFilter = ctx.createBiquadFilter();
+      tune.gain.value = 0; tuneFilter.frequency.value = 18000;
+      tune.connect(tuneFilter).connect(out);
       noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -37,6 +40,8 @@ const SOUNDS = {
   pulse() { tone("sawtooth", 1100, 110, 0.2, 0.32); tone("sine", 180, 45, 0.18, 0.7); burst(3200, 0.05, 0.4); },
   storm() { tone("square", 700, 150, 0.09, 0.2); tone("sine", 220, 60, 0.09, 0.5); burst(1500, 0.05, 0.5); },
   beam() { tone("sawtooth", 90, 55, 0.6, 0.5); tone("sawtooth", 1900, 90, 0.5, 0.28); tone("sine", 130, 30, 0.6, 0.9); burst(700, 0.4, 0.7); },
+  heal() { tone("sine", 520, 780, 0.16, 0.45); tone("sine", 780, 1170, 0.22, 0.4, 0.1); },
+  siren() { for (let i = 0; i < 3; i++) { tone("sawtooth", 420, 760, 0.28, 0.22, i * 0.56); tone("sawtooth", 760, 420, 0.28, 0.22, i * 0.56 + 0.28); } },
   scan() { tone("sine", 900, 1300, 0.08, 0.3); },
   level() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone("triangle", f, f, 0.25, 0.5, i * 0.1)); },
   empty() { tone("square", 190, 140, 0.07, 0.25); },
@@ -52,3 +57,86 @@ const SOUNDS = {
   lose() { [392, 370, 349, 262].forEach((f, i) => tone("triangle", f, f, 0.28, 0.45, i * 0.2)); },
 };
 export function play(name) { if (ctx?.state === "running") SOUNDS[name](); }
+
+// ---------- music: written for this game and played live, so it can follow the match ----------
+const NOTE = (n) => 440 * 2 ** ((n - 69) / 12);
+const CHORDS = [[38, 62, 65, 69], [34, 58, 62, 65], [31, 58, 62, 67], [33, 57, 61, 64]]; // Dm Bb Gm A
+const BASS = [1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 2, 1];
+const LEAD = [74, 0, 0, 77, 0, 0, 76, 0, 74, 0, 69, 0, 0, 0, 72, 0, 74, 0, 0, 77, 0, 0, 81, 0, 79, 0, 77, 0, 76, 0, 73, 0];
+let mood = null, step = 0, nextAt = 0, clock, musicOn = true;
+
+function voice(type, freq, at, len, vol, cutoff) {
+  const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+  o.type = type; o.frequency.value = freq; f.frequency.value = cutoff;
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.linearRampToValueAtTime(vol, at + Math.min(0.02, len / 4));
+  g.gain.exponentialRampToValueAtTime(0.001, at + len);
+  o.connect(f).connect(g).connect(tune);
+  o.start(at); o.stop(at + len + 0.02);
+}
+function hitDrum(freq, len, vol, at, type = "bandpass") {
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = noise; f.type = type; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.001, at + len);
+  s.connect(f).connect(g).connect(tune);
+  s.start(at, (step % 7) / 10, len);
+}
+function kick(at, vol) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.setValueAtTime(130, at); o.frequency.exponentialRampToValueAtTime(42, at + 0.12);
+  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.22);
+  o.connect(g).connect(tune); o.start(at); o.stop(at + 0.24);
+}
+function playStep(at, len) {
+  const bar = Math.floor(step / 16), i = step % 16, chord = CHORDS[bar % 4], fight = mood !== "calm", last = mood === "last";
+  if (i === 0) for (const n of chord.slice(1)) { voice("sawtooth", NOTE(n) * 1.003, at, len * 15.5, fight ? 0.05 : 0.08, fight ? 700 : 520); voice("sawtooth", NOTE(n) * 0.997, at, len * 15.5, fight ? 0.05 : 0.08, fight ? 700 : 520); }
+  if (!fight) {
+    if (i % 8 === 0) voice("triangle", NOTE(chord[0]), at, len * 7, 0.4, 400);
+    if (i === 0 || i === 10) kick(at, 0.5);
+    if (i % 4 === 2) hitDrum(7000, 0.03, 0.12, at, "highpass");
+    if (bar % 4 > 1 && LEAD[(bar % 2) * 16 + i]) voice("triangle", NOTE(LEAD[(bar % 2) * 16 + i] - 12), at, len * 3, 0.14, 1800);
+    return;
+  }
+  if (BASS[i]) voice("sawtooth", NOTE(chord[0] + (BASS[i] === 2 ? 12 : 0)), at, len * 0.95, 0.42, last ? 1100 : 620);
+  if (i % 4 === 0 || (last && i === 14)) kick(at, 0.95);
+  if (i === 4 || i === 12) { hitDrum(1800, 0.16, 0.7, at); hitDrum(300, 0.08, 0.5, at); }
+  if (i % 2 === 0 || last) hitDrum(8000, i % 4 === 2 ? 0.07 : 0.03, 0.22, at, "highpass");
+  if (bar % 8 === 7 && i > 11) hitDrum(240, 0.1, 0.8, at); // drum fill
+  const lead = LEAD[(bar % 2) * 16 + i];
+  if (lead && (last || bar % 8 > 3)) voice("square", NOTE(lead), at, len * 2.4, 0.1, 2200);
+  if (last) voice("square", NOTE(chord[1 + (i % 3)] + 12), at, len * 0.8, 0.05, 2600);
+}
+function runClock() {
+  if (ctx?.state !== "running" || !mood) return;
+  const len = 60 / (mood === "calm" ? 92 : mood === "last" ? 142 : 124) / 4;
+  if (nextAt < ctx.currentTime) nextAt = ctx.currentTime + 0.06; // woke up late: skip, do not pile up
+  while (nextAt < ctx.currentTime + 0.35) { playStep(nextAt, len); nextAt += len; step++; }
+}
+/** "calm", "fight", "last" (final seconds) or null for silence. */
+export function music(next) {
+  if (!ctx || next === mood) return;
+  if (!mood || !next || (next === "fight" && mood === "calm")) step = 0;
+  mood = next;
+  clock ||= setInterval(runClock, 90);
+  tune.gain.setTargetAtTime(mood && musicOn ? (mood === "calm" ? 0.3 : 0.38) : 0, ctx.currentTime, 0.15);
+}
+export function setMusic(on) { musicOn = on; const m = mood; mood = null; if (ctx) { tune.gain.value = 0; music(m); } mood = m; }
+/** Knocked out: the music sounds as if it comes from behind a wall. */
+export function muffle(on) { if (ctx) tuneFilter.frequency.setTargetAtTime(on ? 380 : 18000, ctx.currentTime, 0.08); }
+
+// ---------- announcer: the phone's own Hebrew voice, if it has one ----------
+let voices = [], talkOn = true;
+const loadVoices = () => { voices = window.speechSynthesis?.getVoices().filter((v) => /^(he|iw)/i.test(v.lang)) || []; };
+loadVoices();
+window.speechSynthesis?.addEventListener?.("voiceschanged", loadVoices);
+export const setTalk = (on) => { talkOn = on; if (!on) window.speechSynthesis?.cancel(); };
+export function say(text) {
+  if (!talkOn || !voices.length) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = voices[0]; u.lang = "he-IL"; u.rate = 1.15; u.pitch = 0.75;
+    u.onend = () => { if (ctx && ctx.state !== "running") ctx.resume().catch(() => {}); };
+    speechSynthesis.speak(u);
+  } catch {}
+}

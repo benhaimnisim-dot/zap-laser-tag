@@ -11,10 +11,10 @@ export function resize() {
 }
 export function bolt(tip, weapon) { bolts.push({ ...tip, c: weapon.color, k: weapon.bolt, t: performance.now() }); }
 export function sparks(big) {
-  const colors = ["#ffd23f", "#ff5a4e", "#5ff5e2", "#ffffff"], t = performance.now();
+  const colors = ["#ffb52e", "#ff7a3c", "#fff3c9", "#ffffff"], t = performance.now();
   for (let i = 0, n = calm ? 6 : big ? 44 : 20; i < n; i++) {
-    const a = Math.random() * 7, v = 90 + Math.random() * (big ? 420 : 240);
-    bits.push({ vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, s: 6 + Math.random() * (big ? 16 : 10), a, c: colors[i % 4], t });
+    const a = Math.random() * 7, v = 120 + Math.random() * (big ? 620 : 380);
+    bits.push({ vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, s: 2 + Math.random() * (big ? 4 : 2.5), c: colors[i % 4], t });
   }
 }
 /** people: [{ key, x, y, w, h, name, hp, ally, shield }], boxes in video pixels from the middle. */
@@ -27,14 +27,9 @@ export function setTags(people, video) {
     tags.set(p.key, { ...(old || to), to, info: p, gone: 0 });
   }
 }
-function star(x, y, r, a) {
-  g.beginPath();
-  for (let i = 0; i < 10; i++) g.lineTo(x + Math.cos(a + i * 0.628) * (i % 2 ? r / 2.3 : r), y + Math.sin(a + i * 0.628) * (i % 2 ? r / 2.3 : r));
-  g.fill();
-}
 function drawTag(t) {
   for (const k of ["x", "y", "w", "h"]) t[k] += (t.to[k] - t[k]) * 0.3;
-  const { x, y, w, h, info } = t, side = info.ally ? "#19c9b5" : "#ff5a4e";
+  const { x, y, w, h, info } = t, side = info.ally ? "#19c9b5" : info.first ? "#ffb52e" : "#ff5a4e";
   if (info.shield) {
     g.fillStyle = "rgba(95,245,226,.2)"; g.strokeStyle = "#5ff5e2"; g.lineWidth = 4;
     g.beginPath(); g.ellipse(x, y + h / 2, w * 0.7, h * 0.58, 0, 0, 7); g.fill(); g.stroke();
@@ -46,10 +41,10 @@ function drawTag(t) {
   g.stroke();
   if (!info.name) return;
   const bw = 124, bx = Math.max(8, Math.min(W - bw - 8, x - bw / 2)), by = Math.max(168, y - 54);
-  g.fillStyle = "#22134a"; g.beginPath(); g.roundRect(bx, by, bw, 44, 12); g.fill();
+  g.fillStyle = "#14180f"; g.beginPath(); g.roundRect(bx, by, bw, 44, 12); g.fill();
   g.fillStyle = "#fff"; g.font = "700 16px Rubik,sans-serif"; g.textAlign = "center"; g.direction = "rtl";
-  g.fillText(info.ally ? info.name + " (איתך)" : info.name, bx + bw / 2, by + 19, bw - 16);
-  g.fillStyle = "#54487b"; g.beginPath(); g.roundRect(bx + 10, by + 28, bw - 20, 8, 4); g.fill();
+  g.fillText(info.ally ? info.name + " (איתך)" : info.first ? "מוביל: " + info.name : info.name, bx + bw / 2, by + 19, bw - 16);
+  g.fillStyle = "#4b5340"; g.beginPath(); g.roundRect(bx + 10, by + 28, bw - 20, 8, 4); g.fill();
   if (info.hp > 0) { const n = (bw - 20) * info.hp / 100; g.fillStyle = side; g.beginPath(); g.roundRect(bx + bw - 10 - n, by + 28, n, 8, 4); g.fill(); }
 }
 export function draw(now) {
@@ -76,8 +71,9 @@ export function draw(now) {
   bits = bits.filter((b) => now - b.t < 650);
   for (const b of bits) {
     const s = (now - b.t) / 1000;
-    g.globalAlpha = 1 - s / 0.65; g.fillStyle = b.c;
-    star(cx + b.vx * s, cy + b.vy * s + 500 * s * s, b.s, b.a + s * 6);
+    const x = cx + b.vx * s, y = cy + b.vy * s + 500 * s * s, tail = 0.045;
+    g.globalAlpha = 1 - s / 0.65; g.strokeStyle = b.c; g.lineWidth = b.s;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x - b.vx * tail, y - (b.vy + 1000 * s) * tail); g.stroke();
   }
   g.globalAlpha = 1;
 }

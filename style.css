@@ -4,8 +4,10 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--plum)}
 body{color:#fff;font:500 18px/1.45 Rubik,-apple-system,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;position:fixed;inset:0}
-#cam,#fx{position:absolute;inset:0;width:100%;height:100%}
+#cam,#gl,#fx{position:absolute;inset:0;width:100%;height:100%}
 #cam{object-fit:cover}
+/* The camera picture with the creatures on it. Black behind, because thin hair leaves see-through points in it. */
+#gl{visibility:hidden;background:#000;pointer-events:none}body.beasts[data-screen=game] #gl{visibility:visible}
 #fx{pointer-events:none;z-index:2}
 /* Covered rather than display:none: hiding a live camera video has crashed Safari. */
 .screen{position:absolute;inset:0;visibility:hidden;z-index:1}
@@ -19,7 +21,7 @@ h2{font-size:34px;font-weight:900;line-height:1.1}
 .modes{display:grid;grid-template-columns:1fr 1fr;flex:none;width:calc(100% - 40px);max-width:480px;margin:calc(var(--top) + 10px) auto 0;background:var(--ink);border-radius:16px;padding:4px}
 .modes>*{display:grid;place-items:center;min-height:42px;border-radius:12px;font-size:16px;font-weight:800;color:#fff;text-decoration:none}
 .modes b{background:var(--sun);color:var(--ink)}
-.rank{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:12px 20px 0;width:100%;max-width:520px;margin:0 auto}
+.rank{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:12px;align-items:center;padding:12px 20px 0;width:100%;max-width:520px;margin:0 auto}
 .rank b{background:var(--sun);color:var(--ink);border-radius:14px;padding:8px 14px;font-weight:900;font-size:19px}
 .rank span{font-size:15px;font-weight:600}
 .bar.thin{height:10px;margin-top:3px}
@@ -36,7 +38,7 @@ h2{font-size:34px;font-weight:900;line-height:1.1}
 .tabs button{background:none;color:#fff;border-radius:12px;min-height:44px;font-size:17px;padding:0 14px}
 .tabs button.on{background:var(--sun);color:var(--ink)}
 .stage .tabs{position:absolute;top:0;right:20px}
-.stage .tabs{grid-template-columns:repeat(3,1fr)}.stage .tabs button{min-height:38px;font-size:16px}
+.stage .tabs{grid-template-columns:repeat(4,1fr)}.stage .tabs button{min-height:38px;font-size:16px}
 #itemText{position:absolute;bottom:8px;inset-inline:0;text-align:center;font-size:16px;line-height:1.2}
 #itemText>*{background:var(--ink);padding:4px 10px;border-radius:10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #itemText b{font-size:20px;font-weight:900}
@@ -137,7 +139,7 @@ footer{position:absolute;bottom:calc(var(--bot) + 16px);inset-inline:20px;displa
 #home .switch{background:#0f1220c8}#home .bar.thin{background:#fff3}
 #slot{display:block;flex:none;width:min(80vw,380px,46vh);margin:8px auto -26px;pointer-events:none}body:not(.ready) #slot{visibility:hidden}
 #home .stage{margin-top:0}#home .stage>img{height:100%;filter:drop-shadow(0 0 22px #ff8f4d99)}#home .stage.locked>img{filter:brightness(.12)}
-#home .stage .tabs{top:auto;bottom:0;right:0;left:0;margin:auto;width:min(300px,76vw)}#home #itemText{bottom:56px}
+#home .stage .tabs{top:auto;bottom:0;right:0;left:0;margin:auto;width:min(350px,84vw)}#home #itemText{bottom:56px}
 #home .panel{background:none;color:#fff;padding-top:12px}#home .panel .soft{background:#141828d9;border:1.5px solid #ffb52e55}
 #home #start{font-size:28px;background:linear-gradient(#ff7a4a,var(--coral) 55%,#dd3f1f);text-shadow:0 2px 0 #a93313}
 #home input{background:#0f1220c8;color:#fff;border:1.5px solid #fff4;text-align:center}#home input::placeholder{color:#d3cfc6}

@@ -45,6 +45,23 @@ export function nearest(heads, middle, old) {
   return best;
 }
 
+/** A guess for somebody we have only a box of: upright and facing us. */
+export function headFromBox({ x, y, w, h }) {
+  const size = Math.max(h / 1.72, w / 0.7); // legs may be out of the picture, and then only the width tells
+  return { x: x + w / 2, y: y + size * 0.12, size, right: [-1, 0, 0], up: [0, 1, 0], back: [0, 0, -1], box: { l: x, t: y, r: x + w, b: y + h }, guess: true };
+}
+
+/** The part of the picture to search for the person in a box: some room around them, inside the picture. */
+export function regionFor({ x, y, w, h }, W, H) {
+  const wide = Math.min(W, Math.max(w * 2, h * 0.8)), tall = Math.min(H, Math.max(h * 1.35, w * 1.6)), cx = x + w / 2, top = y - tall * 0.13;
+  return { x: Math.max(0, Math.min(W - wide, cx - wide / 2)), y: Math.max(0, Math.min(H - tall, top)), w: wide, h: tall };
+}
+/** Is it time to choose the part again: the head nears its edge (where there is more picture beyond it), or is much too small or too big in it. */
+export function leaving(head, r, W, H) {
+  const m = head.size * 0.22;
+  return (r.x > 0 && head.x - m < r.x) || (r.x + r.w < W && head.x + m > r.x + r.w) || (r.y > 0 && head.y - m < r.y) || (r.y + r.h < H && head.size * 0.9 > r.h) || (head.size * 4.5 < r.h && r.h > 200);
+}
+
 /** Steady when the head is still, quick when it moves (a "one euro" filter). */
 export class Steady {
   constructor(calm, quick) { this.calm = calm; this.quick = quick; }

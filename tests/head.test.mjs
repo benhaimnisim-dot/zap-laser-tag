@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { headFrom, nearest, Steady } from "../beast/head.js";
+import { headFrom, headFromBox, regionFor, leaving, nearest, Steady } from "../beast/head.js";
 
 /** A person two metres away who turned by `turn` (0 looks at the camera), seen with 500 pixels in a metre. */
 function person(turn, cx = 360, k = 500) {
@@ -36,4 +36,15 @@ test("steady: quiet when still, catches up when moving", () => {
   for (let i = 0; i < 60; i++) most = Math.max(most, Math.abs(s.step(100 + (i % 2 ? 2 : -2), 0.033) - 100));
   assert.ok(most < 1.2, String(most));
   let v; for (let i = 1; i <= 15; i++) v = s.step(100 + i * 20, 0.033); assert.ok(400 - v < 25, String(400 - v));
+});
+
+test("from an outline only: the head is at its top, and the size survives hidden legs", () => {
+  const all = headFromBox({ x: 300, y: 200, w: 120, h: 430 }), half = headFromBox({ x: 300, y: 200, w: 175, h: 200 });
+  near(all.x, 360); near(all.size, 250, 1); assert.ok(all.y > 200 && all.y < 260); near(half.size, 250, 1);
+});
+test("the searched part holds the whole person, stays in the picture, and is chosen again when they leave it", () => {
+  const W = 720, H = 1280, box = { x: 20, y: 400, w: 120, h: 430 }, r = regionFor(box, W, H);
+  assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.w <= W && r.y + r.h <= H && r.x <= box.x && r.x + r.w >= box.x + box.w && r.y < box.y && r.y + r.h > box.y + box.h);
+  const head = headFromBox(box); assert.equal(leaving(head, r, W, H), false);
+  assert.equal(leaving({ ...head, x: r.x + r.w - 5 }, r, W, H), true); assert.equal(leaving({ ...head, size: 60 }, r, W, H), true);
 });

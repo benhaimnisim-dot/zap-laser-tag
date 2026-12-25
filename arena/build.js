@@ -1,5 +1,5 @@
 // Collects many small shapes into a few big ones, which phones draw much faster.
-import * as T from "./lib/three.js?v=12";
+import * as T from "./lib/three.js?v=13";
 
 const tint = new T.Color();
 export class Builder {

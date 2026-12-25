@@ -1,8 +1,8 @@
 // The three battle maps and the open valley. Each map adds shapes to draw and boxes to bump into.
-import * as T from "./lib/three.js?v=12";
-import { Builder, seeded } from "./build.js?v=12";
-import { makeBase } from "./base.js?v=12";
-import { World } from "./physics.js?v=12";
+import * as T from "./lib/three.js?v=13";
+import { Builder, seeded } from "./build.js?v=13";
+import { makeBase } from "./base.js?v=13";
+import { World } from "./physics.js?v=13";
 
 const cyl = (a, b, h, n = 10) => new T.CylinderGeometry(a, b, h, n);
 

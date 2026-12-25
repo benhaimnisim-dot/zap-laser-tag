@@ -16,7 +16,7 @@ body[data-screen=home] #home,body[data-screen=loading] #loading,body[data-screen
 #home{background:linear-gradient(#0e183033,#0e1830e6 70%),url(../art/dusk.webp) 50% 100%/cover;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:20px;text-align:center;overflow-y:auto}
 #loading,#problem{background:var(--night);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
 .logo{width:min(62vw,300px)}
-.hero{width:min(44vw,24vh,200px);border-radius:50%;border:5px solid var(--sun)}
+.hero{width:min(74vw,34vh,320px);filter:drop-shadow(0 0 22px #ff8f4d99)}
 h1{font-size:44px;font-weight:900;line-height:1.05;margin-bottom:12px}
 h2{font-size:26px;font-weight:800;line-height:1.25;max-width:22em}
 #home p{max-width:21em;margin-inline:auto}
@@ -33,7 +33,6 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--sun);outline-offset
 #cross:after{content:"";position:absolute;inset:16px;border-radius:50%;background:#fff}
 #cross.lock{border-color:var(--teal)}#cross.lock:after{background:var(--teal)}
 #hint{position:absolute;left:24px;right:24px;top:calc(var(--top) + 86px);margin:auto;width:fit-content;background:#0e1830d9;border-radius:16px;padding:12px 20px;font-weight:700;text-align:center}
-#stars i{position:absolute;left:0;top:0;font:900 34px/1 Rubik,sans-serif;color:var(--sun);text-shadow:0 2px 0 #0007}
 #out,#flip{position:absolute;top:calc(var(--top) + 14px);width:54px;height:54px;border-radius:50%;background:#0e1830b3;display:grid;place-items:center;padding:0}
 #out{right:16px}#flip{left:16px}
 svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}

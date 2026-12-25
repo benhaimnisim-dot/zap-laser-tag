@@ -39,7 +39,7 @@ const at = (p, s, ms = 30000) => p.waitForSelector(`body[data-screen=${s}]`, { t
 const snap = (p, n) => p.screenshot({ path: `${shots}/${n}.png` });
 const a = await phone("נועם"), b = await phone("דניאל");
 try {
-  await a.goto("http://localhost:8100/"); await wait(800); await snap(a, "1-home");
+  await a.goto("http://localhost:8100/?test"); await wait(800); await snap(a, "1-home");
   let t = Date.now(); await a.click("#start"); await at(a, "lobby", 60000);
   check("camera and person finder start", true, `${Date.now() - t} ms`);
   await b.goto(a.url()); await b.click("#start"); await at(b, "lobby", 60000);
@@ -50,6 +50,7 @@ try {
   await wait(1500); await snap(a, "3-lobby");
   await a.click("#ready"); await at(a, "game"); await at(b, "game", 8000);
   await wait(5200); await snap(a, "4-game");
+  check("the friend wears a creature", await a.evaluate(() => document.body.classList.contains("beasts") && getComputedStyle(document.getElementById("gl")).visibility === "visible"));
   t = Date.now();
   for (let i = 0; i < 6; i++) { await a.locator("#fire").dispatchEvent("pointerdown"); await a.locator("#fire").dispatchEvent("pointerup"); await wait(i ? 480 : 160); if (!i) await snap(a, "5-shot"); }
   await snap(b, "6-hurt"); await wait(900);

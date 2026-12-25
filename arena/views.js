@@ -1,9 +1,9 @@
 // The clan screen, with its base turning behind it, and the prizes screen.
-import * as T from "./lib/three.js?v=12";
-import { BUILD, DECOR, STYLES, SPOTS, COLORS, EMBLEMS, found, clean, build, give, levelOf, decorAt, styleOf, boxOf, bonusOf, ClanSync, drawEmblem } from "./clan.js?v=12";
-import { DECOR_AT, LOOK_AT } from "./base.js?v=12";
-import { MAPS } from "./maps.js?v=12";
-import { GIFTS, giftOf, dayOf, MISSIONS, missionsOf, TROPHIES, newTrophies, count } from "./prizes.js?v=12";
+import * as T from "./lib/three.js?v=13";
+import { BUILD, DECOR, STYLES, SPOTS, COLORS, EMBLEMS, found, clean, build, give, levelOf, decorAt, styleOf, boxOf, bonusOf, ClanSync, drawEmblem } from "./clan.js?v=13";
+import { DECOR_AT, LOOK_AT } from "./base.js?v=13";
+import { MAPS } from "./maps.js?v=13";
+import { GIFTS, giftOf, dayOf, MISSIONS, missionsOf, TROPHIES, newTrophies, count } from "./prizes.js?v=13";
 
 const $ = (id) => document.getElementById(id), hex = (c) => "#" + c.toString(16).padStart(6, "0"), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 function badge(clan, size = 54) { const c = el("canvas", "badge"), g = c.getContext("2d"); c.width = c.height = size * 2; g.fillStyle = hex(clan.color); g.fillRect(0, 0, size * 2, size * 2); drawEmblem(g, clan.emblem, size * 0.4, size * 0.4, size * 1.2); c.style.width = c.style.height = size + "px"; return c; }

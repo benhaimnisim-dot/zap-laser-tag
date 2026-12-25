@@ -1,6 +1,6 @@
 // Phones far apart talk directly to each other when they can (fast), and through the
 // relays when they cannot (a little slower). The relays also introduce them.
-import { Link, randomCode } from "../net.js?v=12";
+import { Link, randomCode } from "../net.js?v=13";
 export { randomCode };
 
 const ICE = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }] };

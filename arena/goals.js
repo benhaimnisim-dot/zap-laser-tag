@@ -1,10 +1,10 @@
 // What the newer modes show and tell: the circle, the race gates, the waves and the gun ladder.
-import * as T from "./lib/three.js?v=12";
-import { HILL, hillsOf, stepHill, RACE, GATES, stepRace, WAVES, waveOf, livesFor, crowdOf, LADDER, ladderGoal, rungOf } from "./modes.js?v=12";
-import { Arsenal, GUNS } from "./rules.js?v=12";
-import { seeded } from "./build.js?v=12";
-import { Saga } from "./saga.js?v=12";
-import { sign } from "./flags.js?v=12";
+import * as T from "./lib/three.js?v=13";
+import { HILL, hillsOf, stepHill, RACE, GATES, stepRace, WAVES, waveOf, livesFor, crowdOf, LADDER, ladderGoal, rungOf } from "./modes.js?v=13";
+import { Arsenal, GUNS } from "./rules.js?v=13";
+import { seeded } from "./build.js?v=13";
+import { Saga } from "./saga.js?v=13";
+import { sign } from "./flags.js?v=13";
 
 const css = (c) => "#" + new T.Color(c).getHexString(), glow = (color, o) => new T.MeshBasicMaterial({ color, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide });
 const men = (b) => [...b.actors.values()].map((a) => ({ id: a.id, team: a.team, x: a.x, y: a.y, z: a.z, up: b.up(a) && (b.room.fightOf(a.id)?.hp ?? 1) > 0 }));

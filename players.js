@@ -1,5 +1,5 @@
 // Works out which player each person in the picture is, by comparing clothes over several frames.
-import { playerGap, STRANGER } from "./look.js?v=12";
+import { playerGap, STRANGER } from "./look.js?v=13";
 
 const FORGET_MS = 900, NEW_FRAME = 0.4;
 const overlap = (a, b) => {

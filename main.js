@@ -1,11 +1,12 @@
-import { Match, RULES, WEAPONS, HEROES, SKINS, rankOf, levelOf, xpForLevel, scoreOf, newStats } from "./game.js?v=12";
-import { Link, randomCode } from "./net.js?v=12";
-import { loadDetector, startCamera, stopCamera, cameraAlive, grab, findPeople } from "./vision.js?v=12";
-import { readLook, hasLegs, packLook, unpackLook, looksGap, SIMILAR } from "./look.js?v=12";
-import { Tracker } from "./players.js?v=12";
-import { unlockSound, play, music, setMusic, muffle, say, setTalk } from "./sound.js?v=12";
-import { opened, settle as land } from "./brand.js?v=12";
-import * as fx from "./fx.js?v=12";
+import { Match, RULES, WEAPONS, HEROES, SKINS, rankOf, levelOf, xpForLevel, scoreOf, newStats } from "./game.js?v=13";
+import { Link, randomCode } from "./net.js?v=13";
+import { loadDetector, startCamera, stopCamera, cameraAlive, grab, findPeople } from "./vision.js?v=13";
+import { readLook, hasLegs, packLook, unpackLook, looksGap, SIMILAR } from "./look.js?v=13";
+import { Tracker } from "./players.js?v=13";
+import { unlockSound, play, music, setMusic, muffle, say, setTalk } from "./sound.js?v=13";
+import { opened, settle as land } from "./brand.js?v=13";
+import * as fx from "./fx.js?v=13";
+import { BEASTS, HATS, MASKS } from "./arena/rules.js?v=13";
 
 const $ = (id) => document.getElementById(id);
 const video = $("cam");
@@ -31,11 +32,21 @@ const setText = (id, v) => { const e = $(id); if (e.textContent !== v) e.textCon
 const LTR = "\u200e"; // keeps "+20" from flipping inside Hebrew
 
 // ---------- my character ----------
-const profile = { name: "", hero: "netz", gun: "pulse", skin: "black", music: true, talk: true, xp: 0, games: 0, wins: 0, shots: 0, hits: 0, downs: 0, ...store(localStorage, "zap-profile") };
+const profile = { beasts: true, name: "", hero: "netz", gun: "pulse", skin: "black", music: true, talk: true, xp: 0, games: 0, wins: 0, shots: 0, hits: 0, downs: 0, ...store(localStorage, "zap-profile") };
 if (!profile.name) profile.name = store(localStorage, "zap-name") || "";
 if (!HEROES[profile.hero]) profile.hero = "netz";
 if (!SKINS[profile.skin]) profile.skin = "black";
 if (!WEAPONS[profile.gun]) profile.gun = "pulse";
+const pick = (list, id, other) => (Object.hasOwn(list, id) ? id : other);
+const cleanBeast = (b, kind = "gachal") => ({ kind: pick(BEASTS, b?.kind, kind), sex: b?.sex === "f" ? "f" : "m", hat: pick(HATS, b?.hat, "none"), mask: pick(MASKS, b?.mask, "none") });
+/** My creature is the one from the arena, so both games show the same one. */
+let beast = cleanBeast(store(localStorage, "zap-arena")?.look);
+const FORMS = Object.fromEntries(Object.entries(BEASTS).flatMap(([kind, b]) => ["m", "f"].map((sex) => [kind + "-" + sex, { name: sex === "f" ? b.name + ", נקבה" : b.name + ", זכר", text: b.text }])));
+function setBeast(form) {
+  const [kind, sex] = form.split("-"), arena = store(localStorage, "zap-arena") || {};
+  beast = { ...beast, kind, sex }; store(localStorage, "zap-arena", { ...arena, look: { ...arena.look, ...beast } });
+}
+const beastPicture = (b) => `art/beast-${b.kind}-${b.sex}.webp`;
 const saveProfile = () => store(localStorage, "zap-profile", profile);
 const weapon = () => WEAPONS[profile.gun];
 const gunPicture = (gun, skin) => `art/${gun}-${skin}.webp`;
@@ -76,8 +87,8 @@ viewsOf.memo = new Map();
 
 // ---------- home: the character screen ----------
 const hashCode = () => /^#([a-z0-9]{12})$/.exec(location.hash)?.[1];
-const LISTS = { hero: HEROES, gun: WEAPONS, skin: SKINS };
-let tab = "hero", browse = {};
+const LISTS = { beast: FORMS, hero: HEROES, gun: WEAPONS, skin: SKINS };
+let tab = profile.beasts ? "beast" : "hero", browse = {};
 
 function drawHome() {
   const level = levelOf(profile.xp), from = xpForLevel(level), to = xpForLevel(level + 1);
@@ -85,7 +96,7 @@ function drawHome() {
   setText("xpText", `עוד ${to - profile.xp} ל${LTR}${rankOf(level + 1)}`);
   $("xpBar").style.width = ((profile.xp - from) / (to - from)) * 100 + "%";
   const id = browse[tab], item = LISTS[tab][id], locked = item.level > level;
-  $("stageImg").src = tab === "hero" ? `art/${id}.webp` : tab === "gun" ? gunPicture(id, profile.skin) : gunPicture(profile.gun, id);
+  $("stageImg").src = tab === "beast" ? `art/beast-${id}.webp` : tab === "hero" ? `art/${id}.webp` : tab === "gun" ? gunPicture(id, profile.skin) : gunPicture(profile.gun, id);
   document.querySelector(".stage").classList.toggle("locked", locked);
   setText("itemName", item.name);
   setText("itemInfo", locked ? "נפתח ברמה " + item.level : item.text || "");
@@ -100,14 +111,14 @@ function step(by) {
   const list = LISTS[tab], ids = Object.keys(list);
   const id = ids[(ids.indexOf(browse[tab]) + by + ids.length) % ids.length];
   browse[tab] = id;
-  if ((list[id].level || 1) <= levelOf(profile.xp)) { profile[tab] = id; saveProfile(); }
+  if ((list[id].level || 1) <= levelOf(profile.xp)) { if (tab === "beast") setBeast(id); else profile[tab] = id; saveProfile(); }
   drawHome();
 }
 function home() {
   const joining = hashCode();
   $("start").textContent = joining ? "הצטרפות למשחק" : "פתיחת משחק";
   $("practice").hidden = !!joining;
-  browse = { hero: profile.hero, gun: profile.gun, skin: profile.skin };
+  browse = { beast: beast.kind + "-" + beast.sex, hero: profile.hero, gun: profile.gun, skin: profile.skin };
   music("calm"); muffle(false);
   drawHome();
   show("home");
@@ -124,7 +135,10 @@ async function enter(asPractice) {
   unlockSound();
   show("loading");
   const retry = () => enter(asPractice);
-  const models = loadDetector((p) => { $("loadBar").style.width = p * 100 + "%"; });
+  let part = profile.beasts ? 0.6 : 1, more = 0, base = 0;
+  const bar = () => { $("loadBar").style.width = (base * part + more * (1 - part)) * 100 + "%"; };
+  const models = loadDetector((p) => { base = p; bar(); });
+  const monsters = profile.beasts && loadCrowd((p) => { more = p; bar(); });
   models.catch(() => {});
   try { await startCamera(video); }
   catch (e) {
@@ -132,17 +146,17 @@ async function enter(asPractice) {
     if (e.name === "NotAllowedError") return problem("צריך אישור למצלמה", "לוחצים על ניסיון נוסף ומאשרים. אם לא מופיעה שאלה, סוגרים את הדף ופותחים את הקישור מחדש.", "ניסיון נוסף", retry);
     return problem("המצלמה לא נפתחה", "כדאי לסגור אפליקציות אחרות שמשתמשות במצלמה ולנסות שוב.", "ניסיון נוסף", retry);
   }
-  try { await models; }
+  try { await models; await monsters; }
   catch (e) {
     console.error(e);
     return problem("הטעינה נעצרה", "כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.", "ניסיון נוסף", retry);
   }
   keepAwake();
   timers = [setInterval(tick, 100), setInterval(sendState, 1000)];
-  look();
+  clearTimeout(lookTimer); look();
   if (practice) {
     myId = "me"; team = 0; seats = ["me", TARGET]; match = new Match();
-    players = new Map([[TARGET, { id: TARGET, name: "מטרה", hero: "barzel", team: 1, m: 1, ...newStats() }]]);
+    players = new Map([[TARGET, { id: TARGET, name: "מטרה", hero: "barzel", beast: cleanBeast({ kind: Object.keys(BEASTS)[Math.floor(Math.random() * 6)] }), team: 1, m: 1, ...newStats() }]]);
     return beginMatch(1, RULES.countdownMs, RULES.countdownMs + RULES.matchMs, { roster: seats, mode: "solo", sides: {} });
   }
   openRoom();
@@ -201,7 +215,7 @@ function sendState() {
     if (match.mode === "zombies" && match.phase(now) === "play" && match.roster.every((id) => sideOf(id) === 1)) match.endAt = now;
   }
   link.send({
-    t: "s", role, name: myName(), hero: profile.hero, lvl: levelOf(profile.xp), team, picked: teamPicked, look: myLook,
+    t: "s", role, name: myName(), hero: profile.hero, beast, lvl: levelOf(profile.xp), team, picked: teamPicked, look: myLook,
     m: match.id, hp, hitBy: from, downs, lastBy, side, acks: acks.slice(-24), down: match.isDown(now), shield: match.isShielded(now),
     ...(role === "host" && { term, seats, mode, roster: match.roster, matchMode: match.mode, sides: match.sides, startIn: match.startAt - now, left: match.endAt - now }),
   });
@@ -222,7 +236,7 @@ function clean(m) {
   const hitBy = {};
   for (const [id, r] of Object.entries(m.hitBy || {}).slice(0, 16)) hitBy[id] = [clampInt(r?.[0], 99999), clampInt(r?.[1], 999), clampInt(r?.[2], 9999)];
   return {
-    id: String(m.from), n: +m.n, name: String(m.name ?? "").slice(0, 12) || "שחקן", hero: HEROES[m.hero] ? m.hero : "netz",
+    id: String(m.from), n: +m.n, name: String(m.name ?? "").slice(0, 12) || "שחקן", hero: HEROES[m.hero] ? m.hero : "netz", beast: cleanBeast(m.beast),
     lvl: clampInt(m.lvl, 999) || 1, team: m.team ? 1 : 0, side: m.side ? 1 : 0, picked: !!m.picked, look: typeof m.look === "string" && unpackLook(m.look) ? m.look : null,
     m: clampInt(m.m, 1e6), hp: clampInt(m.hp, RULES.hp), from: hitBy, downs: clampInt(m.downs, 999), lastBy: m.lastBy,
     down: !!m.down, shield: !!m.shield, acks: Array.isArray(m.acks) ? m.acks.slice(-24) : [], heardAt: Date.now(),
@@ -249,7 +263,7 @@ function receive(msg) {
     }
     const p = clean(msg);
     players.set(p.id, p);
-    if (inMatch(p) && p.m === match.id) { confirmHits(p); feed(p, old); }
+    if (inMatch(p) && p.m === match.id) { if (old?.m === p.m && p.hp < old.hp) crowd?.hit(p.id); confirmHits(p); feed(p, old); }
     if (!teamPicked && role === "guest" && seats.includes(myId)) { // join the smaller side
       const known = others().filter((o) => o.picked);
       if (known.some((o) => o.id === hostId)) { team = known.filter((o) => o.team).length < known.length / 2 ? 1 : 0; teamPicked = true; }
@@ -323,6 +337,7 @@ function beginMatch(id, startIn, left, setup) {
   pending.clear(); tracker = new Tracker();
   lastBeep = 0; ended = 0; gain = null; beginMatch.shots = beginMatch.hits = 0;
   equip(); show("game");
+  noCreatures(); crowd?.reset(); if (creatures()) crowd.ready(setup.roster.length - 1).catch(console.error);
   sendState(); save();
 }
 beginMatch.shots = beginMatch.hits = 0;
@@ -452,9 +467,9 @@ function redraw(id, key, build) {
   e.dataset.key = k;
   e.replaceChildren(...build());
 }
-function row(hero, teamNo, title, small) {
+function row(p, teamNo, title, small) {
   const r = el("div", "row" + (teamNo === null ? "" : " t" + teamNo)), img = el("img"), mid = el("div");
-  img.src = `art/${hero}.webp`; img.alt = "";
+  img.src = profile.beasts && p.beast ? beastPicture(p.beast) : `art/${p.hero}.webp`; img.alt = "";
   mid.append(el("b", "", title));
   if (small) mid.append(el("small", "", small));
   r.append(img, mid);
@@ -472,7 +487,7 @@ function twins(list) {
 }
 function drawLobby() {
   const teams = mode === "teams", present = others().filter(here), host = role === "host";
-  const everyone = [...(seats.includes(myId) ? [{ id: myId, name: myName(), hero: profile.hero, lvl: levelOf(profile.xp), team, look: myLook }] : []), ...present];
+  const everyone = [...(seats.includes(myId) ? [{ id: myId, name: myName(), hero: profile.hero, beast, lvl: levelOf(profile.xp), team, look: myLook }] : []), ...present];
   const alone = !present.length;
   $("invite").hidden = !(host && alone) && !inviteOpen;
   $("more").hidden = alone || inviteOpen || everyone.length >= RULES.seats;
@@ -481,10 +496,10 @@ function drawLobby() {
   $("mode").hidden = alone;
   document.querySelectorAll("[data-mode]").forEach((b) => { b.classList.toggle("on", b.dataset.mode === mode); b.disabled = !host; });
 
-  redraw("players", [teams, everyone.map((p) => [p.id, p.name, p.hero, p.lvl, p.team, p.look])], () => {
+  redraw("players", [teams, everyone.map((p) => [p.id, p.name, p.hero, p.beast, p.lvl, p.team, p.look])], () => {
     const make = (p) => {
       const mine = p.id === myId;
-      const r = row(p.hero, teams ? p.team : null, mine ? p.name + " (אני)" : p.name,
+      const r = row(p, teams ? p.team : null, mine ? p.name + " (אני)" : p.name,
         `${rankOf(p.lvl)} · ` + (p.look ? "סריקה מוכנה" : mine ? "מבקשים מחבר לסרוק אותך" : "עוד אין סריקה"));
       if (!mine) {
         const b = el("button", p.look ? "done" : "", p.look ? "סריקה חוזרת" : "סריקה");
@@ -590,10 +605,10 @@ function awards(s) {
 function drawEnd() {
   if (Date.now() - (finish.at || 0) > 1200) settle();
   const s = sides(), host = role === "host", result = outcome(s), split = match.mode !== "solo", heads = match.mode === "zombies" ? ZOMBIES : TEAMS, my = sideOf(myId);
-  const list = match.roster.filter((id) => id !== TARGET).map((id) => ({ id, name: nameOf(id), hero: id === myId ? profile.hero : players.get(id)?.hero || "netz", side: sideOf(id), score: s.score(id) })).sort((a, b) => b.score - a.score);
+  const list = match.roster.filter((id) => id !== TARGET).map((id) => ({ id, name: nameOf(id), hero: id === myId ? profile.hero : players.get(id)?.hero || "netz", beast: id === myId ? beast : players.get(id)?.beast, side: sideOf(id), score: s.score(id) })).sort((a, b) => b.score - a.score);
   setText("endTitle", practice ? "סוף האימון" : result > 0 ? "ניצחון!" : result === 0 ? "תיקו!" : match.mode === "teams" ? "ניצחון ל" + TEAMS[1 - my] : match.mode === "zombies" ? (list.some((p) => p.side === 0) ? "השורדים ניצחו" : "כולם נדבקו") : "מקום ראשון: " + s.opLabel);
   redraw("table", [match.mode, list], () => {
-    const make = (p, i) => { const r = row(p.hero, p.side, (split ? "" : i + 1 + ". ") + p.name); r.append(el("strong", "", String(p.score))); return r; };
+    const make = (p, i) => { const r = row(p, p.side, (split ? "" : i + 1 + ". ") + p.name); r.append(el("strong", "", String(p.score))); return r; };
     if (!split) return list.map(make);
     return [0, 1].sort((a, b) => (b === my ? s.mine : s.theirs) - (a === my ? s.mine : s.theirs)).flatMap((t) => {
       const h = el("div", "teamhead", heads[t]); h.append(el("span", "", String(t === my ? s.mine : s.theirs)));
@@ -635,7 +650,32 @@ function showTags(people) {
     const s = players.get(p.who) || {}, now = s.m === match.id;
     return { key: p.who, x: p.x, y: p.y, w: p.w, h: p.h, name: s.name, first: p.who === first, hp: now ? s.hp : RULES.hp, shield: now && s.shield, ally: ally(s) };
   }), video);
-  const t = people[0]?.aimed && people[0].who ? players.get(people[0].who) : null;
+  lock(people[0]?.aimed ? people[0].who : null);
+}
+
+// ---------- creatures on the players ----------
+let crowd = null, crowdOff = false, targets = [];
+/** The creatures are a bonus: when they can't be loaded, the match is played without them. */
+async function loadCrowd(onProgress) {
+  try {
+    if (!crowd) { const { Crowd } = await import("./crowd.js?v=13"); crowd = new Crowd($("gl")); }
+    await crowd.load(onProgress);
+  } catch (e) { console.error(e); crowd = null; }
+}
+const creatures = () => !!crowd?.finders.length && profile.beasts && !crowdOff;
+const isDown = (p) => (practice ? p.hp === 0 : p.m === match.id && p.down);
+function lookWithCreatures() {
+  const known = candidates(), first = leader();
+  const spots = crowd.look(video, { clothes: !!known, rivals: match.roster.length - 1, identify: (people) => identify(people, known), beastOf: (id) => { const p = players.get(id); return { look: p?.beast || cleanBeast(), dizzy: p && isDown(p) }; } });
+  if (!spots) return;
+  document.body.classList.add("beasts"); targets = spots; targets.at = performance.now();
+  fx.setHeadTags(spots.map((s) => { const p = players.get(s.who) || {}, now = p.m === match.id; return { key: s.who, at: s, name: p.name, first: s.who === first, hp: now ? p.hp : RULES.hp, shield: now && p.shield, ally: ally(p) }; }));
+  lock(spots.find((s) => s.aimed)?.who);
+  if (crowd.tooSlow && !/[?&]test/.test(location.search)) { crowdOff = true; noCreatures(); note("היצורים כבו כדי שהמשחק ירוץ חלק", 4000); }
+}
+function noCreatures() { document.body.classList.remove("beasts"); targets = []; fx.clear(); }
+function lock(who) {
+  const t = who ? players.get(who) : null;
   $("cross").classList.toggle("lock", !!t && !ally(t)); $("cross").classList.toggle("ally", !!t && ally(t));
 }
 
@@ -643,6 +683,12 @@ let lookCanvas, lookTimer, turns = 0, goodZoom = 0, misses = 0;
 function look() {
   clearTimeout(lookTimer);
   let rest = 200;
+  if (creatures() && screen() === "game" && match.phase(Date.now()) !== "over") {
+    const t0 = performance.now();
+    if (!document.hidden) try { lookWithCreatures(); } catch (e) { console.error(e); crowdOff = true; noCreatures(); }
+    if (timers.length) lookTimer = setTimeout(() => requestAnimationFrame(look), Math.max(4, 22 - (performance.now() - t0))); // about 30 pictures a second
+    return;
+  }
   const playing = screen() === "game" && match.phase(Date.now()) === "play", scan = screen() === "scan" && scanning;
   if ((playing || scan) && !document.hidden) {
     const t0 = performance.now();
@@ -669,20 +715,22 @@ function fire() {
   nextShot = now + w.cooldownMs;
   if (match.isShielded(now)) { match.me.shieldUntil = 0; sendState(); } // no shooting from behind a shield
   ammo--; drawAmmo(); beginMatch.shots++;
-  const first = goodZoom || 1, shots = [grab(video, first), grab(video, 3 - first)]; // the picture at the moment of the press
+  const live = creatures() && performance.now() - targets.at < 300 && targets.find((t) => t.aimed); // already known who is on the crosshair
+  const first = goodZoom || 1, shots = live ? [] : [grab(video, first), grab(video, 3 - first)]; // the picture at the moment of the press
   play(profile.gun);
   const r = $("gun").getBoundingClientRect();
   fx.bolt({ x: r.x + r.width * w.muzzle[0], y: r.y + r.height * w.muzzle[1] }, w);
   if (!fx.calm) $("gun").animate([{ transform: "none" }, { transform: `translate(${8 * w.bolt}px,${22 * w.bolt}px) rotate(${4 * w.bolt}deg)` }, { transform: "none" }], Math.min(420, w.cooldownMs * 0.8));
   $("gunGlow").animate([{ opacity: 1, filter: "brightness(2)" }, {}], 200);
   const m = match.id;
+  if (live) return void setTimeout(() => { if (m === match.id && screen() === "game") landed(live, m, w); }, 60);
   // Let the laser appear before the phone gets busy looking for a person.
   requestAnimationFrame(() => setTimeout(() => {
     const known = candidates();
     let people = findPeople(shots[0], !!known);
     if (!people[0]?.aimed) { const far = findPeople(shots[1], !!known); if (far[0]?.aimed || !people.length) people = far; }
     if (m !== match.id || screen() !== "game") return;
-    showTags(identify(people, known));
+    identify(people, known); if (!creatures()) showTags(people);
     landed(people[0]?.aimed ? people[0] : null, m, w);
   }));
   if (ammo === 0) setTimeout(reload, 250);
@@ -697,7 +745,7 @@ function landed(person, m, w) {
   }
   if (!practice && target.m === m && target.down) return pop("כבר בחוץ");
   beginMatch.hits++;
-  fx.sparks(false); play("hit");
+  fx.sparks(false); play("hit"); if (creatures()) { crowd.hit(target.id, true); play("growl", 0.6); }
   if (practice) {
     if (target.hp === 0) return;
     const dealt = Math.min(target.hp, w.damage), record = (target.from[myId] ||= [0, 0]);
@@ -743,7 +791,7 @@ function hurt(result, by) {
   if (result === "hit" && now - (hurt.at || 0) < 400) return; // rapid fire must not turn into a strobe
   hurt.at = now;
   $("hurt").animate([{ opacity: 0.95 }, { opacity: 0 }], result === "down" ? 900 : 450);
-  if (!fx.calm) video.animate([{ transform: "none" }, { transform: "translate(-14px,8px) scale(1.05)" }, { transform: "translate(12px,-8px) scale(1.05)" }, { transform: "none" }], 260);
+  if (!fx.calm) for (const v of [video, $("gl")]) v.animate([{ transform: "none" }, { transform: "translate(-14px,8px) scale(1.05)" }, { transform: "translate(12px,-8px) scale(1.05)" }, { transform: "none" }], 260);
 }
 function frame(now) {
   requestAnimationFrame(frame);
@@ -766,7 +814,7 @@ document.addEventListener("visibilitychange", async () => {
 });
 document.addEventListener("pointerdown", () => { if (timers.length) unlockSound(); });
 for (const e of ["gesturestart", "dblclick", "contextmenu"]) document.addEventListener(e, (ev) => ev.preventDefault());
-addEventListener("resize", fx.resize);
+addEventListener("resize", () => { fx.resize(); crowd?.resize(); });
 addEventListener("hashchange", () => { if (screen() === "home") home(); });
 
 const fireBtn = $("fire");
@@ -777,7 +825,8 @@ $("start").onclick = () => enter(false);
 $("practice").onclick = () => enter(true);
 $("ready").onclick = $("again").onclick = startMatch;
 $("toLobby").onclick = () => { settle(); show("lobby"); };
-const drawSwitches = () => { for (const k of ["music", "talk"]) { $(k).setAttribute("aria-pressed", !!profile[k]); $(k).classList.toggle("on", !!profile[k]); } };
+const drawSwitches = () => { for (const k of ["beasts", "music", "talk"]) { $(k).setAttribute("aria-pressed", !!profile[k]); $(k).classList.toggle("on", !!profile[k]); } };
+$("beasts").onclick = () => { profile.beasts = !profile.beasts; crowdOff = false; saveProfile(); drawSwitches(); tab = profile.beasts ? "beast" : "hero"; drawHome(); setText("itemInfo", profile.beasts ? "יצורים במצלמה: פועל" : "יצורים במצלמה: כבוי"); $("itemInfo").hidden = false; };
 $("music").onclick = () => { profile.music = !profile.music; saveProfile(); setMusic(profile.music); drawSwitches(); unlockSound(); if (screen() === "home") music("calm"); };
 $("talk").onclick = () => { profile.talk = !profile.talk; saveProfile(); setTalk(profile.talk); drawSwitches(); if (profile.talk) say("קריין פועל"); };
 setMusic(profile.music); setTalk(profile.talk); drawSwitches();

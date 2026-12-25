@@ -1,8 +1,8 @@
 // The fighters: furry creatures in battle gear. Fur is drawn as many thin layers around a solid body.
-import * as T from "./lib/three.js?v=12";
-import { Builder } from "./build.js?v=12";
-import { BEASTS, SHIELDS, PAINTS } from "./rules.js?v=12";
-import { DARK, STEEL, rbox, cap, ball, tube, ring, sweep, finish, addHat, addMask, makeGun, makeCape, cut } from "./gear.js?v=12";
+import * as T from "./lib/three.js?v=13";
+import { Builder } from "./build.js?v=13";
+import { BEASTS, SHIELDS, PAINTS } from "./rules.js?v=13";
+import { DARK, STEEL, rbox, cap, ball, tube, ring, sweep, finish, addHat, addMask, makeGun, makeCape, cut } from "./gear.js?v=13";
 
 const H = Math.PI / 2, LAYERS = 40;
 /** Colours: back, belly, face, paws, hair tips. */
@@ -123,13 +123,15 @@ function headOf(kind, sex, hat, mask) {
 /** Only the head and a thick collar of fur, to put on somebody in the camera picture. Looks along -z. */
 export class BeastHead {
   constructor(look) {
-    this.root = new T.Group(); const furs = [], c = COATS[look.kind], b = new Builder();
+    this.root = new T.Group(); const furs = (this.furs = []), c = COATS[look.kind], b = new Builder();
     this.root.add(furry(headOf(look.kind, look.sex, look.hat, look.mask), furs));
     fur(b, c, ball(0.15, 24, 16), [0, -0.23, 0.05], { s: [1.35, 0.75, 1.1], long: 0.1, comb: [0, -1.1, 0.1] });
     paint(b, (x, y, z) => [[c.belly, Math.min(1, Math.max(0, (-z - 0.02) / 0.1)) * 0.7]]);
     this.collar = furry(b, furs); this.root.add(this.collar);
     this.root.traverse((o) => { o.castShadow = false; });
   }
+  /** How many fur layers to draw, from 0 to 1. A small, far head needs few. */
+  detail(k) { const n = Math.round(k * LAYERS); if (n !== this.layers) { this.layers = n; for (const m of this.furs) m.geometry.instanceCount = n; } }
   dispose() { this.root.traverse((o) => o.geometry?.dispose()); this.root.removeFromParent(); }
 }
 

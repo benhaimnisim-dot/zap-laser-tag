@@ -1,44 +1,52 @@
-// Finds the body points of the person nearest the middle in the camera picture. Everything runs on the phone.
+// Finds a person's body points in the camera picture. Everything runs on the phone.
 import { PoseLandmarker } from "../lib/vision.mjs";
-import { download } from "../vision.js?v=12";
-import { headFrom, nearest } from "./head.js?v=12";
+import { engineAnd } from "../vision.js?v=13";
+import { headFrom, nearest, regionFor, leaving } from "./head.js?v=13";
 
-const FILES = [["../lib/vision_wasm_internal.wasm", 13793926], ["../lib/pose.task", 5777746]], LONG = 640;
+const LONG = 640;
 /** How close to look at the middle of the picture while searching. A far person is too small in the whole picture. */
 const ZOOMS = [1, 2, 3.2];
-let finder, loading, turn = 0, missed = 0, last = 0, kept = null;
-const canvas = document.createElement("canvas"), g = canvas.getContext("2d", { willReadFrequently: true });
+let files, last = 0;
 
-export function loadPose(onProgress) {
-  return (loading ||= (async () => {
-    const total = FILES.reduce((s, f) => s + f[1], 0); let got = 0;
-    const [wasm, model] = await Promise.all(FILES.map((f) => download(new URL(f[0], import.meta.url).href, (n) => onProgress(Math.min(1, (got += n) / total)))));
-    const wasmUrl = URL.createObjectURL(new Blob([wasm], { type: "application/wasm" }));
-    finder = await PoseLandmarker.createFromOptions(
-      { wasmLoaderPath: new URL("../lib/vision_wasm_internal.js", import.meta.url).href, wasmBinaryPath: wasmUrl },
-      { baseOptions: { modelAssetBuffer: model, delegate: "CPU" }, runningMode: "VIDEO", numPoses: 2, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 },
-    );
-    URL.revokeObjectURL(wasmUrl);
-    canvas.width = 360; canvas.height = LONG; g.fillRect(0, 0, 360, LONG); finder.detectForVideo(canvas, ++last); // the first look is slow
-  })().catch((e) => { loading = null; throw e; }));
-}
-
-/** Looking for a second person costs time that a slow phone doesn't have. */
-export const onlyOne = () => finder.setOptions({ numPoses: 1 });
-
-/** picture: a canvas with the whole camera picture. Returns what headFrom returns, or null. */
-export function findHead(picture) {
-  const W = picture.width, H = picture.height, z = ZOOMS[turn], w = W / z, h = H / z, x0 = (W - w) / 2, y0 = (H - h) / 2, k = LONG / Math.max(w, h);
-  const cw = Math.round(w * k), ch = Math.round(h * k);
-  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
-  g.drawImage(picture, x0, y0, w, h, 0, 0, cw, ch);
-  last = Math.max(last + 1, performance.now());
-  const found = finder.detectForVideo(canvas, last);
-  const heads = found.landmarks.map((l, i) => headFrom(l.map((p) => ({ x: x0 + p.x * w, y: y0 + p.y * h, visibility: p.visibility })), found.worldLandmarks[i])).filter(Boolean);
-  const head = (kept = nearest(heads, W / 2, kept));
-  if (!head) { if (++missed > 4) { missed = 0; turn = (turn + 1) % ZOOMS.length; } return null; }
-  missed = 0;
-  // Leaving the part being looked at, or big enough to see without looking closer.
-  if (turn && (head.x < x0 + w * 0.1 || head.x > x0 + w * 0.9 || head.y < y0 + h * 0.08 || head.size * 1.7 > h)) turn--;
-  return head;
+/** Follows one person. Several may work side by side, each on somebody else. */
+export class Finder {
+  canvas = document.createElement("canvas"); turn = 0; missed = 0; kept = null; region = null;
+  async load(onProgress = () => {}, people = 1) {
+    files ||= engineAnd("lib/pose.task", 5777746, onProgress);
+    let engine, model; try { [engine, model] = await files; } catch (e) { files = null; throw e; }
+    this.g = this.canvas.getContext("2d", { willReadFrequently: true });
+    this.finder = await PoseLandmarker.createFromOptions(engine, { baseOptions: { modelAssetBuffer: model, delegate: "CPU" }, runningMode: "VIDEO", numPoses: people, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+    this.canvas.width = 360; this.canvas.height = LONG; this.g.fillRect(0, 0, 360, LONG); this.finder.detectForVideo(this.canvas, ++last); // the first look is slow
+    return this;
+  }
+  /** Looking for a second person costs time that a slow phone doesn't have. */
+  onlyOne() { return this.finder.setOptions({ numPoses: 1 }); }
+  /** Everyone found in one part of the picture: { x, y, w, h } in its pixels. */
+  heads(picture, { x, y, w, h }) {
+    const k = Math.min(1, LONG / Math.max(w, h)), cw = Math.max(16, Math.round(w * k)), ch = Math.max(16, Math.round(h * k)), c = this.canvas;
+    if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+    this.g.drawImage(picture, x, y, w, h, 0, 0, cw, ch);
+    last = Math.max(last + 1, performance.now());
+    const found = this.finder.detectForVideo(c, last);
+    return found.landmarks.map((l, i) => headFrom(l.map((p) => ({ x: x + p.x * w, y: y + p.y * h, visibility: p.visibility })), found.worldLandmarks[i])).filter(Boolean);
+  }
+  /** The person nearest the middle of a canvas, wherever they are. Returns what headFrom returns, or null. */
+  search(picture) {
+    const W = picture.width, H = picture.height, z = ZOOMS[this.turn], w = W / z, h = H / z, x = (W - w) / 2, y = (H - h) / 2;
+    const head = (this.kept = nearest(this.heads(picture, { x, y, w, h }), W / 2, this.kept));
+    if (!head) { if (++this.missed > 4) { this.missed = 0; this.turn = (this.turn + 1) % ZOOMS.length; } return null; }
+    this.missed = 0;
+    // Leaving the part being looked at, or big enough to see without looking closer.
+    if (this.turn && (head.x < x + w * 0.1 || head.x > x + w * 0.9 || head.y < y + h * 0.08 || head.size * 1.7 > h)) this.turn--;
+    return head;
+  }
+  /** The person in a box { x, y, w, h }. The part looked at stays put while they are well inside it, because the finder remembers where they were. */
+  follow(picture, box) {
+    if (!this.region) this.region = regionFor(box, picture.width, picture.height);
+    const head = this.heads(picture, this.region)[0] || null;
+    if (!head) { if (++this.missed > 2) this.forget(); return null; }
+    this.missed = 0; if (leaving(head, this.region, picture.width, picture.height)) this.region = null;
+    return head;
+  }
+  forget() { this.region = null; this.missed = 0; }
 }

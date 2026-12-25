@@ -1,12 +1,12 @@
 // Camera, and finding a person in the picture. Everything runs on the phone.
 import { ObjectDetector } from "./lib/vision.mjs";
-import { readLook } from "./look.js?v=12";
+import { readLook } from "./look.js?v=13";
 
-const FILES = [["lib/vision_wasm_internal.wasm", 13793926], ["lib/people.tflite", 4602795]];
+const ENGINE = ["lib/vision_wasm_internal.wasm", 13793926], MODEL = ["lib/people.tflite", 4602795];
 const MIN_SCORE = 0.35;
 let detector, loading;
 
-export async function download(url, onBytes) {
+async function download(url, onBytes) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(url + " " + res.status);
   if (!res.body) return new Uint8Array(await res.arrayBuffer());
@@ -23,19 +23,23 @@ export async function download(url, onBytes) {
   return all;
 }
 
+let engine;
+/** Downloads a model, and the engine once for all models. Returns what the finders of people and of body points are made from. */
+export async function engineAnd(file, size, onProgress) {
+  const first = !engine, total = size + (first ? ENGINE[1] : 0); let got = 0;
+  const count = (n) => onProgress(Math.min(1, (got += n) / total)), at = (f) => new URL(f, import.meta.url).href;
+  if (first) { engine = download(at(ENGINE[0]), count).then((b) => ({ wasmLoaderPath: at("lib/vision_wasm_internal.js"), wasmBinaryPath: URL.createObjectURL(new Blob([b], { type: "application/wasm" })) })); engine.catch(() => { engine = null; }); }
+  return Promise.all([engine, download(at(file), count)]);
+}
+
 export function loadDetector(onProgress) {
   return (loading ||= (async () => {
-    const total = FILES.reduce((s, f) => s + f[1], 0);
-    let got = 0;
-    const count = (n) => onProgress(Math.min(1, (got += n) / total));
-    const [wasm, model] = await Promise.all(FILES.map((f) => download(f[0], count)));
-    const wasmUrl = URL.createObjectURL(new Blob([wasm], { type: "application/wasm" }));
+    const [files, model] = await engineAnd(...MODEL, onProgress);
     // The CPU path is chosen on purpose: the GPU path has given wrong results in iPhone Safari.
     detector = await ObjectDetector.createFromOptions(
-      { wasmLoaderPath: new URL("lib/vision_wasm_internal.js", import.meta.url).href, wasmBinaryPath: wasmUrl },
+      files,
       { baseOptions: { modelAssetBuffer: model, delegate: "CPU" }, runningMode: "IMAGE", scoreThreshold: MIN_SCORE, categoryAllowlist: ["person"], maxResults: 4 },
     );
-    URL.revokeObjectURL(wasmUrl);
     const blank = makeCanvas();
     blank.getContext("2d", { willReadFrequently: true }).fillRect(0, 0, SIZE, SIZE);
     detector.detect(blank); // the first look is slow, so get it over with
@@ -64,9 +68,9 @@ export const cameraAlive = (video) =>
 const SIZE = 320;
 const makeCanvas = () => Object.assign(document.createElement("canvas"), { width: SIZE, height: SIZE });
 
-/** Copies the middle of the picture. zoom 2 looks twice as far. */
+/** Copies the middle of the picture, from the camera or from a canvas. zoom 2 looks twice as far. */
 export function grab(video, zoom, canvas = makeCanvas()) {
-  const w = video.videoWidth, h = video.videoHeight;
+  const w = video.videoWidth ?? video.width, h = video.videoHeight ?? video.height;
   if (!w) return null;
   const side = Math.min(w, h) / zoom;
   canvas.getContext("2d", { willReadFrequently: true }).drawImage(video, (w - side) / 2, (h - side) / 2, side, side, 0, 0, SIZE, SIZE);

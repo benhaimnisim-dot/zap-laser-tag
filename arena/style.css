@@ -123,3 +123,6 @@ dt{font-size:13px;font-weight:600}dd{margin:0;font-size:22px;font-weight:900;lin
 .track{height:7px;border-radius:4px;background:#14180f22;margin-top:5px;overflow:hidden}.track i{display:block;height:100%;background:var(--coral);border-radius:4px}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days div{background:#fff8;border-radius:11px;padding:7px 0;display:grid}.days small{font-size:12px}.days b{font-weight:900}.days .on{background:var(--sun)}.days .done{opacity:.45}
 @media (orientation:landscape) and (max-height:560px){#clanBox,#prizeBox{max-height:none;width:min(52vw,460px)}}
+#top>*{max-width:calc(100vw - 236px);margin-inline:auto;text-wrap:balance}
+#top>*:last-child{line-height:1.2}
+@media (orientation:landscape) and (max-height:560px){#top>*{max-width:none}}

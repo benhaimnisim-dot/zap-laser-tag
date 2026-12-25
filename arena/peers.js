@@ -1,21 +1,21 @@
 // Phones far apart talk directly to each other when they can (fast), and through the
 // relays when they cannot (a little slower). The relays also introduce them.
-import { Link, randomCode } from "../net.js?v=8";
+import { Link, randomCode } from "../net.js?v=9";
 export { randomCode };
 
 const ICE = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }] };
 const RELAY_MS = 110;
 
 export class Mesh extends Link {
-  constructor(code, myId, onMessage) {
+  constructor(code, myId, onMessage, { relayOnly = false } = {}) {
     super("arena-1:" + code, myId, (m) => (m.k === "rtc" ? this.signal(m) : onMessage(m)));
-    this.peers = new Map(); this.lastRelay = 0;
+    this.peers = new Map(); this.lastRelay = 0; this.relayOnly = relayOnly;
   }
   /** Tells the link who is in the room, so it can connect to them. */
   meet(ids) {
     for (const id of ids) if (!this.peers.has(id)) this.peers.set(id, { id, tries: 0, next: 0 });
     for (const [id, p] of this.peers) if (!ids.includes(id)) { p.pc?.close(); this.peers.delete(id); }
-    const now = Date.now();
+    const now = Date.now(); if (this.relayOnly) return;
     for (const p of this.peers.values()) if (!this.direct(p.id) && this.myId < p.id && now >= p.next && p.tries < 6) { p.tries++; p.next = now + 7000 + p.tries * 2500; this.offer(p); }
   }
   direct(id) { return this.peers.get(id)?.ch?.readyState === "open"; }
@@ -40,7 +40,7 @@ export class Mesh extends Link {
     } catch { /* stays on the relays */ }
   }
   async signal(m) {
-    if (m.to !== this.myId) return;
+    if (m.to !== this.myId || this.relayOnly) return;
     let p = this.peers.get(m.from); if (!p) this.peers.set(m.from, (p = { id: m.from, tries: 0, next: 0 }));
     try {
       if (m.offer) {

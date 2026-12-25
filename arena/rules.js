@@ -33,6 +33,15 @@ export function stepFlags(game, bases, men, now) {
   });
   return news;
 }
+/** Colours for the light of every gun. */
+export const PAINTS = {
+  none: { name: "צבע מקורי", price: 0 }, ice: { name: "קרח", price: 150, color: 0x7fdcff }, lime: { name: "ליים", price: 150, color: 0xb6ff3d }, rose: { name: "ורוד", price: 250, color: 0xff5fb8 }, violet: { name: "סגול", price: 350, color: 0x9a6bff }, sun: { name: "שמש", price: 600, color: 0xffd23d }, white: { name: "אור לבן", prize: "elite", color: 0xffffff },
+};
+export const BIKES = {
+  street: { name: "רחוב", price: 0, color: 0x9b2f2a, glow: 0xffb52e, way: "street" }, dune: { name: "דיונה", price: 300, color: 0xd9a441, glow: 0xfff0c0, way: "off" }, chopper: { name: "צ׳ופר", price: 500, color: 0x23262b, glow: 0xff6a1f, way: "long" },
+  neon: { name: "ניאון", price: 800, color: 0x173a4a, glow: 0x35f5dc, way: "street" }, ghost: { name: "רוח", price: 1100, color: 0xd9dde0, glow: 0x9a6bff, way: "long" }, champ: { name: "אלוף המרוצים", prize: "racer", color: 0xd8a21f, glow: 0xfff3b0, way: "street" },
+};
+export const NITRO_MS = 2200;
 /** What a hit can leave behind, besides damage. */
 export const FX = { freeze: 1, blind: 2 };
 /** One special power for each creature. */
@@ -52,14 +61,17 @@ export const BLASTS = [{ color: GUNS.boom.color, splash: GUNS.boom.splash, damag
 export const HATS = {
   none: { name: "בלי כובע", price: 0 }, cap: { name: "מצחייה", price: 80 }, bandana: { name: "בנדנה", price: 120 }, beret: { name: "כומתה", price: 150 }, boonie: { name: "כובע רחב", price: 200 },
   helmet: { name: "קסדה", price: 300 }, samurai: { name: "קסדת סמוראי", price: 600 }, halo: { name: "הילה", price: 800 }, crown: { name: "כתר", price: 1200 },
+  headset: { name: "אוזניות", price: 220 }, spikes: { name: "קוצים", price: 380 }, wizard: { name: "כובע קוסם", price: 550 }, horn: { name: "קסדת הצייד", prize: "hunter" }, king: { name: "כתר הגבעה", prize: "king" },
 };
 export const MASKS = {
   none: { name: "בלי מסכה", price: 0 }, half: { name: "מסכת צללים", price: 0 }, gas: { name: "מסכת אוויר", price: 180 }, visor: { name: "משקף", price: 300 },
   nvg: { name: "ראיית לילה", price: 450 }, skull: { name: "גולגולת", price: 650 }, oni: { name: "מסכת קרב", price: 900 },
+  hockey: { name: "מסכת שער", price: 260 }, robot: { name: "פני רובוט", price: 750 }, giant: { name: "פני הענק", prize: "giant" },
 };
 export const CAPES = {
   none: { name: "בלי גלימה", price: 0 }, red: { name: "גלימה אדומה", price: 150, color: 0xb3261e }, camo: { name: "גלימת הסוואה", price: 250, color: 0x5d6a3c },
   black: { name: "גלימת לילה", price: 400, color: 0x17181d, trim: 0x46b8ff }, ember: { name: "גלימת להבה", price: 700, color: 0x3a0d08, trim: 0xff6a1f }, gold: { name: "גלימת זהב", price: 1300, color: 0xc9962c, trim: 0xfff0b0 },
+  forest: { name: "גלימת יער", price: 300, color: 0x1f4a2a, trim: 0x8dff5a }, royal: { name: "גלימה מלכותית", price: 900, color: 0x3b1a5e, trim: 0xe3b23c }, thief: { name: "גלימת גנב הדגלים", prize: "thief", color: 0x1a2a4a, trim: 0xff5a4a }, clan: { name: "גלימת הקלאן", prize: "loyal", color: 0xe9e0c6, trim: 0xffb52e },
 };
 export const SHIELDS = {
   light: { name: "מגן קל", text: "סופג 30 נזק", price: 0, absorb: 30, wait: 16000, color: 0x30f5e0 },
@@ -135,7 +147,7 @@ export class Fighter {
 export function cleanSummary(s) {
   const from = {};
   for (const [id, r] of Object.entries(s?.from || {}).slice(0, 16)) from[id] = [num(r?.[0], 99999), num(r?.[1], 999)];
-  return { hp: num(s?.hp, 125), max: num(s?.max, 125) || 100, from, downs: num(s?.downs, 999), by: s?.by ?? null, acks: Array.isArray(s?.acks) ? s.acks.slice(-24) : [], shots: num(s?.shots, 1e5), hits: num(s?.hits, 1e5) };
+  return { hp: num(s?.hp, 900), max: num(s?.max, 900) || 100, from, downs: num(s?.downs, 999), by: s?.by ?? null, acks: Array.isArray(s?.acks) ? s.acks.slice(-24) : [], shots: num(s?.shots, 1e5), hits: num(s?.hits, 1e5) };
 }
 /** One line per fighter, best first. fights: Map of id to health record. */
 export function table(roster, fights) {

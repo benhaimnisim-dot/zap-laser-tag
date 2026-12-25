@@ -1,8 +1,8 @@
 // The picture: canvas, camera, light, and lowering the quality when a phone struggles.
-import * as T from "./lib/three.js?v=8";
-import { prepare } from "./gear.js?v=8";
-import { materials } from "./build.js?v=8";
-import { makeMap } from "./maps.js?v=8";
+import * as T from "./lib/three.js?v=9";
+import { prepare } from "./gear.js?v=9";
+import { materials } from "./build.js?v=9";
+import { makeMap } from "./maps.js?v=9";
 
 const LEVELS = [{ ratio: 2, fur: 1 }, { ratio: 1.6, fur: 0.72 }, { ratio: 1.3, fur: 0.55 }, { ratio: 1, fur: 0.4 }, { ratio: 0.8, fur: 0.3, plain: true }];
 export class Stage {
@@ -24,8 +24,9 @@ export class Stage {
   rush(k) { if (this.zoomed !== 1) return; this.push = (this.push || 0) + (k - (this.push || 0)) * 0.08; const base = this.camera.aspect < 1 ? 74 : 62, fov = base + this.push * 5; if (Math.abs(fov - this.camera.fov) > 0.02) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); } }
   /** Battery saver: half the pictures, and lighter ones. */
   save(on) { this.pace = on ? 33.4 : 16.7; this.times = []; const l = on ? Math.max(this.level, 2) : this.level; if (l !== this.level) { this.level = l; this.resize(); } }
-  setMap(id) {
-    if (this.map?.id === id) return this.map;
+  /** fresh: build it again even if it is already there. */
+  setMap(id, fresh) {
+    if (this.map?.id === id && !fresh) return this.map;
     if (this.map) { this.scene.remove(this.map.group); this.map.group.traverse((o) => { o.geometry?.dispose(); if (o.isLight) o.dispose?.(); }); }
     this.map = makeMap(id, this.mats); this.scene.add(this.map.group); this.scene.fog = this.map.fog; return this.map;
   }

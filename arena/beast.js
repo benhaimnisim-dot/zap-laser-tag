@@ -1,8 +1,8 @@
 // The fighters: furry creatures in battle gear. Fur is drawn as many thin layers around a solid body.
-import * as T from "./lib/three.js?v=8";
-import { Builder } from "./build.js?v=8";
-import { BEASTS, SHIELDS } from "./rules.js?v=8";
-import { DARK, STEEL, rbox, cap, ball, tube, ring, sweep, finish, addHat, addMask, makeGun, makeCape, cut } from "./gear.js?v=8";
+import * as T from "./lib/three.js?v=9";
+import { Builder } from "./build.js?v=9";
+import { BEASTS, SHIELDS, PAINTS } from "./rules.js?v=9";
+import { DARK, STEEL, rbox, cap, ball, tube, ring, sweep, finish, addHat, addMask, makeGun, makeCape, cut } from "./gear.js?v=9";
 
 const H = Math.PI / 2, LAYERS = 40;
 /** Colours: back, belly, face, paws, hair tips. */
@@ -165,16 +165,16 @@ export class Beast {
     b.add("flat", plate, tube(0.082, 0.074, 0.12, 14), 0.22, -0.2, -0.18, 1.2, 0.6, 0.1); b.add("flat", plate, tube(0.082, 0.072, 0.13, 14), -0.13, -0.187, -0.31, 1.25, -0.85, 0); b.add("glow", band, ring(0.1, 0.008, 22).rotateX(H), wide + 0.02, -0.09, -0.02, -0.2, 0, 0.2); b.add("glow", band, ring(0.1, 0.008, 22).rotateX(H), -wide, -0.085, -0.07, -0.75);
     upper.add(furry(b, this.furs));
     const head = (this.head = new T.Group()); head.position.set(0, 0.265, -0.02); head.add(furry(headOf(kind, sex, hat, mask), this.furs)); upper.add(head);
-    this.gun = null; this.gunId = null; this.setGun(gun); this.detail(1);
+    this.gun = null; this.gunId = null; this.setGun(gun, PAINTS[look.paint]?.color); this.detail(1);
     this.bubble = new T.Mesh(ball(1.12, 28, 20), new T.MeshBasicMaterial({ color: (SHIELDS[shield] || SHIELDS.light).color, transparent: true, opacity: 0.2, blending: T.AdditiveBlending, depthWrite: false })); this.bubble.position.y = 0.92; this.bubble.visible = false; root.add(this.bubble); cut.k = 1;
     this.shade = new T.Mesh(new T.CircleGeometry(0.62, 20).rotateX(-H), (soft ||= new T.MeshBasicMaterial({ map: shadeMap(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))); this.shade.position.y = 0.025; root.add(this.shade);
   }
   /** How many fur layers to draw, from 0 (far away) to 1 (close up). */
   detail(k) { const n = Math.round(k * LAYERS); if (n === this.layers) return; this.layers = n; for (const m of this.furs) { m.geometry.instanceCount = n; m.visible = n > 0; } }
-  setGun(id) {
-    if (this.gunId === id) return;
+  setGun(id, color) {
+    if (this.gunId === id && this.gunColor === color) return; this.gunColor = color;
     if (this.gun) { this.gun.traverse((o) => o.geometry?.dispose()); this.upper.remove(this.gun); }
-    this.gunId = id; this.gun = makeGun(id); this.gun.scale.setScalar(1.12); this.gun.position.set(0.1, -0.095, -0.33); this.upper.add(this.gun);
+    this.gunId = id; this.gun = makeGun(id, color); this.gun.scale.setScalar(1.12); this.gun.position.set(0.1, -0.095, -0.33); this.upper.add(this.gun);
   }
   /** World position of the end of the barrel. */
   muzzle(out) { this.gun.updateWorldMatrix(true, false); return out.copy(this.gun.userData.muzzle).applyMatrix4(this.gun.matrixWorld); }
@@ -191,7 +191,7 @@ export class Beast {
     this.legs.forEach((hip, i) => {
       const a = p + i * Math.PI, side = i ? 1 : -1, out = side * 0.07 * still, bend = Math.acos(Math.max(0.6, 1 - sink / 0.72)); // knees give way as much as the hips sink
       const thigh = s.air ? (i ? 0.95 : 0.1) : Math.sin(a) * 0.92 * k + 0.05 + bend, knee = s.air ? (i ? -1.35 : -0.7) : -1.45 * (0.5 - 0.5 * Math.cos(a - 0.35)) ** 1.6 * k - 0.07 - bend * 1.7;
-      hip.rotation.set(thigh * (1 - flop) + flop * (i ? 0.55 : 0.1), -this.sway * 0.35 - out * 1.5, out + Math.sin(a) * this.sway * 0.22 * k + flop * side * 0.25); hip.userData.knee.rotation.x = knee * (1 - flop) - flop * (i ? 0.9 : 0.25); hip.position.y = 0.758 - sink + side * Math.cos(p) * 0.018 * k;
+      hip.rotation.set(thigh * (1 - flop) + flop * (i ? 0.55 : 0.1), -this.sway * 0.35 - out * 1.5, out + Math.sin(a) * this.sway * 0.22 * k + flop * side * 0.25); hip.userData.knee.rotation.x = knee * (1 - flop) - flop * (i ? 0.9 : 0.25); if (s.ride) { hip.rotation.set(1.22 - i * 0.05, 0, side * 0.3); hip.userData.knee.rotation.x = -1.42; } hip.position.y = 0.758 - sink + side * Math.cos(p) * 0.018 * k;
     });
     const bob = (0.5 - 0.5 * Math.cos(p * 2 + 0.5)) * 0.062 * k, breath = Math.sin(this.time * 1.8), hurt = this.flinch * this.flinch, load = this.load;
     this.torso.position.set(rest * 0.02, 0.78 - sink + bob + breath * 0.006, 0); this.torso.rotation.set(-0.13 * k * (s.back ? -0.6 : 1) - this.lean * 0.3 - dip * 1.3 + hurt * 0.22, Math.sin(p) * 0.15 * k + this.turn * 0.1, -this.sway * 0.12 - this.turn * 0.09 * k + Math.cos(p) * 0.045 * k + rest * 0.025);
@@ -204,7 +204,10 @@ export class Beast {
       for (let i = 0; i < pos.count; i++) { const v = Math.floor(i / 7) / 10, u = (i % 7) / 6 - 0.5, w = Math.sin(this.time * (3 + k * 7) - v * 5 + u * 2) * (0.02 + k * 0.05) * v, an = blow * (0.35 + v * 0.65), l = v * 0.98; pos.setXYZ(i, u * (0.46 + v * 0.3), -l * Math.cos(an), l * Math.sin(an) + w + Math.cos(u * 3) * 0.05); }
       pos.needsUpdate = true; if ((this.tick = (this.tick || 0) + 1) % 3 === 0) this.cape.geometry.computeVertexNormals();
     }
-    r.rotation.x = this.fall * 1.45; r.rotation.z = this.fall * this.tip * 0.22; r.position.y += this.fall * 0.15; r.visible = !s.hidden; this.shade.visible = !s.air && !s.down;
+    if (s.ride) { // seated: the hips follow the bike, the chest follows the eyes
+      const q = s.ride, tw = Math.max(-1.45, Math.min(1.45, wrap(s.yaw - q.yaw))); r.rotation.y = q.yaw; r.position.x += Math.sin(q.yaw) * 0.2; r.position.z += Math.cos(q.yaw) * 0.2; r.position.y += 0.13; this.torso.position.set(0, 0.78, 0); this.torso.rotation.set(-0.3, tw * 0.4, 0); this.upper.rotation.x += 0.24; this.upper.rotation.y += tw * 0.6; r.rotation.x = q.tilt; r.rotation.z = q.lean; r.visible = !s.hidden; this.shade.visible = false; this.stepped = false;
+    } else {
+    r.rotation.x = this.fall * 1.45; r.rotation.z = this.fall * this.tip * 0.22; r.position.y += this.fall * 0.15; r.visible = !s.hidden; this.shade.visible = !s.air && !s.down; }
     this.bubble.visible = !!s.shield; if (s.shield) this.bubble.material.opacity = 0.16 + Math.sin(this.time * 9) * 0.05;
   }
   clear() { this.root.traverse((o) => o.geometry?.dispose()); this.root.clear(); }

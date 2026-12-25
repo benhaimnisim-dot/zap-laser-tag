@@ -5,7 +5,7 @@ export class Controls {
     const on = (el, type, fn, o) => { el.addEventListener(type, fn, o); this.off.push(() => el.removeEventListener(type, fn, o)); };
     on(root, "pointerdown", (e) => this.down(e)); on(window, "pointermove", (e) => this.move(e)); for (const t of ["pointerup", "pointercancel"]) on(window, t, (e) => this.up(e));
     on(root, "contextmenu", (e) => e.preventDefault()); on(root, "touchstart", (e) => { if (!e.target.closest("[data-tap]")) e.preventDefault(); }, { passive: false }); on(root, "touchmove", (e) => e.preventDefault(), { passive: false });
-    on(window, "keydown", (e) => { if (e.repeat || !this.active) return; this.keys.add(e.code); const b = { Space: "jump", KeyR: "reload", KeyE: "shield", KeyQ: "zoom", KeyG: "nade", KeyC: "power", Digit1: "gun0", Digit2: "gun1", Digit3: "gun2" }[e.code]; if (b) { this.pressed.add(b); e.preventDefault(); } });
+    on(window, "keydown", (e) => { if (e.repeat || !this.active) return; this.keys.add(e.code); const b = { Space: "jump", KeyR: "reload", KeyE: "shield", KeyQ: "zoom", KeyG: "nade", KeyC: "power", KeyV: "bike", Digit1: "gun0", Digit2: "gun1", Digit3: "gun2" }[e.code]; if (b) { this.pressed.add(b); e.preventDefault(); } });
     on(window, "keyup", (e) => this.keys.delete(e.code)); on(window, "blur", () => this.reset()); on(document, "visibilitychange", () => this.reset());
     on(document, "mousemove", (e) => { if (document.pointerLockElement === root) { this.lookX += e.movementX * 0.0024; this.lookY += e.movementY * 0.0024; } });
   }

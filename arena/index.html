@@ -10,7 +10,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884">
 <title>ZAP הזירה</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body data-screen="load">
 <canvas id="view"></canvas>
@@ -33,7 +33,8 @@
   <strong class="logo" dir="ltr">ZAP</strong>
   <div class="sheet"><dl id="stats"></dl>
     <button id="fight" class="big">קרב</button>
-    <div class="pair"><button id="train" class="soft">עולם פתוח</button><button id="gear" class="soft">דמות וציוד</button></div></div>
+    <div class="pair"><button id="quick" class="soft">קרב מהיר</button><button id="train" class="soft">עולם פתוח</button></div>
+    <div class="trio"><button id="gear" class="soft">ציוד</button><button id="clanOpen" class="soft">קלאן</button><button id="prizesOpen" class="soft">פרסים</button></div></div>
 </section>
 
 <section id="shop" class="screen">
@@ -42,14 +43,21 @@
     <p id="itemText"></p><button id="buy" class="big"></button></div>
 </section>
 
+<section id="search" class="screen"><div class="sheet"><h2>קרב מהיר</h2><p id="searchText"></p><p>משחקים עם מי שמחובר עכשיו. אם אין אף אחד, משחקים עם שחקני מחשב עד שמישהו מצטרף.</p><button id="searchBack" class="link">ביטול</button></div></section>
+
+<section id="clan" class="screen"><div class="purse"><button id="clanBack" class="soft small">חזרה</button></div><div class="sheet tall" id="clanBox"></div></section>
+
+<section id="prizes" class="screen"><div class="purse"><button id="prizesBack" class="soft small">חזרה</button><span class="coin" id="coins3"></span></div><div class="sheet tall" id="prizeBox"></div></section>
+
 <section id="lobby" class="screen"><div class="sheet tall">
   <h2 id="lobbyTitle">קרב חדש</h2>
   <div id="scan"><div id="qr"></div><div><b>סורקים ונכנסים</b><p>החבר פותח את המצלמה באייפון, מכוון לברקוד ולוחץ על הקישור שמופיע.</p><button id="invite" class="link">חבר רחוק? שליחת קישור</button></div></div>
   <div id="maps" class="maps"></div>
-  <div id="setup"><div class="tabs three" id="mode"><button data-mode="team">קבוצות</button><button data-mode="flag">דגלים</button><button data-mode="ffa">כל אחד לבד</button></div>
-    <div class="line"><span>שחקני מחשב</span><div class="count"><button id="less" aria-label="פחות">−</button><b id="bots">3</b><button id="plus" aria-label="יותר">+</button></div></div>
+  <div id="setup"><div class="modes" id="mode"></div><p id="modeText"></p>
+    <div class="line" id="botLine"><span>שחקני מחשב</span><div class="count"><button id="less" aria-label="פחות">−</button><b id="bots">3</b><button id="plus" aria-label="יותר">+</button></div></div>
     <div class="tabs three" id="skill"><button data-skill="0">קל</button><button data-skill="1">בינוני</button><button data-skill="2">קשה</button></div></div>
   <div id="players" class="players"></div>
+  <button id="mic2" class="soft mic" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span></span></button>
   <p id="lobbyText"></p>
   <button id="start" class="big">מתחילים</button><button class="leave link">יציאה</button>
 </div></section>
@@ -58,6 +66,7 @@
   <div id="touch"><canvas id="over"></canvas><div id="red"></div>
     <div id="stick"><i id="knob"></i></div>
     <button id="menu" data-tap aria-label="תפריט"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+    <button id="mic" data-tap aria-label="מיקרופון" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <div id="top"><div id="clock">4:00</div><div id="score"></div></div><div id="feed"></div><div id="big"></div>
     <div id="life"><strong id="hpnum">100</strong><div class="hp"><i id="hpbar"></i><i id="absorb"></i></div></div>
     <div id="pad"><button data-do="fire" id="fire" aria-label="ירי"><b id="ammo">14</b><small id="gun"></small></button>
@@ -66,6 +75,7 @@
       <button data-do="reload" id="reload" aria-label="טעינה"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5m2-3v4h-4"/></svg></button>
       <button data-do="nade" id="nade" aria-label="רימון"><svg viewBox="0 0 24 24"><circle cx="11" cy="14" r="7"/><path d="M9 7V4h5l4 4"/></svg><b id="nades">2</b></button>
       <button data-do="power" id="power" aria-label="מכה מיוחדת"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/></svg></button>
+      <button data-do="bike" id="bike" aria-label="אופנוע" hidden><svg viewBox="0 0 24 24"><circle cx="5" cy="16" r="3.6"/><circle cx="19" cy="16" r="3.6"/><path d="M5 16l4-6h6l4 6M9 10l3 6h7M15 10l-1-4h3"/></svg></button>
       <div id="guns" hidden><button data-do="gun0"><span></span><small></small></button><button data-do="gun1"><span></span><small></small></button><button data-do="gun2"><span></span><small></small></button></div>
       <button data-do="zoom" id="zoom" aria-label="כוונת" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg></button></div>
     <div id="back" hidden><p id="backby"></p><p>חוזרים בעוד</p><strong id="backnum">3</strong></div></div>
@@ -74,6 +84,7 @@
     <div class="line"><span>ירי אוטומטי על יריב בכוונת</span><button id="auto" class="toggle" role="switch"></button></div>
     <div class="line"><span>מהירות הסיבוב</span><div class="count"><button id="slower" aria-label="לאט יותר">−</button><b id="sense">5</b><button id="faster" aria-label="מהר יותר">+</button></div></div>
     <div class="line"><span>חיסכון בסוללה<small>פחות חום, תנועה פחות חלקה</small></span><button id="saver" class="toggle" role="switch"></button></div>
+    <div class="line" id="hearLine"><span>לשמוע חברים</span><button id="hear" class="toggle" role="switch"></button></div>
     <div class="line"><span>מוזיקה</span><button id="music" class="toggle" role="switch"></button></div>
     <button id="quit" class="link">יציאה</button></div></div>
 </section>
@@ -83,6 +94,6 @@
 
 <script src="../lib/mqtt.min.js"></script>
 <script src="../lib/qrcode.js"></script>
-<script type="module" src="main.js?v=8"></script>
+<script type="module" src="main.js?v=9"></script>
 </body>
 </html>

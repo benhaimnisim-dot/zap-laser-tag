@@ -1,7 +1,8 @@
 // A dark studio where the player's own creature stands and can be turned around.
-import * as T from "./lib/three.js?v=8";
-import { Beast } from "./beast.js?v=8";
-import { picture } from "./build.js?v=8";
+import * as T from "./lib/three.js?v=9";
+import { Beast } from "./beast.js?v=9";
+import { makeBike } from "./bikes.js?v=9";
+import { picture } from "./build.js?v=9";
 
 export class Showroom {
   constructor() {
@@ -12,11 +13,13 @@ export class Showroom {
     const rim = new T.DirectionalLight(0x9fc4ff, 2.6); rim.position.set(4, 3.4, 5); s.add(key, rim, new T.HemisphereLight(0xb7c4d4, 0x57503f, 1.5)); this.turn = 0.4; this.look = 0;
   }
   wear(look) { const k = JSON.stringify(look); if (k === this.key) return; this.key = k; if (this.beast) this.beast.dress(look); else { this.beast = new Beast(look); this.scene.add(this.beast.root); } }
+  /** Shows the creature on a motorcycle, or on its feet. */
+  ride(id) { if (this.bikeId === id) return; this.bikeId = id; if (this.bike) { this.bike.traverse((o) => o.geometry?.dispose()); this.bike.removeFromParent(); this.bike = null; } if (id) { this.bike = makeBike(id); this.scene.add(this.bike); } }
   /** close: 0 shows the whole body, 1 the head and chest. */
   frame(dt, camera, close, fur) {
     if (!this.beast) return; this.look += (close - this.look) * Math.min(1, dt * 5); if (!this.held) this.turn += (Math.sin(performance.now() / 3800) * 0.45 + 0.1 - this.turn) * Math.min(1, dt * (this.freeFor > 4 ? 1 : 0)); this.freeFor = this.held ? 0 : (this.freeFor || 0) + dt;
-    this.beast.update(dt, { x: 0, y: 0, z: 0, yaw: this.turn, pitch: 0, speed: 0 }); this.beast.detail(fur);
-    const wide = camera.aspect > 1, k = this.look, t = Math.tan((camera.fov * Math.PI) / 360), tall = 2.35 - k * 1.25, d = tall / (2 * t * (wide ? 0.92 : 0.58)), mid = 1.02 + k * 0.5; // the creature stands in the free part of the screen
+    this.beast.update(dt, { x: 0, y: 0, z: 0, yaw: this.turn, pitch: 0, speed: 0, ride: this.bike ? { yaw: this.turn, tilt: 0, lean: 0 } : null }); if (this.bike) this.bike.rotation.y = this.turn; this.beast.detail(fur);
+    const wide = camera.aspect > 1, k = this.look, t = Math.tan((camera.fov * Math.PI) / 360), tall = (this.bike ? 2.75 : 2.35) - k * 1.25, d = tall / (2 * t * (wide ? 0.92 : 0.58)), mid = 1.02 + k * 0.5; // the creature stands in the free part of the screen
     const drop = wide ? 0 : d * t * 0.38, side = wide ? d * t * camera.aspect * 0.42 : 0; camera.position.set(-side, mid - drop + 0.12, -d); camera.lookAt(-side, mid - drop, 0);
   }
 }

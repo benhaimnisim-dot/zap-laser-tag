@@ -8,7 +8,7 @@ body{color:#fff;font:500 17px/1.4 Rubik,-apple-system,sans-serif;-webkit-user-se
 #view{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .screen{position:absolute;inset:0;display:none;pointer-events:none}
 .screen>*{pointer-events:auto}
-body[data-screen=load] #load,body[data-screen=first] #first,body[data-screen=home] #home,body[data-screen=shop] #shop,body[data-screen=lobby] #lobby,body[data-screen=game] #game,body[data-screen=end] #end{display:block}
+body[data-screen=load] #load,body[data-screen=first] #first,body[data-screen=home] #home,body[data-screen=shop] #shop,body[data-screen=lobby] #lobby,body[data-screen=search] #search,body[data-screen=clan] #clan,body[data-screen=prizes] #prizes,body[data-screen=game] #game,body[data-screen=end] #end{display:block}
 #load{display:none;background:var(--ink);text-align:center;padding-top:42vh}
 button,.switch a,.switch b{font:800 19px/1.1 Rubik,sans-serif;border:0;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(--coral);outline-offset:3px}
@@ -97,6 +97,8 @@ dt{font-size:13px;font-weight:600}dd{margin:0;font-size:22px;font-weight:900;lin
 #pad #nade{border-color:#ffd23d}#pad #nade.none{opacity:.45}#nade b{position:absolute;top:-6px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:#ffd23d;color:var(--ink);font-size:13px;line-height:20px;text-shadow:none}
 #pad #power{--p:0%;--c:#fff;border:0;background:radial-gradient(circle,#14180fd9 57%,#0000 59%),conic-gradient(var(--c) var(--p),#14180fb0 0)}#pad #power:not(.ready){color:#fff9}
 #pad #power.ready{background:radial-gradient(circle,color-mix(in srgb,var(--c) 45%,#14180f) 57%,#fff 59%);box-shadow:0 0 22px 5px var(--c);animation:beat 1s ease-in-out infinite alternate}@keyframes beat{to{transform:scale(1.09)}}
+#pad #bike{right:98px;bottom:114px;border-color:#ff9a4a;background:#a93313b0}
+#bike:not([hidden])~#guns{bottom:170px!important}
 #guns{position:absolute;right:0;bottom:147px;display:flex;gap:5px;direction:ltr}#guns[hidden]{display:none}#pad #guns button{--c:#fff;position:relative;width:62px;height:40px;border-radius:11px;border:2px solid var(--c);line-height:1.1}#pad #guns button[hidden]{display:none}#guns span{font-size:14px;font-weight:800}#guns small{font-size:12px;font-weight:600}#pad #guns .on{background:color-mix(in srgb,var(--c) 45%,#14180fcc)}
 #back{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;background:#14180f66;pointer-events:none;font-weight:700;font-size:20px}#back strong{font-size:84px;font-weight:900;line-height:1}
 #pause{position:absolute;inset:0;background:#14180fa6}.note{margin-top:-6px}
@@ -106,3 +108,18 @@ dt{font-size:13px;font-weight:600}dd{margin:0;font-size:22px;font-weight:900;lin
 #kindPower{text-align:center;margin-top:-4px}
 #scan{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;text-align:start}#scan[hidden]{display:none}#scan b{font-size:20px;font-weight:900}#scan p{font-size:15px;line-height:1.35}#scan .link{padding:0;font-size:16px;text-align:start}
 #qr{background:#fff;border-radius:16px;overflow:hidden}#qr svg{display:block;width:min(42vw,172px);height:auto}.line small{display:block;font-size:13px;font-weight:500}
+.modes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.modes button{flex:1 0 auto;min-height:44px;padding:0 14px;font-size:16px;border-radius:13px;background:var(--ink);color:#fff}.modes button.on{background:var(--sun);color:var(--ink)}#modeText{font-size:15px;line-height:1.35;min-height:2.7em}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.dot{position:relative}.dot:after{content:"";position:absolute;top:-4px;left:-4px;width:16px;height:16px;border-radius:50%;background:var(--coral);border:3px solid var(--sand)}
+.soft:disabled{background:#c9c0a4;color:#6b6850}
+#search .sheet{text-align:center}#clan .purse,#prizes .purse{top:calc(var(--top) + 12px)}#clanBox{max-height:calc(62% - var(--top));bottom:1px;box-shadow:0 1px 0 var(--sand)}#prizeBox{max-height:calc(100% - var(--top) - 72px)}
+#mic{position:absolute;top:calc(var(--top) + 10px);left:calc(var(--l) + 66px);width:48px;height:48px;border-radius:14px;background:#14180f99;display:grid;place-items:center}#mic.on,.mic.on{background:#3f8f4b}
+.mic{display:flex;align-items:center;justify-content:center;gap:10px}.mic svg{width:26px}
+.clanhead{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:start}.clanhead b{font-size:24px;font-weight:900;display:block;line-height:1.1}.clanhead small{font-size:14px;display:block}.badge{border-radius:13px;display:block}.vault{text-align:center}
+.tabs.four{grid-template-columns:repeat(4,1fr)}.tabs.four button{font-size:16px}
+.swatches{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.swatches button{width:44px;height:44px;border-radius:13px;border:3px solid transparent;padding:0;display:grid;place-items:center;overflow:hidden}.swatches button.on{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}.swatches .badge{border-radius:9px}
+.spots{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.spots button{min-height:44px;border-radius:12px;background:#fff9;font-size:17px;padding:0}.spots .full{background:#fff}.spots .on{background:var(--ink);color:#fff}
+.chips{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.chips button{min-height:44px;padding:0 11px;border-radius:12px;background:#fff9;font-size:15px}.chips .on{background:var(--ink);color:#fff}
+.row.two{grid-template-columns:minmax(0,1fr) auto;padding:8px 12px;text-align:start}.row.two b{white-space:normal}.row.got{opacity:.65}.row .ready{background:var(--sun)}.row button:disabled{background:none}
+.track{height:7px;border-radius:4px;background:#14180f22;margin-top:5px;overflow:hidden}.track i{display:block;height:100%;background:var(--coral);border-radius:4px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days div{background:#fff8;border-radius:11px;padding:7px 0;display:grid}.days small{font-size:12px}.days b{font-weight:900}.days .on{background:var(--sun)}.days .done{opacity:.45}
+@media (orientation:landscape) and (max-height:560px){#clanBox,#prizeBox{max-height:none;width:min(52vw,460px)}}

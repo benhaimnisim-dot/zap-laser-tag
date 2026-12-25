@@ -22,7 +22,7 @@ export class Link {
     this.topic = topic;
     for (const url of RELAYS) {
       const c = mqtt.connect(url, { clientId: "zap" + randomCode(16), clean: true, keepalive: 20, reconnectPeriod: 1500, connectTimeout: 8000, queueQoSZero: false, timerVariant: "native" });
-      c.on("connect", () => c.subscribe(topic));
+      c.on("connect", () => c.subscribe(this.keep ? [topic, topic + "/k"] : topic));
       c.on("message", (_t, data) => this.receive(data));
       c.on("error", () => {});
       this.clients.push(c);
@@ -31,14 +31,16 @@ export class Link {
   /** Marks a message with its sender and a number of its own. */
   stamp(msg) { this.lastN = Math.max(this.lastN + 1, Date.now()); return { ...msg, from: this.myId, n: this.lastN }; }
   send(msg) { return this.post(this.stamp(msg)); }
-  async post(stamped) {
+  /** Like send, but the relays also hand the last one to whoever connects later. */
+  hold(msg) { return this.post(this.stamp(msg), true); }
+  async post(stamped, stay = false) {
     if (!this.key || this.closed) return;
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const plain = new TextEncoder().encode(JSON.stringify(stamped));
     const body = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, this.key, plain));
     const out = new Uint8Array(12 + body.length);
     out.set(iv); out.set(body, 12);
-    for (const c of this.clients) if (c.connected) c.publish(this.topic, out);
+    for (const c of this.clients) if (c.connected) stay ? c.publish(this.topic + "/k", out, { retain: true }) : c.publish(this.topic, out);
   }
   async receive(data) {
     let msg;

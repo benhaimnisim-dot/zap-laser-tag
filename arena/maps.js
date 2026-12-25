@@ -1,7 +1,8 @@
 // The three battle maps and the open valley. Each map adds shapes to draw and boxes to bump into.
-import * as T from "./lib/three.js?v=8";
-import { Builder, seeded } from "./build.js?v=8";
-import { World } from "./physics.js?v=8";
+import * as T from "./lib/three.js?v=9";
+import { Builder, seeded } from "./build.js?v=9";
+import { makeBase } from "./base.js?v=9";
+import { World } from "./physics.js?v=9";
 
 const cyl = (a, b, h, n = 10) => new T.CylinderGeometry(a, b, h, n);
 
@@ -259,6 +260,7 @@ export const MAPS = {
   village: { name: "הכפר", text: "בתים, מדרגות ושוק במדבר", make: village },
   city: { name: "העיר בלילה", text: "כיכר מוגבהת ואורות ניאון", make: city },
   valley: { name: "העמק", text: "עולם פתוח לאימון", make: valley, open: true },
+  base: { name: "הבסיס", text: "הבסיס של הקלאן", make: () => makeBase(Site, MAPS.base.clan), open: true, hidden: true, clan: null },
 };
 
 function sky(o) {
@@ -297,5 +299,5 @@ export function makeMap(id, mats) {
   group.add(light, light.target, new T.HemisphereLight(o.fill, o.ground, o.fillPower));
   for (const [x, y, z, c, power, far] of s.lamps) { const l = new T.PointLight(c, power, far, 1.7); l.position.set(x, y, z); group.add(l); }
   s.w.buildPaths();
-  return { id, world: s.w, group, light, sun: new T.Vector3(...o.sun).normalize(), fog: new T.Fog(new T.Color(o.low).lerp(new T.Color(o.mid), 0.5), ...o.fog), spawns: s.spawns, pads: s.pads.map(([x, y, z, kind], i) => ({ i, x, y, z, kind })), targets: s.targets || [], camps: s.camps || [], coins: s.coins || [] };
+  return { id, world: s.w, group, light, sun: new T.Vector3(...o.sun).normalize(), fog: new T.Fog(new T.Color(o.low).lerp(new T.Color(o.mid), 0.5), ...o.fog), spawns: s.spawns, pads: s.pads.map(([x, y, z, kind], i) => ({ i, x, y, z, kind })), targets: s.targets || [], camps: s.camps || [], coins: s.coins || [], bikes: made.bikes, bikeSkins: made.skins };
 }

@@ -1,9 +1,12 @@
 // All sounds are made on the spot, so there is nothing to download.
 let ctx, out, noise, tune, tuneFilter, loud = 1;
 
+let micOpen = false;
+/** Call around using the microphone, so that the phone plays and listens together. */
+export function micMode(on) { micOpen = on; unlockSound(); }
 export function unlockSound() {
   try {
-    if (navigator.audioSession) navigator.audioSession.type = "playback"; // play even with the silent switch on
+    if (navigator.audioSession) navigator.audioSession.type = micOpen ? "play-and-record" : "playback"; // play even with the silent switch on
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       out = ctx.createDynamicsCompressor();
@@ -59,6 +62,8 @@ const SOUNDS = {
   freeze() { tone("sine", 1800, 300, 0.6, 0.4); tone("triangle", 2600, 900, 0.5, 0.2, 0.04); burst(5200, 0.5, 0.8); },
   dash() { burst(700, 0.45, 1.4); tone("sawtooth", 160, 620, 0.25, 0.2); burst(2400, 0.3, 0.5, 0.05); },
   zap() { for (let i = 0; i < 4; i++) { tone("sawtooth", 1500 - i * 250, 120, 0.09, 0.4, i * 0.06); burst(3000, 0.06, 1, i * 0.06); } tone("sine", 110, 32, 0.5, 0.9); },
+  engine() { burst(160, 0.3, 1.2); tone("sawtooth", 55, 130, 0.45, 0.4); },
+  nitro() { burst(900, 0.6, 1.3); tone("sawtooth", 130, 520, 0.6, 0.25); },
   empty() { tone("square", 190, 140, 0.07, 0.25); },
   reload() { burst(900, 0.08, 0.6); tone("sine", 300, 900, 0.35, 0.3, 0.3); burst(1800, 0.07, 0.7, 0.75); },
   hit() { tone("triangle", 880, 890, 0.09, 0.5); tone("triangle", 1320, 1330, 0.16, 0.5, 0.07); },
@@ -71,6 +76,14 @@ const SOUNDS = {
   win() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone("triangle", f, f, 0.2, 0.5, i * 0.13)); },
   lose() { [392, 370, 349, 262].forEach((f, i) => tone("triangle", f, f, 0.28, 0.45, i * 0.2)); },
 };
+let motor;
+/** The bike under me: 0 stands still, 1 is full speed, null switches it off. */
+export function engine(k) {
+  if (!ctx) return; const t = ctx.currentTime;
+  if (k == null) { if (motor) { const m = motor; motor = null; m.g.gain.setTargetAtTime(0, t, 0.08); setTimeout(() => m.all.forEach((o) => { try { o.stop(); } catch { /* stopped */ } }), 600); } return; }
+  if (!motor) { const g = ctx.createGain(), f = ctx.createBiquadFilter(), a = ctx.createOscillator(), b = ctx.createOscillator(); g.gain.value = 0; a.type = "sawtooth"; b.type = "square"; f.frequency.value = 300; a.connect(f); b.connect(f); f.connect(g).connect(out); a.start(); b.start(); motor = { g, f, a, b, all: [a, b] }; }
+  const hz = 42 + k * 78 + (k * 5 % 1) * 14; motor.a.frequency.setTargetAtTime(hz, t, 0.05); motor.b.frequency.setTargetAtTime(hz / 2, t, 0.05); motor.f.frequency.setTargetAtTime(240 + k * 620, t, 0.08); motor.g.gain.setTargetAtTime(0.07 + k * 0.07, t, 0.08);
+}
 /** volume: 1 is close by, near 0 is far away. */
 export function play(name, volume = 1) { if (ctx?.state !== "running" || volume < 0.03) return; loud = volume; SOUNDS[name](); loud = 1; }
 

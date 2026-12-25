@@ -1,10 +1,17 @@
 // Capture the flag. The host's phone decides (stepFlags); every phone shows it (FlagShow).
-import * as T from "./lib/three.js?v=8";
-import { FLAG } from "./rules.js?v=8";
+import * as T from "./lib/three.js?v=9";
+import { FLAG } from "./rules.js?v=9";
 
 /** A free spot between each side's first two starting points. */
 export const basesOf = (map) => map.spawns.slice(0, 2).map(([a, b]) => { const w = map.world, x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, c = w.nearestOpen(w.cellOf(x, z)), [u, v] = c < 0 ? [x, z] : w.cellAt(c % w.n, (c / w.n) | 0); return [u, w.floor(u, v, w.height(u, v) + 0.5), v]; });
 
+/** A small flag with words and a distance, over a place in the world. Kept inside the screen. */
+export function sign(g, W, H1, cam, me, x, y, z, color, text) {
+  const q = new T.Vector3(x, y, z).applyMatrix4(cam.matrixWorldInverse), behind = q.z > 0; q.applyMatrix4(cam.projectionMatrix); let u = q.x, v = q.y; if (behind) { u = -u; v = -1; const k = Math.max(Math.abs(u), 0.001); u = (u / k) * Math.max(k, 1.2); }
+  const X = Math.max(40, Math.min(W - 40, (u * 0.5 + 0.5) * W)), Y = Math.max(118, Math.min(H1 * 0.6, (0.5 - v * 0.5) * H1)), far = Math.round(Math.hypot(x - me.x, z - me.z)); if (far < 3) return; g.textAlign = "center"; g.direction = "rtl";
+  g.lineWidth = 3; g.strokeStyle = "rgba(10,12,8,.8)"; g.fillStyle = color; g.beginPath(); g.moveTo(X - 7, Y - 26); g.lineTo(X + 11, Y - 20); g.lineTo(X - 7, Y - 13); g.lineTo(X - 7, Y - 5); g.stroke(); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.moveTo(X - 7, Y - 27); g.lineTo(X - 7, Y - 4); g.stroke();
+  g.font = "800 13px Rubik,sans-serif"; g.lineWidth = 3; g.strokeStyle = "rgba(10,12,8,.8)"; const s = `${text} ${far} מ׳`; g.strokeText(s, X, Y + 10); g.fillStyle = "#fff"; g.fillText(s, X, Y + 10);
+}
 const css = (c) => "#" + new T.Color(c).getHexString(), H = Math.PI / 2;
 export class FlagShow {
   constructor(battle, bases, colors) {
@@ -51,13 +58,7 @@ export class FlagShow {
     const mine = this.b.me.team, list = this.list; if (!list) return; const have = this.carriedBy(this.b.me.id), out = [];
     if (have) out.push([...this.bases[mine], mine, "לבסיס"]); else { const p = this.spot(1 - mine); out.push([p.x, p.y, p.z, 1 - mine, list[1 - mine].at === "carried" ? "ללוות" : "לקחת"]); }
     if (list[mine].at !== "base") { const p = this.spot(mine); out.push([p.x, p.y, p.z, mine, "להחזיר"]); }
-    const q = new T.Vector3(); g.textAlign = "center"; g.direction = "rtl";
-    for (const [x, y, z, t, text] of out) {
-      q.set(x, y + 2.9, z).applyMatrix4(cam.matrixWorldInverse); const behind = q.z > 0; q.applyMatrix4(cam.projectionMatrix); let u = q.x, v = q.y; if (behind) { u = -u; v = -1; const k = Math.max(Math.abs(u), 0.001); u = (u / k) * Math.max(k, 1.2); }
-      const X = Math.max(40, Math.min(W - 40, (u * 0.5 + 0.5) * W)), Y = Math.max(118, Math.min(H1 * 0.6, (0.5 - v * 0.5) * H1)), far = Math.round(Math.hypot(x - this.b.me.x, z - this.b.me.z)); if (far < 3) continue;
-      g.lineWidth = 3; g.strokeStyle = "rgba(10,12,8,.8)"; g.fillStyle = css(this.colors[t]); g.beginPath(); g.moveTo(X - 7, Y - 26); g.lineTo(X + 11, Y - 20); g.lineTo(X - 7, Y - 13); g.lineTo(X - 7, Y - 5); g.stroke(); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.moveTo(X - 7, Y - 27); g.lineTo(X - 7, Y - 4); g.stroke();
-      g.font = "800 13px Rubik,sans-serif"; g.lineWidth = 3; g.strokeStyle = "rgba(10,12,8,.8)"; const s = `${text} ${far} מ׳`; g.strokeText(s, X, Y + 10); g.fillStyle = "#fff"; g.fillText(s, X, Y + 10);
-    }
+    for (const [x, y, z, t, text] of out) sign(g, W, H1, cam, this.b.me, x, y + 2.9, z, css(this.colors[t]), text);
   }
   /** What a computer player should do now: { to: [x, z], rush }. */
   order(a, i, home) {

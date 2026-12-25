@@ -1,5 +1,5 @@
 // Beams, sparks, energy balls and rings of light. A fixed number of each, reused, so nothing piles up.
-import * as T from "./lib/three.js?v=8";
+import * as T from "./lib/three.js?v=9";
 
 const UP = new T.Vector3(0, 0, 1);
 export class Effects {
@@ -28,6 +28,7 @@ export class Effects {
     this.color.set(color);
     for (let i = 0; i < n; i++) { const k = this.next++ % this.max, j = k * 3; this.age[k] = 0.35 + Math.random() * 0.4; this.p.set([at.x, at.y, at.z], j); for (let a = 0; a < 3; a++) { this.v[j + a] = (Math.random() - 0.5) * 2 * speed + (n0 ? n0[a] * speed * 0.9 : 0); } this.v[j + 1] += speed * 0.4; this.base.set([this.color.r, this.color.g, this.color.b], j); }
   }
+  dust(x, y, z) { this.spray({ x, y, z }, 0x4a4030, 1, 0.8); }
   /** Flies from a to b and calls `land` there. */
   ball(from, to, speed, color, land) { const m = this.take(this.balls), d = to.clone().sub(from), l = d.length(); m.land?.(m.position.clone()); m.life = Math.max(0.02, l / speed); m.visible = true; m.position.copy(from); m.vel = d.multiplyScalar(speed / (l || 1)); m.material.color.set(color).lerp(this.color.set(0xffffff), 0.5); m.children[0].material.color.set(color); m.land = land; m.tint = color; return m; }
   boom(at, color, size) { this.ring(at, color, size); this.flash(at, color, size * 2.2, 0.3); this.flash(at, 0xffffff, size, 0.16); this.spray(at, color, 46, 8); }

@@ -1,7 +1,7 @@
 // Everything a fighter can wear or hold: weapons, hats, masks and capes, built from simple shapes.
-import * as T from "./lib/three.js?v=8";
-import { Builder, picture, seeded } from "./build.js?v=8";
-import { GUNS, CAPES } from "./rules.js?v=8";
+import * as T from "./lib/three.js?v=9";
+import { Builder, picture, seeded } from "./build.js?v=9";
+import { GUNS, CAPES } from "./rules.js?v=9";
 
 export const DARK = 0x1d1f1b, STEEL = 0x6d757b;
 export const shared = {};
@@ -64,6 +64,16 @@ export function addHat(b, id, glow) {
     for (const s of [-1, 1]) b.add("flat", 0xe3b23c, sweep((t) => [s * (0.015 + Math.sin(t * 1.9) * 0.17), y + 0.08 + t * 0.26, -0.22 - Math.sin(t * 2) * 0.03], (t) => 0.02 * (1 - t * 0.85), 12, 6)); b.add("glow", glow, ball(0.022, 10, 8), 0, y + 0.085, -0.225);
   } else if (id === "halo") {
     b.add("glow", 0xffe9a0, ring(0.2, 0.013, 40).rotateX(H), 0, y + 0.36, 0.03, 0.14); b.add("glow", 0xffc95a, ring(0.235, 0.004, 40).rotateX(H), 0, y + 0.36, 0.03, 0.14);
+  } else if (id === "headset") {
+    b.add("flat", DARK, ring(0.222, 0.016, 32), 0, y - 0.06, 0.03, 0, 0, 0, [1, 1.12, 1]); for (const s of [-1, 1]) { b.add("flat", 0x2c3236, tube(0.075, 0.075, 0.05, 20).rotateZ(H), s * 0.222, y - 0.07, 0.03); b.add("glow", glow, ring(0.05, 0.007, 22).rotateY(H), s * 0.25, y - 0.07, 0.03); } b.add("flat", DARK, sweep((t) => [-0.23 + t * 0.15, y - 0.1 - t * 0.09, 0.0 - Math.sin(t * 1.6) * 0.25], () => 0.007, 10, 6)); b.add("flat", 0x111111, ball(0.02, 10, 8), -0.08, y - 0.19, -0.25);
+  } else if (id === "spikes") {
+    band(DARK, 0.018); for (let i = 0; i < 7; i++) { const t = i / 6; b.add("flat", STEEL, new T.ConeGeometry(0.03, 0.15 - Math.abs(t - 0.4) * 0.09, 7), 0, y + Math.sin(0.25 + t * 2.5) * 0.23, 0.012 - Math.cos(0.25 + t * 2.5) * 0.22, -1.32 + t * 2.5); b.add("glow", glow, ball(0.012, 8, 6), 0, y + Math.sin(0.25 + t * 2.5) * 0.3, 0.012 - Math.cos(0.25 + t * 2.5) * 0.285); }
+  } else if (id === "wizard") {
+    b.add("cloth", 0x2b2f6b, tube(0.33, 0.35, 0.02, 32), 0, y + 0.02, 0.012, 0.04); b.add("cloth", 0x31367a, sweep((t) => [Math.sin(t * 2.2) * 0.05, y + 0.02 + t * 0.44, 0.012 + t * t * 0.12], (t) => 0.205 * (1 - t) + 0.012, 14, 18)); band(0xe3b23c, 0.014, y + 0.05); b.add("glow", 0xffe08a, ball(0.028, 12, 8), 0.05, y + 0.46, 0.14); for (let i = 0; i < 5; i++) b.add("glow", 0xffe08a, ball(0.011, 8, 6), Math.sin(i * 1.4) * (0.17 - i * 0.02), y + 0.1 + i * 0.045, 0.012 - Math.cos(i * 1.4) * (0.17 - i * 0.02));
+  } else if (id === "horn") {
+    dome("flat", 0x3a332b, 0.218, 1, 1.6); band(0xe3b23c, 0.014); for (const s of [-1, 1]) b.add("flat", 0xe9dcc0, sweep((t) => [s * (0.18 + Math.sin(t * 2) * 0.17), y + 0.06 + t * t * 0.3, -0.02 - t * 0.04], (t) => 0.05 * (1 - t * 0.9), 14, 10)); b.add("glow", glow, ball(0.026, 12, 8), 0, y + 0.1, -0.212);
+  } else if (id === "king") {
+    b.add("flat", 0xd9dde0, tube(0.2, 0.192, 0.07, 30), 0, y + 0.085, 0.012); for (let i = 0; i < 6; i++) { const a = i * 1.047; b.add("glow", i % 2 ? 0x35d6ff : 0xff5a4a, new T.ConeGeometry(0.036, 0.2, 5), Math.sin(a) * 0.19, y + 0.21, 0.012 - Math.cos(a) * 0.19); }
   } else if (id === "crown") {
     b.add("flat", 0xf0b93a, tube(0.2, 0.192, 0.065, 30), 0, y + 0.085, 0.012); for (let i = 0; i < 9; i++) { const a = i * 0.698; b.add("flat", 0xffcf55, new T.ConeGeometry(0.042, 0.13 + (i % 3 ? 0 : 0.04), 5), Math.sin(a) * 0.194, y + 0.175, 0.012 - Math.cos(a) * 0.194); b.add("glow", i % 2 ? 0xff4a5e : 0x4fd8ff, ball(0.017, 8, 6), Math.sin(a) * 0.203, y + 0.085, 0.012 - Math.cos(a) * 0.203); }
   }
@@ -85,6 +95,12 @@ export function addMask(b, id, glow) {
   } else if (id === "oni") { // fanged war mask
     shell("flat", 0x8e1f28, 0.222, 1.66, 0.85, 1, 1, 1.18); b.add("flat", 0x9c2530, rbox(0.15, 0.085, 0.08, 0.03), 0, -0.1, -0.215); b.add("flat", 0x16090b, rbox(0.12, 0.038, 0.02, 0.01), 0, -0.105, -0.252); strap(-0.05, 0.05);
     for (const s of [-1, 1]) { b.add("flat", 0xf3ead6, new T.ConeGeometry(0.013, 0.075, 8), s * 0.05, -0.085, -0.268, -0.1, 0, s * 0.12); b.add("flat", 0xf3ead6, new T.ConeGeometry(0.009, 0.035, 8).rotateX(Math.PI), s * 0.02, -0.1, -0.264); b.add("flat", 0xe3b23c, sweep((t) => [s * (0.08 + t * 0.1), -0.045 - Math.sin(t * 3) * 0.022, -0.21 + t * 0.09], (t) => 0.009 * (1 - t * 0.6), 8, 6)); }
+  } else if (id === "hockey") {
+    shell("flat", 0xeee9dc, 0.225, 1.05, 1.42, 1.02, 1, 1.12); strap(0.0); for (const s of [-1, 1]) { b.add("flat", 0x101113, ball(0.036, 14, 10), s * 0.08, 0.03, -0.222, 0, -s * 0.35, 0, [1.25, 0.8, 0.5]); b.add("flat", 0xc2412d, rbox(0.02, 0.07, 0.012, 0.005), s * 0.075, 0.1, -0.205, 0.45, -s * 0.35, s * 0.4); for (let i = 0; i < 3; i++) b.add("flat", 0x2a2b2d, ball(0.008, 8, 6), s * (0.035 + i * 0.035), -0.075 - i * 0.004, -0.235 + i * 0.012); } b.add("flat", 0xc2412d, rbox(0.03, 0.05, 0.012, 0.005), 0, 0.12, -0.212, 0.5);
+  } else if (id === "robot") {
+    shell("flat", 0x8a949c, 0.226, 0.95, 1.6, 1.15, 1, 1.12); strap(0.02); b.add("flat", 0x15181c, rbox(0.26, 0.07, 0.05, 0.02), 0, 0.035, -0.215); for (const s of [-1, 1]) { b.add("glow", glow, rbox(0.07, 0.022, 0.01, 0.005), s * 0.065, 0.035, -0.243); b.add("flat", STEEL, tube(0.04, 0.04, 0.04, 16).rotateZ(H), s * 0.225, 0.02, 0.01); } for (let i = 0; i < 5; i++) b.add("glow", glow, rbox(0.012, 0.03 + (i % 2) * 0.018, 0.01, 0.003), (i - 2) * 0.026, -0.1, -0.242);
+  } else if (id === "giant") {
+    shell("flat", 0x5a4632, 0.228, 1.0, 1.5, 1.14, 1, 1.14); strap(0.0); for (const s of [-1, 1]) { b.add("glow", 0xff3a2a, ball(0.03, 12, 8), s * 0.08, 0.035, -0.222, 0, 0, s * 0.4, [1.4, 0.7, 0.5]); b.add("flat", 0xf3ead6, sweep((t) => [s * (0.06 + t * 0.05), -0.12 + t * 0.15, -0.235 - Math.sin(t * 2.6) * 0.05], (t) => 0.019 * (1 - t * 0.85), 10, 8)); b.add("flat", 0x3a2c1f, rbox(0.1, 0.03, 0.04, 0.012), s * 0.075, 0.075, -0.215, 0, -s * 0.3, -s * 0.35); }
   } else if (id === "skull") {
     shell("flat", 0xd9d2c0, 0.226, 1.0, 1.5, 1.12, 1, 1.12); for (const s of [-1, 1]) { b.add("flat", 0x0b0b0d, ball(0.052, 16, 12), s * 0.082, 0.03, -0.205, 0, -s * 0.35, 0, [1.05, 0.9, 0.5]); b.add("glow", glow, ball(0.02, 12, 8), s * 0.084, 0.03, -0.232, 0, 0, 0, [1.2, 0.7, 0.5]); b.add("flat", 0x0b0b0d, rbox(0.014, 0.034, 0.02, 0.005), s * 0.014, -0.045, -0.245, 0, 0, s * 0.3); }
     b.add("flat", 0xcfc7b3, rbox(0.15, 0.06, 0.06, 0.02), 0, -0.115, -0.2); for (let i = -3; i <= 3; i++) b.add("flat", 0x17140f, rbox(0.005, 0.045, 0.01, 0.002), i * 0.02, -0.115, -0.231); strap(0.0);
@@ -92,8 +108,8 @@ export function addMask(b, id, glow) {
 }
 
 /** A weapon pointing forward (-z), held at its grip. */
-export function makeGun(id) {
-  const b = new Builder(), c = GUNS[id].color, body = 0x2f3338, mid = 0x8a949c;
+export function makeGun(id, color) {
+  const b = new Builder(), c = color ?? GUNS[id].color, body = 0x2f3338, mid = 0x8a949c;
   const tubeZ = (mat, col, r1, r2, l, x, y, z) => b.add(mat, col, tube(r1, r2, l).rotateX(-H), x, y, z), ringZ = (mat, col, r, t, y, z) => b.add(mat, col, ring(r, t, 18), 0, y, z);
   b.add("flat", 0x23262a, rbox(0.045, 0.15, 0.065), 0, -0.09, 0.03, 0.25); b.add("flat", body, rbox(0.075, 0.1, 0.3), 0, 0.02, -0.05); b.add("flat", mid, rbox(0.045, 0.035, 0.24), 0, 0.085, -0.05);
   for (const s of [-1, 1]) b.add("glow", c, rbox(0.006, 0.014, 0.2), s * 0.04, 0.035, -0.06);

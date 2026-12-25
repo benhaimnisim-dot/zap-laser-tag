@@ -67,3 +67,32 @@ test("capture the flag: taking, dropping, returning and scoring", async () => {
   stepFlags(game, bases, [], 8 + FLAG.back); assert.equal(game.flags[0].at, "base", "and it goes home by itself");
   stepFlags(game, bases, [man("a", 0, 30, false)], 9); assert.equal(game.flags[1].at, "base", "a fallen player takes nothing");
 });
+
+test("the hill gives points only to a side that holds it alone", async () => {
+  const { stepHill, HILL } = await import("../arena/modes.js"), spots = [[0, 0, 0], [20, 0, 0]], g = { caps: [0, 0], takes: {} }, man = (id, team, x) => ({ id, team, x, y: 0, z: 0, up: true });
+  stepHill(g, spots, [man("a", 0, 1), man("b", 1, 30)], 0, 1); assert.deepEqual([g.zone.owner, g.caps], [0, [1, 0]]);
+  stepHill(g, spots, [man("a", 0, 1), man("b", 1, 2)], 1, 1); assert.deepEqual([g.zone.owner, g.caps], [2, [1, 0]]);
+  assert.equal(stepHill(g, spots, [], HILL.stay + 2, 1), true); assert.equal(g.zone.at, 1);
+});
+test("a race is won by whoever passes every gate in order", async () => {
+  const { stepRace, RACE, decided, order } = await import("../arena/modes.js"), gates = [[0, 0, 0], [50, 0, 0]], g = { takes: {}, done: [] }, man = (id, x) => ({ id, x, z: 0, up: true });
+  stepRace(g, gates, [man("a", 50)], 0); assert.equal(g.takes.a, undefined, "the second gate does not count first");
+  for (let i = 0; i < 2 * RACE.laps; i++) stepRace(g, gates, [man("a", (i % 2) * 50), man("b", 0)], i); assert.deepEqual([g.done, g.takes.b], [["a"], 1]);
+  assert.equal(decided("race", g, [], 10, ["a", "b"]), false); assert.equal(decided("race", g, [], g.firstAt + RACE.wait + 1, ["a", "b"]), true); assert.equal(order("race", g, [{ id: "b" }, { id: "a" }])[0].id, "a");
+});
+test("waves grow, and end after the last one", async () => {
+  const { waveOf, waveSize, WAVES } = await import("../arena/modes.js"); let all = 0; for (let n = 1; n <= WAVES.last; n++) all += waveSize(n, 1);
+  assert.equal(waveOf(0, 1).n, 1); assert.equal(waveOf(waveSize(1, 1), 1).n, 2); assert.equal(waveOf(all - 1, 1).n, WAVES.last); assert.equal(waveOf(all, 1).n, WAVES.last + 1);
+});
+test("copies of a clan join the same way in any order, and nobody spends what is not there", async () => {
+  const C = await import("../arena/clan.js"), a = C.found("בדיקה", C.COLORS[1], "star", 5); C.give(a, "aaaaaaaa", "א", 500, 6); const b = structuredClone(a);
+  C.give(b, "bbbbbbbb", "ב", 100, 7); assert.equal(C.build(a, "wall", 1, 8), true); assert.equal(C.build(b, "d3", "palm", 9), true);
+  const p = C.merge(a, b), q = C.merge(b, a); assert.deepEqual(p, q); assert.deepEqual(C.merge(p, a), p); assert.equal(C.boxOf(p), 460); assert.equal(C.build(p, "hall", 4, 10), false); C.build(p, "d3", "none", 11); assert.equal(C.boxOf(p), 500);
+  assert.equal(C.clean({ code: "x" }), null); const dirty = C.clean({ ...p, name: "<b>שם</b>", built: { wall: { v: 99, t: 1 }, bad: { v: 1 }, d9: { v: "palm" } } }); assert.deepEqual([dirty.name, dirty.built], ["bשם/b", { wall: { v: 3, t: 1 } }]);
+});
+test("daily gifts grow day after day and start over after a break", async () => {
+  const { giftOf, GIFTS, missionsOf, MISSIONS, TROPHIES } = await import("../arena/prizes.js"), rules = await import("../arena/rules.js");
+  assert.deepEqual(giftOf(undefined, 20261231), { row: 0, coins: GIFTS[0] }); assert.equal(giftOf({ day: 20261231, row: 1 }, 20270101).row, 2); assert.equal(giftOf({ day: 20261230, row: 5 }, 20270101).row, 0); assert.equal(giftOf({ day: 20270101, row: 1 }, 20270101), null);
+  for (let d = 20260101; d < 20260129; d++) { const m = missionsOf(d); assert.equal(new Set(m).size, 3); assert.ok(m.every((id) => MISSIONS[id])); }
+  const lists = { hat: rules.HATS, mask: rules.MASKS, cape: rules.CAPES, paint: rules.PAINTS, bike: rules.BIKES }; for (const [id, t] of Object.entries(TROPHIES)) if (t.item) { const [s, k] = t.item.split(":"); assert.equal(lists[s][k]?.prize, id); } for (const l of Object.values(lists)) for (const it of Object.values(l)) if (it.prize) assert.ok(TROPHIES[it.prize]?.item);
+});

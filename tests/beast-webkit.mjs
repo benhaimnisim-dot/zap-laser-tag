@@ -27,8 +27,7 @@ await page.addInitScript(() => {
     const c = Object.assign(document.createElement("canvas"), { width: 720, height: 1280 }), g = c.getContext("2d"), k = 1280 / i.height;
     setInterval(() => g.drawImage(i, -20, 0, i.width * k, 1280), 60); return c.captureStream(20);
   };
-  if (!navigator.mediaDevices) Object.defineProperty(navigator, "mediaDevices", { value: {} });
-  navigator.mediaDevices.getUserMedia = camera;
+  Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia: camera } });
 });
 const snap = (n) => page.screenshot({ path: `${shots}/${n}.png` });
 try {
@@ -36,7 +35,7 @@ try {
   await page.waitForFunction(() => ["play", "problem"].includes(document.body.dataset.screen), null, { timeout: 90000 });
   check("creature trial opens", await page.evaluate(() => document.body.dataset.screen) === "play", await page.textContent("#problemText"));
   await wait(6000); await snap("beast-2-head");
-  check("a head is found", await page.isHidden("#hint"), `${await page.evaluate(() => document.body.dataset.ms)} ms a picture`);
+  check("a head is found", await page.evaluate(() => !!document.body.dataset.ms && document.getElementById("hint").hidden), `${await page.evaluate(() => document.body.dataset.ms)} ms a picture`);
   await page.click("#swap"); await wait(1500); await snap("beast-3-other");
   await page.dispatchEvent("#fire", "pointerdown"); await wait(400); await page.click("#flip"); await wait(2500);
   check("the other camera is mirrored", await page.evaluate(() => document.body.classList.contains("mirror"))); await snap("beast-4-me");

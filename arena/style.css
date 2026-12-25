@@ -104,3 +104,5 @@ dt{font-size:13px;font-weight:600}dd{margin:0;font-size:22px;font-weight:900;lin
 .logo{font-size:44px;line-height:1;font-weight:900;font-style:italic;letter-spacing:-.02em;color:var(--sun);text-shadow:0 3px 0 var(--ink)}
 #home .logo{position:absolute;top:calc(var(--top) + 108px);left:20px;pointer-events:none}#load .logo{font-size:76px}
 #kindPower{text-align:center;margin-top:-4px}
+#scan{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;text-align:start}#scan[hidden]{display:none}#scan b{font-size:20px;font-weight:900}#scan p{font-size:15px;line-height:1.35}#scan .link{padding:0;font-size:16px;text-align:start}
+#qr{background:#fff;border-radius:16px;overflow:hidden}#qr svg{display:block;width:min(42vw,172px);height:auto}.line small{display:block;font-size:13px;font-weight:500}

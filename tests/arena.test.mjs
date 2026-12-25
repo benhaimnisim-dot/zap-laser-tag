@@ -54,3 +54,16 @@ test("a thrown grenade bounces, stays above the floor and out of walls, and land
   const n = { p: { x: 0, y: 1.5, z: 0 }, v: { x: 15, y: 3, z: 0 } }; let bounced = 0; for (let i = 0; i < 100; i++) { if (fly(w, n)) bounced++; assert.ok(n.p.y >= 0.099 && n.p.x < 4.95, `${n.p.x} ${n.p.y}`); } assert.ok(bounced > 1); assert.ok(n.p.x < 4.5);
   const q = { p: { x: 0, y: 1.5, z: 6 }, v: lob({ x: 0, y: 1.5, z: 6 }, { x: -12, y: 0.4, z: 9 }) }; while (!fly(w, q)); assert.ok(Math.hypot(q.p.x + 12, q.p.z - 9) < 1.2, `${q.p.x} ${q.p.z}`);
 });
+
+test("capture the flag: taking, dropping, returning and scoring", async () => {
+  const { newFlags, stepFlags, FLAG } = await import("../arena/rules.js");
+  const bases = [[0, 0, 0], [30, 0, 0]], game = { flags: newFlags(bases), caps: [0, 0], takes: {} }, man = (id, team, x, up = true) => ({ id, team, x, y: 0, z: 0, up });
+  assert.equal(stepFlags(game, bases, [man("a", 0, 0), man("b", 1, 30)], 0), false, "own flag at home stays put");
+  stepFlags(game, bases, [man("a", 0, 30), man("b", 1, 15)], 1); assert.deepEqual([game.flags[1].at, game.flags[1].by], ["carried", "a"]);
+  stepFlags(game, bases, [man("a", 0, 20, false), man("b", 1, 10)], 2); assert.deepEqual([game.flags[1].at, game.flags[1].x], ["down", 20]);
+  stepFlags(game, bases, [man("a", 0, 0), man("b", 1, 20)], 3); assert.deepEqual([game.flags[1].at, game.flags[1].x], ["base", 30]);
+  stepFlags(game, bases, [man("a", 0, 30)], 4); stepFlags(game, bases, [man("a", 0, 1)], 5); assert.deepEqual([game.caps, game.takes, game.flags[1].at], [[1, 0], { a: 1 }, "base"]);
+  stepFlags(game, bases, [man("b", 1, 0)], 6); stepFlags(game, bases, [], 7); assert.equal(game.flags[0].at, "down", "a carrier who left drops it");
+  stepFlags(game, bases, [], 8 + FLAG.back); assert.equal(game.flags[0].at, "base", "and it goes home by itself");
+  stepFlags(game, bases, [man("a", 0, 30, false)], 9); assert.equal(game.flags[1].at, "base", "a fallen player takes nothing");
+});

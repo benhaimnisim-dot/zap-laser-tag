@@ -1,8 +1,8 @@
 // The fighters: furry creatures in battle gear. Fur is drawn as many thin layers around a solid body.
-import * as T from "./lib/three.js?v=7";
-import { Builder } from "./build.js?v=7";
-import { BEASTS, SHIELDS } from "./rules.js?v=7";
-import { DARK, STEEL, rbox, cap, ball, tube, ring, sweep, finish, addHat, addMask, makeGun, makeCape } from "./gear.js?v=7";
+import * as T from "./lib/three.js?v=8";
+import { Builder } from "./build.js?v=8";
+import { BEASTS, SHIELDS } from "./rules.js?v=8";
+import { DARK, STEEL, rbox, cap, ball, tube, ring, sweep, finish, addHat, addMask, makeGun, makeCape, cut } from "./gear.js?v=8";
 
 const H = Math.PI / 2, LAYERS = 40;
 /** Colours: back, belly, face, paws, hair tips. */
@@ -16,18 +16,20 @@ const COATS = {
 };
 
 const furMaterial = new T.MeshLambertMaterial({ vertexColors: true, alphaToCoverage: true });
+const wind = { value: 0 };
 furMaterial.onBeforeCompile = (s) => {
-  s.vertexShader = `attribute vec4 comb;attribute vec3 tip;attribute float layer;varying vec3 vRoot;varying float vT;varying vec3 vTip;varying float vRim;
+  s.uniforms.blow = wind;
+  s.vertexShader = `attribute vec4 comb;attribute vec3 tip;attribute float layer;varying vec3 vRoot;varying float vT;varying vec3 vTip;varying float vRim;varying float vPatch;uniform float blow;
     float w3(vec3 p){return sin(p.x*23.+sin(p.y*19.)*1.7)*sin(p.y*27.+p.z*11.)*.5+sin(p.z*31.+p.x*17.)*.5;}\n` + s.vertexShader
     .replace("#include <begin_vertex>", `vec3 transformed=position;vRoot=position;vT=layer;vTip=tip;
-      vec3 bend=vec3(w3(position),w3(position.yzx+3.)*.5,w3(position.zxy+7.));
+      vec3 bend=vec3(w3(position),w3(position.yzx+3.)*.5,w3(position.zxy+7.));bend.xz+=vec2(sin(blow*2.1+position.y*9.),cos(blow*1.7+position.y*7.))*.3;vPatch=.5+.5*w3(position*.37+4.);
       transformed+=(normal*(1.-layer*.35)+(comb.xyz+bend*.55)*layer)*comb.w*layer;`)
     .replace("#include <project_vertex>", "#include <project_vertex>\nvRim=1.-abs(dot(normalize(normalMatrix*normal),normalize(mvPosition.xyz)));");
-  s.fragmentShader = `varying vec3 vRoot;varying float vT;varying vec3 vTip;varying float vRim;
+  s.fragmentShader = `varying vec3 vRoot;varying float vT;varying vec3 vTip;varying float vRim;varying float vPatch;
     float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
     float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\n` + s.fragmentShader
     .replace("#include <color_fragment>", `
-      float lock=n3(vRoot*vec3(62.,30.,62.)),patchy=n3(vRoot*9.+4.);vec3 lean=vec3(lock-.5,0.,n3(vRoot*55.+9.)-.5)*vT*2.4;
+      float lock=n3(vRoot*vec3(62.,30.,62.)),patchy=vPatch;vec3 lean=vec3(lock-.5,0.,sin(vRoot.x*71.+vRoot.y*43.+vRoot.z*59.)*.3)*vT*2.4;
       vec3 q=vRoot*430.+lean,cell=floor(q);float hair=h3(cell),reach=(.3+.7*hair)*(.42+.72*lock);
       float thin=1.-vT/reach;if(thin<0.)discard;
       float off=length(fract(q)-.5),wide=.36+.5*sqrt(thin),edge=fwidth(off)+.05,a=vT<.12?1.:1.-smoothstep(wide-edge,wide+edge,off);if(a<.08)discard;
@@ -65,7 +67,7 @@ function furry(b, list) {
   return out;
 }
 function limb(b, coat, p, q, r1, r2, o) {
-  const a = new T.Vector3(...p), c = new T.Vector3(...q), d = c.clone().sub(a), l = d.length(), g = new T.CapsuleGeometry(1, 1, 5, 14), v = g.attributes.position;
+  const a = new T.Vector3(...p), c = new T.Vector3(...q), d = c.clone().sub(a), l = d.length(), g = new T.CapsuleGeometry(1, 1, Math.max(3, Math.round(5 * cut.k)), Math.round(14 * Math.max(0.6, cut.k))), v = g.attributes.position;
   for (let i = 0; i < v.count; i++) { const y = v.getY(i), t = Math.min(1, Math.max(0, y + 0.5)), r = r1 + (r2 - r1) * t; v.setXYZ(i, v.getX(i) * r, (t - 0.5) * l + (y > 0.5 ? (y - 0.5) * r : y < -0.5 ? (y + 0.5) * r : 0), v.getZ(i) * r); }
   g.computeVertexNormals(); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()));
   fur(b, coat, g, a.add(c).multiplyScalar(0.5).toArray(), o);
@@ -118,11 +120,15 @@ function headOf(kind, sex, hat, mask) {
   return b;
 }
 
+let soft;
+/** Soft darkness under the feet. */
+function shadeMap() { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), f = g.createRadialGradient(32, 32, 0, 32, 32, 32); f.addColorStop(0, "rgba(0,0,0,.6)"); f.addColorStop(0.55, "rgba(0,0,0,.32)"); f.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = f; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); }
+
 export class Beast {
   /** look: { kind, sex, hat, mask, cape, gun, shield, team } — team is a colour for the armband. */
-  constructor(look) { this.root = new T.Group(); this.time = Math.random() * 9; this.run = this.fall = this.sway = this.kick = this.step = 0; this.dress(look); }
+  constructor(look, fine = 1) { this.fine = fine; this.fallV = this.lean = this.turn = this.land = this.flinch = this.toss = this.load = 0; this.tip = 1; this.root = new T.Group(); this.root.rotation.order = "YXZ"; this.time = Math.random() * 9; this.run = this.fall = this.sway = this.kick = this.step = 0; this.dress(look); }
   dress(look) {
-    this.clear(); this.look = look; this.furs = [];
+    this.clear(); this.look = look; this.furs = []; cut.k = this.fine;
     const { kind, sex, hat, mask, cape, gun, shield, team } = look, c = COATS[kind], f = sex === "f", root = this.root, glow = BEASTS[kind].glow, band = team ?? glow, w = f ? 0.8 : 1.1, plate = kind === "chol" ? 0x5b4a33 : kind === "kerach" ? 0x3a454f : 0x2a2d2b;
     this.legs = [-1, 1].map((s) => {
       const hip = new T.Group(), knee = new T.Group(); hip.position.set(s * 0.125, 0.76, 0); knee.position.y = -0.36;
@@ -160,7 +166,8 @@ export class Beast {
     upper.add(furry(b, this.furs));
     const head = (this.head = new T.Group()); head.position.set(0, 0.265, -0.02); head.add(furry(headOf(kind, sex, hat, mask), this.furs)); upper.add(head);
     this.gun = null; this.gunId = null; this.setGun(gun); this.detail(1);
-    this.bubble = new T.Mesh(ball(1.12, 28, 20), new T.MeshBasicMaterial({ color: (SHIELDS[shield] || SHIELDS.light).color, transparent: true, opacity: 0.2, blending: T.AdditiveBlending, depthWrite: false })); this.bubble.position.y = 0.92; this.bubble.visible = false; root.add(this.bubble);
+    this.bubble = new T.Mesh(ball(1.12, 28, 20), new T.MeshBasicMaterial({ color: (SHIELDS[shield] || SHIELDS.light).color, transparent: true, opacity: 0.2, blending: T.AdditiveBlending, depthWrite: false })); this.bubble.position.y = 0.92; this.bubble.visible = false; root.add(this.bubble); cut.k = 1;
+    this.shade = new T.Mesh(new T.CircleGeometry(0.62, 20).rotateX(-H), (soft ||= new T.MeshBasicMaterial({ map: shadeMap(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))); this.shade.position.y = 0.025; root.add(this.shade);
   }
   /** How many fur layers to draw, from 0 (far away) to 1 (close up). */
   detail(k) { const n = Math.round(k * LAYERS); if (n === this.layers) return; this.layers = n; for (const m of this.furs) { m.geometry.instanceCount = n; m.visible = n > 0; } }
@@ -171,25 +178,33 @@ export class Beast {
   }
   /** World position of the end of the barrel. */
   muzzle(out) { this.gun.updateWorldMatrix(true, false); return out.copy(this.gun.userData.muzzle).applyMatrix4(this.gun.matrixWorld); }
-  /** s: { x, y, z, yaw, pitch, speed, side, back, air, down, shield, hidden }. side is -1..1 when stepping sideways. */
+  /** s: { x, y, z, yaw, pitch, speed, side, back, air, down, shield, load, hidden }. side is -1..1 when stepping sideways.
+      From outside, a moment's push: kick (shot), flinch (was hit), toss (threw something). */
   update(dt, s) {
-    const r = this.root, ease = (a, b, k) => a + (b - a) * Math.min(1, dt * k); this.time += dt; r.position.set(s.x, s.y, s.z); r.rotation.y = s.yaw;
-    this.fall = ease(this.fall, s.down ? 1 : 0, s.down ? 7 : 30); this.run = ease(this.run, s.air ? 0.25 : Math.min(1, s.speed / 5), 10); this.sway = ease(this.sway, s.side || 0, 8); this.kick = ease(this.kick, 0, 14);
-    this.step += dt * (s.speed > 0.2 ? 4 + s.speed * 1.75 : 0) * (s.back ? -1 : 1);
-    const p = this.step, k = this.run;
+    const r = this.root, ease = (a, b, k) => a + (b - a) * Math.min(1, dt * k), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), fade = (v, k) => Math.max(0, v - dt * k); this.time += dt; wind.value = this.time; r.position.set(s.x, s.y, s.z);
+    const turning = Math.max(-1, Math.min(1, wrap(s.yaw - r.rotation.y) / Math.max(dt, 0.001) / 5)), gait = s.air ? 0.2 : Math.min(1, s.speed / 5); r.rotation.y = s.yaw;
+    if (s.down) { if (!this.fall) this.tip = Math.random() < 0.5 ? -1 : 1; this.fallV += dt * 11; this.fall += this.fallV * dt; if (this.fall > 1) { this.fall = 1; this.fallV *= -0.25; } } else { this.fallV = 0; this.fall = ease(this.fall, 0, 30); if (this.fall < 0.01) this.fall = 0; }
+    this.lean = ease(this.lean, (gait - this.run) * (s.back ? -1 : 1), 7); this.turn = ease(this.turn, turning, 7); this.run = ease(this.run, gait, 9); this.sway = ease(this.sway, s.side || 0, 8); this.kick = ease(this.kick, 0, 13); this.flinch = fade(this.flinch, 4.5); this.toss = fade(this.toss, 2.6); this.load = ease(this.load, s.load ? 1 : 0, 9);
+    if (this.wasAir && !s.air) this.land = Math.min(1, 0.35 + (this.airFor || 0) * 0.8); this.airFor = s.air ? (this.airFor || 0) + dt : 0; this.wasAir = s.air; this.land = fade(this.land, 4.2);
+    const old = Math.floor(this.step / Math.PI); this.step += dt * (s.speed > 0.2 ? 4 + s.speed * 1.75 : 0) * (s.back ? -1 : 1); this.stepped = !s.air && !s.down && Math.floor(this.step / Math.PI) !== old;
+    const p = this.step, k = this.run, still = 1 - k, dip = Math.sin(this.land * Math.PI) * 0.16, sink = dip + k * 0.045, rest = Math.sin(this.time * 0.55) * still, flop = this.fall;
     this.legs.forEach((hip, i) => {
-      const a = p + i * Math.PI, out = (i ? 1 : -1) * 0.07 * (1 - k);
-      hip.rotation.set(s.air ? (i ? 0.75 : -0.15) : Math.sin(a) * 0.9 * k + 0.05, -this.sway * 0.35 - out * 1.5, out + Math.sin(a) * this.sway * 0.22 * k); hip.userData.knee.rotation.x = s.air ? -0.95 : -Math.max(0, Math.sin(a - 1.9)) * 1.3 * k - 0.07; hip.position.y = 0.76 - (1 - Math.cos(0.12)) * 0.3;
+      const a = p + i * Math.PI, side = i ? 1 : -1, out = side * 0.07 * still, bend = Math.acos(Math.max(0.6, 1 - sink / 0.72)); // knees give way as much as the hips sink
+      const thigh = s.air ? (i ? 0.95 : 0.1) : Math.sin(a) * 0.92 * k + 0.05 + bend, knee = s.air ? (i ? -1.35 : -0.7) : -1.45 * (0.5 - 0.5 * Math.cos(a - 0.35)) ** 1.6 * k - 0.07 - bend * 1.7;
+      hip.rotation.set(thigh * (1 - flop) + flop * (i ? 0.55 : 0.1), -this.sway * 0.35 - out * 1.5, out + Math.sin(a) * this.sway * 0.22 * k + flop * side * 0.25); hip.userData.knee.rotation.x = knee * (1 - flop) - flop * (i ? 0.9 : 0.25); hip.position.y = 0.758 - sink + side * Math.cos(p) * 0.018 * k;
     });
-    const bob = Math.abs(Math.sin(p)) * 0.05 * k, breath = Math.sin(this.time * 1.8) * 0.006;
-    this.torso.position.y = 0.78 + bob + breath - k * 0.03; this.torso.rotation.set(-0.14 * k, Math.sin(p) * 0.08 * k, -this.sway * 0.08); if (this.tail) this.tail.rotation.set(k * 0.5, Math.sin(this.time * (1.6 + k * 5)) * 0.35, 0);
-    this.upper.rotation.x = s.pitch * 0.85 + 0.14 * k + this.kick * 0.12; this.upper.position.z = this.kick * 0.05; this.head.rotation.set(s.pitch * 0.1, Math.sin(this.time * 0.7) * 0.07 * (1 - k), Math.sin(this.time * 0.9) * 0.02);
+    const bob = (0.5 - 0.5 * Math.cos(p * 2 + 0.5)) * 0.062 * k, breath = Math.sin(this.time * 1.8), hurt = this.flinch * this.flinch, load = this.load;
+    this.torso.position.set(rest * 0.02, 0.78 - sink + bob + breath * 0.006, 0); this.torso.rotation.set(-0.13 * k * (s.back ? -0.6 : 1) - this.lean * 0.3 - dip * 1.3 + hurt * 0.22, Math.sin(p) * 0.15 * k + this.turn * 0.1, -this.sway * 0.12 - this.turn * 0.09 * k + Math.cos(p) * 0.045 * k + rest * 0.025);
+    if (this.tail) this.tail.rotation.set(k * 0.5 + (s.air ? 0.6 : 0) + Math.sin(p * 2) * 0.12 * k, Math.sin(this.time * (1.6 + k * 5)) * 0.35 - this.turn * 0.6, 0);
+    const swing = Math.sin(Math.min(1, this.toss) * Math.PI) * (this.toss > 0 ? 1 : 0); // the upper body holds the gun steady while the hips turn
+    this.upper.rotation.set(s.pitch * 0.85 + 0.13 * k * (s.back ? -0.6 : 1) + this.lean * 0.25 + this.kick * 0.12 - hurt * 0.12 - load * 0.34 + swing * 0.3 + breath * 0.008 * still, -Math.sin(p) * 0.12 * k - swing * 0.75 + hurt * this.tip * 0.2, load * 0.3 + Math.sin(this.time * 17) * load * 0.03);
+    this.upper.position.set(0, 0.44 + breath * 0.004 - load * 0.02, this.kick * 0.055 - swing * 0.06); this.head.rotation.set(s.pitch * 0.1 + load * 0.25 - bob * 0.6, Math.sin(this.time * 0.7) * 0.12 * still * (1 - load) + this.turn * 0.22 + swing * 0.6, Math.sin(this.time * 0.9) * 0.025 - this.turn * 0.06);
     if (this.cape) {
       const pos = this.cape.geometry.attributes.position, blow = 0.14 + k * 0.6 + (s.air ? 0.5 : 0);
       for (let i = 0; i < pos.count; i++) { const v = Math.floor(i / 7) / 10, u = (i % 7) / 6 - 0.5, w = Math.sin(this.time * (3 + k * 7) - v * 5 + u * 2) * (0.02 + k * 0.05) * v, an = blow * (0.35 + v * 0.65), l = v * 0.98; pos.setXYZ(i, u * (0.46 + v * 0.3), -l * Math.cos(an), l * Math.sin(an) + w + Math.cos(u * 3) * 0.05); }
       pos.needsUpdate = true; if ((this.tick = (this.tick || 0) + 1) % 3 === 0) this.cape.geometry.computeVertexNormals();
     }
-    r.rotation.x = this.fall * 1.45; r.position.y += this.fall * 0.15; r.visible = !s.hidden;
+    r.rotation.x = this.fall * 1.45; r.rotation.z = this.fall * this.tip * 0.22; r.position.y += this.fall * 0.15; r.visible = !s.hidden; this.shade.visible = !s.air && !s.down;
     this.bubble.visible = !!s.shield; if (s.shield) this.bubble.material.opacity = 0.16 + Math.sin(this.time * 9) * 0.05;
   }
   clear() { this.root.traverse((o) => o.geometry?.dispose()); this.root.clear(); }

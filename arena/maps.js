@@ -1,7 +1,7 @@
 // The three battle maps and the open valley. Each map adds shapes to draw and boxes to bump into.
-import * as T from "./lib/three.js?v=7";
-import { Builder, seeded } from "./build.js?v=7";
-import { World } from "./physics.js?v=7";
+import * as T from "./lib/three.js?v=8";
+import { Builder, seeded } from "./build.js?v=8";
+import { World } from "./physics.js?v=8";
 
 const cyl = (a, b, h, n = 10) => new T.CylinderGeometry(a, b, h, n);
 
@@ -292,7 +292,7 @@ export function makeMap(id, mats) {
     m.castShadow = !small; m.receiveShadow = true; m.frustumCulled = false; group.add(m);
   }
   const light = new T.DirectionalLight(o.sunColor, o.power); light.castShadow = true;
-  light.shadow.mapSize.set(2048, 2048); light.shadow.bias = -0.0005; light.shadow.normalBias = 0.03;
+  light.shadow.mapSize.set(1536, 1536); light.shadow.bias = -0.0005; light.shadow.normalBias = 0.03;
   Object.assign(light.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 130 });
   group.add(light, light.target, new T.HemisphereLight(o.fill, o.ground, o.fillPower));
   for (const [x, y, z, c, power, far] of s.lamps) { const l = new T.PointLight(c, power, far, 1.7); l.position.set(x, y, z); group.add(l); }

@@ -13,6 +13,26 @@ export const BEASTS = {
   kerach: { name: "קרח", text: "יליד הסופות, קר ומדויק", glow: 0x58c8ff }, gachal: { name: "גחל", text: "נולד מהאש, לא נסוג", glow: 0xff6a1f }, tzel: { name: "צל", text: "רואים אותו רק כשמאוחר", glow: 0xb06bff },
   chol: { name: "חול", text: "צייד מדבר מהיר עין", glow: 0xffc23a }, yaar: { name: "יער", text: "שקט, סבלני, ענק", glow: 0x8dff5a }, barak: { name: "ברק", text: "פס כסף שחולף ביעף", glow: 0x35f5dc },
 };
+/** Capture the flag: how close is a touch, and when a fallen flag goes home by itself. */
+export const FLAG = { goal: 3, back: 15000, touch: 1.5, base: 2, slow: 0.92 };
+export const newFlags = (bases) => bases.map(([x, y, z]) => ({ at: "base", by: null, x, y, z, since: 0 }));
+/** One look at the field by the host. men: [{ id, team, x, y, z, up }]. Changes game { flags, caps, takes }; returns true when something happened. */
+export function stepFlags(game, bases, men, now) {
+  let news = false; const near = (m, p, r) => Math.hypot(m.x - p.x, m.z - p.z) < r && Math.abs(m.y - p.y) < 1.8;
+  game.flags.forEach((f, team) => {
+    const set = (at, by, p) => { Object.assign(f, { at, by, x: p.x, y: p.y, z: p.z, since: now }); news = true; }, home = { x: bases[team][0], y: bases[team][1], z: bases[team][2] };
+    if (f.at === "carried") {
+      const m = men.find((q) => q.id === f.by); if (!m) return set("down", null, f); f.x = m.x; f.y = m.y; f.z = m.z;
+      if (!m.up) return set("down", null, { x: m.x, y: m.floor ?? m.y, z: m.z });
+      const [x, y, z] = bases[m.team]; if (near(m, { x, y, z }, FLAG.base)) { game.caps[m.team]++; game.takes[m.id] = (game.takes[m.id] || 0) + 1; set("base", null, home); }
+      return;
+    }
+    if (f.at === "down" && now - f.since > FLAG.back) return set("base", null, home);
+    const m = men.find((q) => q.up && near(q, f, FLAG.touch) && (q.team !== team || f.at === "down") && !game.flags.some((o) => o.by === q.id)); if (!m) return;
+    if (m.team === team) set("base", null, home); else set("carried", m.id, m);
+  });
+  return news;
+}
 /** What a hit can leave behind, besides damage. */
 export const FX = { freeze: 1, blind: 2 };
 /** One special power for each creature. */

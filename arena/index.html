@@ -10,7 +10,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884">
 <title>ZAP הזירה</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body data-screen="load">
 <canvas id="view"></canvas>
@@ -44,10 +44,10 @@
 
 <section id="lobby" class="screen"><div class="sheet tall">
   <h2 id="lobbyTitle">קרב חדש</h2>
-  <button id="invite" class="big">שליחת קישור לחבר</button>
+  <div id="scan"><div id="qr"></div><div><b>סורקים ונכנסים</b><p>החבר פותח את המצלמה באייפון, מכוון לברקוד ולוחץ על הקישור שמופיע.</p><button id="invite" class="link">חבר רחוק? שליחת קישור</button></div></div>
   <div id="maps" class="maps"></div>
-  <div id="setup"><div class="tabs" id="mode"><button data-mode="ffa">כולם נגד כולם</button><button data-mode="team">קבוצות</button></div>
-    <div class="line"><span>יריבי מחשב</span><div class="count"><button id="less" aria-label="פחות">−</button><b id="bots">3</b><button id="plus" aria-label="יותר">+</button></div></div>
+  <div id="setup"><div class="tabs three" id="mode"><button data-mode="team">קבוצות</button><button data-mode="flag">דגלים</button><button data-mode="ffa">כל אחד לבד</button></div>
+    <div class="line"><span>שחקני מחשב</span><div class="count"><button id="less" aria-label="פחות">−</button><b id="bots">3</b><button id="plus" aria-label="יותר">+</button></div></div>
     <div class="tabs three" id="skill"><button data-skill="0">קל</button><button data-skill="1">בינוני</button><button data-skill="2">קשה</button></div></div>
   <div id="players" class="players"></div>
   <p id="lobbyText"></p>
@@ -73,6 +73,7 @@
     <button id="resume" class="big">חזרה לקרב</button>
     <div class="line"><span>ירי אוטומטי על יריב בכוונת</span><button id="auto" class="toggle" role="switch"></button></div>
     <div class="line"><span>מהירות הסיבוב</span><div class="count"><button id="slower" aria-label="לאט יותר">−</button><b id="sense">5</b><button id="faster" aria-label="מהר יותר">+</button></div></div>
+    <div class="line"><span>חיסכון בסוללה<small>פחות חום, תנועה פחות חלקה</small></span><button id="saver" class="toggle" role="switch"></button></div>
     <div class="line"><span>מוזיקה</span><button id="music" class="toggle" role="switch"></button></div>
     <button id="quit" class="link">יציאה</button></div></div>
 </section>
@@ -81,6 +82,7 @@
   <button id="again" class="big">קרב נוסף</button><button class="leave link">יציאה</button></div></section>
 
 <script src="../lib/mqtt.min.js"></script>
-<script type="module" src="main.js?v=7"></script>
+<script src="../lib/qrcode.js"></script>
+<script type="module" src="main.js?v=8"></script>
 </body>
 </html>

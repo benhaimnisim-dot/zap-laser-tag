@@ -51,6 +51,7 @@ const SOUNDS = {
   shieldup() { tone("sine", 240, 760, 0.3, 0.45); tone("triangle", 480, 1520, 0.3, 0.2, 0.05); },
   jump() { tone("sine", 180, 330, 0.1, 0.16); },
   throw() { burst(1400, 0.16, 0.5); tone("sine", 260, 520, 0.14, 0.2); },
+  step() { burst(320, 0.07, 0.9); burst(1700, 0.03, 0.14); },
   bounce() { tone("triangle", 620, 300, 0.06, 0.35); burst(2200, 0.03, 0.4); },
   inject() { burst(3600, 0.12, 0.5); tone("sine", 420, 960, 0.24, 0.4, 0.06); tone("sine", 960, 1280, 0.2, 0.3, 0.2); },
   swap() { burst(1500, 0.05, 0.6); tone("triangle", 420, 640, 0.09, 0.3, 0.05); },

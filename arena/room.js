@@ -1,6 +1,6 @@
 // Who is in the room, who hosts it, the clock, the teams and the health records.
 // No drawing or network here: `send` carries messages out, `receive` takes them in.
-import { MATCH, Fighter, cleanSummary, table, maxHpFor, BEASTS, HATS, MASKS, CAPES, SHIELDS, GUNS } from "./rules.js?v=7";
+import { MATCH, FLAG, Fighter, cleanSummary, table, maxHpFor, BEASTS, HATS, MASKS, CAPES, SHIELDS, GUNS } from "./rules.js?v=8";
 
 const BEAT = 900, LOST = 7000, GONE = 25000, RESEND = 260, GIVE_UP = 5000, SETTLE = 1600;
 const text = (v, n) => String(v ?? "").slice(0, n), one = (v, set, or) => (Object.hasOwn(set, v) ? v : or);
@@ -16,12 +16,15 @@ export class Room {
   /** me: { id, name, look, level, hpLevel }. on(event, data): "round", "end", "hurt", "score", "feed", "players", "left". */
   constructor(me, send, on, now, host) {
     this.me = me; this.send = send; this.on = on; this.joined = now; this.others = new Map(); this.waiting = new Map(); this.lastBeat = 0; this.hitN = 0;
-    this.host = host ? { id: me.id, term: 1, cfg: { map: "port", mode: "ffa", bots: 3, skill: 1 }, phase: "lobby", round: 0, teams: {}, bots: [], final: null } : null;
+    this.host = host ? { id: me.id, term: 1, cfg: { map: "port", mode: "ffa", bots: 3, skill: 1, ...host.cfg }, phase: "lobby", round: 0, teams: {}, bots: [], final: null } : null;
     this.hostSeen = now; this.end = 0; this.fight = new Fighter(maxHpFor(me.hpLevel)); this.botFights = new Map(); this.myRound = 0;
   }
   get isHost() { return this.host?.id === this.me.id; }
   get cfg() { return this.host?.cfg; }
   get phase() { return this.host?.phase || "wait"; }
+  /** Two sides, with or without flags. */
+  get teams() { return !this.open && (this.cfg?.mode === "team" || this.cfg?.mode === "flag"); }
+  get flagged() { return !this.open && this.cfg?.mode === "flag"; }
   get open() { return this.cfg?.map === "valley"; }
   left(now) { return Math.max(0, this.end - now); }
   /** Everyone in the room, computer players included. */
@@ -30,14 +33,15 @@ export class Room {
     return [...people, ...(this.host?.bots || [])].map((p) => ({ ...p, team: this.teamOf(p.id) }));
   }
   teamOf(id) { if (this.open) return String(id).startsWith("bot") ? 1 : 0; return this.host?.teams[id] ?? 0; }
-  foes(a, b) { return a !== b && (this.open || this.cfg?.mode === "team" ? this.teamOf(a) !== this.teamOf(b) : true); }
+  foes(a, b) { return a !== b && (this.open || this.teams ? this.teamOf(a) !== this.teamOf(b) : true); }
   fightOf(id) { return id === this.me.id ? this.fight : this.botFights.get(id) || this.others.get(id)?.f; }
   fights() { const m = new Map([[this.me.id, this.fight], ...this.botFights]); for (const p of this.others.values()) if (p.f) m.set(p.id, p.f); return m; }
-  score() { return table(this.roster(), this.fights()); }
+  score() { return table(this.roster(), this.fights()).map((r) => ({ ...r, flags: this.host?.takes?.[r.id] || 0 })); }
 
   // ---------- host's choices ----------
   configure(change) { if (!this.isHost || this.phase === "play") return; Object.assign(this.host.cfg, change); this.balance(); this.beat(true); this.on("players"); }
-  setTeam(id, team) { if (!this.isHost || this.phase === "play") return; this.host.teams[id] = team; this.beat(true); this.on("players"); }
+  /** The host moves anybody; a guest asks to change sides. */
+  setTeam(id, team) { if (this.phase === "play") return; if (!this.isHost) { if (id === this.me.id) this.send({ k: "t", team }); return; } this.host.teams[id] = team ? 1 : 0; this.beat(true); this.on("players"); }
   /** Gives a side to whoever has none, keeping both sides even. */
   balance() {
     const h = this.host, ids = [this.me.id, ...this.others.keys(), ...h.bots.map((b) => b.id)], count = [0, 0];
@@ -47,7 +51,7 @@ export class Room {
   }
   start(now, rand) {
     if (!this.isHost) return;
-    const h = this.host, people = 1 + this.others.size; h.phase = "play"; h.round++; h.seed = 1 + Math.floor((rand || Math.random)() * 1e6); h.final = null;
+    const h = this.host, people = 1 + this.others.size; h.phase = "play"; h.round++; h.seed = 1 + Math.floor((rand || Math.random)() * 1e6); h.final = null; h.flags = null; h.caps = [0, 0]; h.takes = {};
     h.bots = makeBots(this.open ? 9 : Math.max(0, Math.min(MATCH.seats - people, h.cfg.bots)), this.roster().map((p) => p.name), rand);
     this.balance(); this.end = now + (this.open ? 864e5 : MATCH.ms) + MATCH.countdownMs; this.enter(now); this.beat(true, now);
   }
@@ -98,6 +102,7 @@ export class Room {
     const old = this.others.get(m.from);
     if (m.k === "bye") { if (old) { this.others.delete(m.from); this.on("left", old); if (this.host?.id === m.from) this.hostSeen = now - LOST + 400; this.on("players"); } return; }
     if (m.k === "x") { if (m.r === this.myRound && (m.by === m.from || (this.host?.id === m.from && this.botFights.has(m.by)))) this.apply(String(m.id), m.by, m.to, m.dmg, now, m.fx | 0); return; }
+    if (m.k === "t") { if (this.isHost && old) this.setTeam(m.from, m.team); return; }
     if (m.k !== "s" || (old && m.n <= old.n)) return;
     const p = old || { id: m.from, downs: 0 };
     Object.assign(p, { n: m.n, last: now, name: text(m.me?.name, 14) || "שחקן", look: cleanLook(m.me?.look), level: Math.min(99, m.me?.level | 0) || 1, joined: +m.me?.joined || now });
@@ -112,7 +117,7 @@ export class Room {
     if (mine && mine.id !== from && (h.term < mine.term || (h.term === mine.term && from > mine.id))) return;
     if (h.id !== from) return;
     const was = mine?.phase, had = mine?.final; this.hostSeen = now;
-    this.host = { id: from, term: h.term | 0, cfg: { map: text(h.cfg?.map, 12), mode: h.cfg?.mode === "team" ? "team" : "ffa", bots: h.cfg?.bots | 0, skill: h.cfg?.skill | 0 }, phase: ["lobby", "play", "end"].includes(h.phase) ? h.phase : "lobby", round: h.round | 0, seed: h.seed | 0 || 1, teams: Object(h.teams), bots: (h.bots || []).slice(0, 12).map((b) => ({ id: text(b.id, 6), bot: true, name: text(b.name, 14), level: 1, look: cleanLook(b.look) })), final: h.final };
+    this.host = { id: from, term: h.term | 0, cfg: { map: text(h.cfg?.map, 12), mode: ["team", "flag"].includes(h.cfg?.mode) ? h.cfg.mode : "ffa", bots: h.cfg?.bots | 0, skill: h.cfg?.skill | 0 }, phase: ["lobby", "play", "end"].includes(h.phase) ? h.phase : "lobby", round: h.round | 0, seed: h.seed | 0 || 1, teams: Object(h.teams), bots: (h.bots || []).slice(0, 12).map((b) => ({ id: text(b.id, 6), bot: true, name: text(b.name, 14), level: 1, look: cleanLook(b.look) })), final: h.final, caps: [h.caps?.[0] | 0, h.caps?.[1] | 0], takes: Object(h.takes), flags: Array.isArray(h.flags) && h.flags.length === 2 ? h.flags.map((f) => ({ at: ["carried", "down"].includes(f?.at) ? f.at : "base", by: f?.by == null ? null : text(f.by, 12), x: +f?.x || 0, y: +f?.y || 0, z: +f?.z || 0, since: +f?.since || 0 })) : null };
     const end = now + (+h.left || 0);
     if (!this.end || Math.abs(end - this.end) > 1500 || end < this.end) this.end = end; // the quickest message has the truest clock
     if (this.host.phase === "play" && this.host.round !== this.myRound) { this.end = end; this.enter(now); }
@@ -132,8 +137,8 @@ export class Room {
       if (next.id === this.me.id) { this.host = { ...this.host, id: this.me.id, term: this.host.term + 1 }; if (this.phase === "end") this.settle = now; this.beat(true, now); this.on("players"); }
     }
     if (this.isHost) {
-      if (this.phase === "play" && now >= this.end) this.finish(now);
-      if (this.phase === "end" && !this.host.final && now >= this.settle) { this.host.final = this.score().map(({ id, name, look, team, kills, damage, downs, accuracy, bot }) => ({ id, name, look, team, kills, damage, downs, accuracy, bot: !!bot })); this.beat(true, now); this.on("final"); }
+      if (this.phase === "play" && (now >= this.end || (this.flagged && Math.max(...this.host.caps) >= FLAG.goal))) this.finish(now);
+      if (this.phase === "end" && !this.host.final && now >= this.settle) { this.host.final = this.score().map(({ id, name, look, team, kills, damage, downs, accuracy, flags, bot }) => ({ id, name, look, team, kills, damage, downs, accuracy, flags, bot: !!bot })); this.beat(true, now); this.on("final"); }
     }
   }
 }

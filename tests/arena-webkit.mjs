@@ -12,7 +12,7 @@ http.createServer((q, r) => {
   const url = new URL(q.url, "http://x").pathname, file = path.join(root, url.endsWith("/") ? url + "index.html" : url);
   if (!fs.existsSync(file)) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { "content-type": types[path.extname(file)] || "application/octet-stream" });
-  r.end(file.endsWith("arena/rules.js") ? fs.readFileSync(file, "utf8").replace("ms: 240000", "ms: 52000") : fs.readFileSync(file));
+  r.end(file.endsWith("arena/rules.js") ? fs.readFileSync(file, "utf8").replace("ms: 240000", "ms: 70000") : fs.readFileSync(file));
 }).listen(8101);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const check = (name, ok, detail = "") => { console.log(ok ? "PASS" : "FAIL", name, detail); if (!ok) process.exitCode = 1; };
@@ -29,9 +29,10 @@ const a = await phone("נועם", "gachal", "m"), b = await phone("מאיה", "k
 try {
   let t = Date.now(); await a.goto("http://localhost:8101/arena/?test"); await at(a, "home", 60000); check("the arena opens", true, `${Date.now() - t} ms`); await wait(2500); await snap(a, "arena-1-home");
   await a.evaluate(() => { arena.stage.level = 4; arena.stage.resize(); }); await a.click("#fight"); await at(a, "lobby");
-  await b.goto(a.url()); await at(b, "home", 60000); await b.evaluate(() => { arena.stage.level = 4; arena.stage.resize(); }); await b.click("#fight");
+  await b.goto(a.url()); await at(b, "lobby", 60000); await b.evaluate(() => { arena.stage.level = 4; arena.stage.resize(); });
   await a.waitForFunction(() => document.querySelectorAll("#players .row").length === 2, null, { timeout: 30000 }); check("two phones meet through the real relays", true); await snap(a, "arena-2-lobby");
-  for (let i = 0; i < 3; i++) await a.click("#less"); await a.click("#start"); await at(a, "game", 40000); await at(b, "game", 40000); await a.waitForFunction(() => Date.now() > arena.battle.startAt + 500, null, { timeout: 30000 });
+  await a.click("[data-mode=flag]"); await b.waitForSelector("#players button:not([disabled])", { timeout: 15000 }); const side = () => a.evaluate(() => arena.room.host.teams[[...arena.room.others.keys()][0]]), before = await side(); await b.click("#players button:not([disabled])"); await wait(1500); check("a guest changes sides", (await side()) !== before); await b.click("#players button:not([disabled])"); await wait(1500);
+  for (let i = 0; i < 5; i++) await a.click("#less"); await a.click("#start"); await at(a, "game", 40000); await at(b, "game", 40000); await a.waitForFunction(() => Date.now() > arena.battle.startAt + 500, null, { timeout: 30000 });
   await b.evaluate(() => { const m = arena.battle.me.body; m.x = 0; m.z = 16; m.y = 0; }); await a.evaluate(() => { const B = arena.battle, m = B.me.body; m.x = 0; m.z = 22; m.y = 0; B.view.yaw = 0; B.view.pitch = -0.05; }); await wait(3500);
   const far = await a.evaluate(() => { const o = [...arena.battle.actors.values()].find((x) => !x.me); return Math.hypot(o.x, o.z - 16); }); check("a friend's moves arrive", far < 1.5, far.toFixed(2)); console.log("road:", await a.evaluate(() => [...arena.link.peers.values()].map((p) => p.ch?.readyState || "relay").join()));
   await a.evaluate(() => { const B = arena.battle, c = arena.stage.camera.position, o = [...B.actors.values()].find((x) => !x.me); B.view.yaw = Math.atan2(c.x - o.x, c.z - o.z); arena.mine.auto = true; }); await wait(1500); await snap(a, "arena-3-game"); await wait(4500); await a.evaluate(() => { arena.mine.auto = false; }); await wait(2500);
@@ -42,7 +43,11 @@ try {
   await b.evaluate(() => arena.battle.controls.pressed.add("power")); await wait(1300); const cold = await a.evaluate(() => [arena.room.fight.hp, arena.battle.me.slowUntil > Date.now(), window.seen]); check("a friend's power hurts, slows and is seen", cold[0] < 100 && cold[1] && cold[2] === 1, cold.join());
   await b.evaluate(() => { window.nades = 0; const M = arena.battle.moves, go = M.launch.bind(M); M.launch = (...q) => { window.nades++; go(...q); }; arena.room.fight.hp = 100; }); await a.evaluate(() => { const B = arena.battle; B.view.yaw = 0; B.view.pitch = -0.35; B.controls.pressed.add("nade"); }); await wait(4000);
   const bang = await b.evaluate(() => [arena.room.fight.hp, window.nades, arena.battle.moves.nades.length]); check("a grenade flies, is seen and hurts", bang[0] < 100 && bang[1] === 1 && bang[2] === 0, bang.join());
-  await at(a, "end", 60000); await at(b, "end", 20000); await a.waitForSelector("#gain .coin", { timeout: 20000 }); await snap(a, "arena-4-end"); check("the round ends with a winner and coins", true, await a.textContent("#result") + " " + (await a.textContent("#gain")));
+  for (const p of [a, b]) await p.evaluate(() => { const B = arena.battle, f = arena.room.fight; f.hp = 100; f.downUntil = 0; f.safeUntil = Date.now() + 9000; const m = B.me.body; m.x = B.bases[B.me.team][0]; m.z = B.bases[B.me.team][2] + 4; m.y = B.world.height(m.x, m.z); });
+  await wait(800); const go = (p, side) => p.evaluate((side) => { const B = arena.battle, [x, y, z] = B.bases[side ? B.me.team : 1 - B.me.team], m = B.me.body; m.x = x + 0.4; m.z = z; m.y = y; m.air = false; }, side), flags = (p) => p.evaluate(() => { const h = arena.room.host; return JSON.stringify([h.flags.map((f) => f.at), h.caps, Object.values(h.takes)]); });
+  await go(b, 0); await wait(2000); const took = [await flags(a), await flags(b)]; check("a guest takes the other side's flag and both phones know", took[0] === took[1] && took[0].includes("carried"), took[0]); await snap(b, "arena-5-flag");
+  await go(b, 1); await wait(2000); const won = [await flags(a), await flags(b)]; check("bringing it home scores", won[0] === won[1] && /\[(1,0|0,1)\],\[1\]/.test(won[0]), won[0]);
+  await at(a, "end", 70000); await at(b, "end", 20000); await a.waitForSelector("#gain .coin", { timeout: 20000 }); await snap(a, "arena-4-end"); check("the round ends with a winner and coins", true, await a.textContent("#result") + " " + (await a.textContent("#gain")));
   await a.click("#again"); await at(b, "lobby", 20000); check("back to the lobby together", true);
 } catch (e) { check("flow", false, e.message.split("\n").slice(0, 3).join(" ")); await snap(a, "arena-fail-a").catch(() => {}); await snap(b, "arena-fail-b").catch(() => {}); }
 check("no script errors", !a.errors.length && !b.errors.length, [...a.errors, ...b.errors].slice(0, 4).join(" | "));

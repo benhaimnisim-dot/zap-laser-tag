@@ -1,9 +1,9 @@
 // Grenades and special powers: flying, landing, hurting, and how other phones see them.
-import * as T from "./lib/three.js?v=7";
-import { BLASTS, POWERS, FX, NADE_MS } from "./rules.js?v=7";
-import { BALL, fly } from "./physics.js?v=7";
-import { makeNade } from "./gear.js?v=7";
-import { play } from "../sound.js?v=7";
+import * as T from "./lib/three.js?v=8";
+import { BLASTS, POWERS, FX, NADE_MS } from "./rules.js?v=8";
+import { BALL, fly } from "./physics.js?v=8";
+import { makeNade } from "./gear.js?v=8";
+import { play } from "../sound.js?v=8";
 
 const v3 = (x, y, z) => new T.Vector3(x, y, z), KINDS = Object.keys(POWERS), cm = (v) => Math.round(v * 100);
 let proto;
@@ -13,11 +13,11 @@ export class Moves {
   constructor(battle) { this.b = battle; this.nades = []; this.out = []; this.shown = []; }
 
   // ---------- grenades ----------
-  launch(a, p, v, now, mine) { const m = (proto ||= makeNade()).clone(); m.position.copy(p); this.b.things.add(m); this.nades.push({ a, p, v, m, mine, rest: 0, until: now + NADE_MS + (mine ? 0 : 900) }); play("throw", this.b.near(a)); }
+  launch(a, p, v, now, mine) { const m = (proto ||= makeNade()).clone(); m.position.copy(p); this.b.things.add(m); this.nades.push({ a, p, v, m, mine, rest: 0, until: now + NADE_MS + (mine ? 0 : 900) }); a.beast.toss = 1; play("throw", this.b.near(a)); }
   /** v: speed in every direction. */
   toss(a, v, now, hurt = 1) {
     const [x, z] = ahead(a), w = this.b.world.ray(a.x, a.y + 1.5, a.z, x, 0, z, 0.6).t, p = v3(a.x + x * (w - 0.15), a.y + 1.5, a.z + z * (w - 0.15));
-    this.launch(a, p, v.clone(), now, true); this.nades.at(-1).hurt = hurt; a.beast.kick = 1.6; a.hideUntil = 0; this.out.push([a.me ? 0 : a.id, ...[p, v].flatMap((q) => [cm(q.x), cm(q.y), cm(q.z)])]);
+    this.launch(a, p, v.clone(), now, true); this.nades.at(-1).hurt = hurt; a.hideUntil = 0; this.out.push([a.me ? 0 : a.id, ...[p, v].flatMap((q) => [cm(q.x), cm(q.y), cm(q.z)])]);
   }
   remove(n) { this.nades.splice(this.nades.indexOf(n), 1); n.m.removeFromParent(); }
   update(dt, now) {

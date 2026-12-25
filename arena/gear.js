@@ -1,7 +1,7 @@
 // Everything a fighter can wear or hold: weapons, hats, masks and capes, built from simple shapes.
-import * as T from "./lib/three.js?v=7";
-import { Builder, picture, seeded } from "./build.js?v=7";
-import { GUNS, CAPES } from "./rules.js?v=7";
+import * as T from "./lib/three.js?v=8";
+import { Builder, picture, seeded } from "./build.js?v=8";
+import { GUNS, CAPES } from "./rules.js?v=8";
 
 export const DARK = 0x1d1f1b, STEEL = 0x6d757b;
 export const shared = {};
@@ -12,11 +12,15 @@ export function prepare(env) {
   shared.glow = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   shared.cloth = new T.MeshStandardMaterial({ vertexColors: true, map: worn, bumpMap: worn, bumpScale: 0.8, roughness: 0.95, envMap: env, envMapIntensity: 0.3 });
 }
-export const rbox = (w, h, d, r = 0.02) => new T.RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.05, h / 2.05, d / 2.05));
-export const cap = (r, l) => new T.CapsuleGeometry(r, l, 4, 12), ball = (r, a = 18, b = 14, ...q) => new T.SphereGeometry(r, a, b, ...q), tube = (a, b, h, n = 14) => new T.CylinderGeometry(a, b, h, n), ring = (r, t, n = 24) => new T.TorusGeometry(r, t, 8, n);
+/** How finely round shapes are cut: 1 in the studio, less in battle, where fighters are small on the screen. */
+export const cut = { k: 1 };
+const seg = (n, least = 5) => Math.max(least, Math.round(n * cut.k));
+export const rbox = (w, h, d, r = 0.02) => new T.RoundedBoxGeometry(w, h, d, cut.k < 1 ? 1 : 2, Math.min(r, w / 2.05, h / 2.05, d / 2.05));
+export const cap = (r, l) => new T.CapsuleGeometry(r, l, seg(4, 2), seg(12)), ball = (r, a = 18, b = 14, ...q) => new T.SphereGeometry(r, seg(a, 6), seg(b), ...q), tube = (a, b, h, n = 14) => new T.CylinderGeometry(a, b, h, seg(n)), ring = (r, t, n = 24) => new T.TorusGeometry(r, t, seg(8, 4), seg(n, 8));
 const H = Math.PI / 2;
 /** A bent, tapering tube: at(t) gives its middle, size(t) its thickness, for t from 0 to 1. */
 export function sweep(at, size, steps = 18, sides = 10) {
+  steps = seg(steps, 6); sides = seg(sides);
   const pos = [], uv = [], idx = [], up = new T.Vector3(0.13, 0.31, 0.94).normalize(), a = new T.Vector3(), b = new T.Vector3(), n = new T.Vector3();
   for (let i = 0; i <= steps; i++) {
     const t = i / steps, p = new T.Vector3(...at(t)), d = new T.Vector3(...at(Math.min(1, t + 0.01))).sub(new T.Vector3(...at(Math.max(0, t - 0.01)))).normalize(), r = size(t);

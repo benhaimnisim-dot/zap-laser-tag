@@ -81,7 +81,7 @@ let tab = "hero", browse = {};
 function drawHome() {
   const level = levelOf(profile.xp), from = xpForLevel(level), to = xpForLevel(level + 1);
   setText("level", rankOf(level));
-  setText("xpText", `רמה ${level}. עוד ${to - profile.xp} נקודות לדרגת ${rankOf(level + 1)}`);
+  setText("xpText", `עוד ${to - profile.xp} ל${LTR}${rankOf(level + 1)}`);
   $("xpBar").style.width = ((profile.xp - from) / (to - from)) * 100 + "%";
   const id = browse[tab], item = LISTS[tab][id], locked = item.level > level;
   $("stageImg").src = tab === "hero" ? `art/${id}.webp` : tab === "gun" ? gunPicture(id, profile.skin) : gunPicture(profile.gun, id);

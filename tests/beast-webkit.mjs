@@ -10,7 +10,7 @@ const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
 fs.mkdirSync(shots, { recursive: true });
 http.createServer((q, r) => {
   const url = new URL(q.url, "http://x").pathname;
-  const file = url === "/people.jpg" ? picture : path.join(root, url === "/" ? "index.html" : url);
+  const file = url === "/people.jpg" ? picture : path.join(root, url.endsWith("/") ? url + "index.html" : url);
   if (!fs.existsSync(file)) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { "content-type": types[path.extname(file)] || "application/octet-stream" });
   r.end(fs.readFileSync(file));

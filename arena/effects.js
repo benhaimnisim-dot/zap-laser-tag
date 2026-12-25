@@ -1,5 +1,5 @@
 // Beams, sparks, energy balls and rings of light. A fixed number of each, reused, so nothing piles up.
-import * as T from "./lib/three.js?v=6";
+import * as T from "./lib/three.js?v=7";
 
 const UP = new T.Vector3(0, 0, 1);
 export class Effects {

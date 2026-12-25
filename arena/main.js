@@ -1,13 +1,13 @@
-import { BEASTS, POWERS, GUNS, GUN_IDS, HATS, MASKS, CAPES, SHIELDS, UPGRADES, UPGRADE_PRICES, MATCH, coinsFor } from "./rules.js?v=6";
-import { MAPS } from "./maps.js?v=6";
-import { Stage } from "./stage.js?v=6";
-import { Showroom } from "./showroom.js?v=6";
-import { Room, cleanLook } from "./room.js?v=6";
-import { Mesh, randomCode } from "./peers.js?v=6";
-import { Battle, TEAM, TEAM_NAMES } from "./battle.js?v=6";
-import { Controls } from "./controls.js?v=6";
-import { rankOf, levelOf } from "../game.js?v=6";
-import { unlockSound, play, music, setMusic, setTalk, say } from "../sound.js?v=6";
+import { BEASTS, POWERS, GUNS, GUN_IDS, HATS, MASKS, CAPES, SHIELDS, UPGRADES, UPGRADE_PRICES, MATCH, coinsFor } from "./rules.js?v=7";
+import { MAPS } from "./maps.js?v=7";
+import { Stage } from "./stage.js?v=7";
+import { Showroom } from "./showroom.js?v=7";
+import { Room, cleanLook } from "./room.js?v=7";
+import { Mesh, randomCode } from "./peers.js?v=7";
+import { Battle, TEAM, TEAM_NAMES } from "./battle.js?v=7";
+import { Controls } from "./controls.js?v=7";
+import { rankOf, levelOf } from "../game.js?v=7";
+import { unlockSound, play, music, setMusic, setTalk, say } from "../sound.js?v=7";
 
 const $ = (id) => document.getElementById(id), LTR = "\u200e";
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };

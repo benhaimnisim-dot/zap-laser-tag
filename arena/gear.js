@@ -1,7 +1,7 @@
 // Everything a fighter can wear or hold: weapons, hats, masks and capes, built from simple shapes.
-import * as T from "./lib/three.js?v=6";
-import { Builder, picture, seeded } from "./build.js?v=6";
-import { GUNS, CAPES } from "./rules.js?v=6";
+import * as T from "./lib/three.js?v=7";
+import { Builder, picture, seeded } from "./build.js?v=7";
+import { GUNS, CAPES } from "./rules.js?v=7";
 
 export const DARK = 0x1d1f1b, STEEL = 0x6d757b;
 export const shared = {};

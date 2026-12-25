@@ -1,6 +1,6 @@
 // Who is in the room, who hosts it, the clock, the teams and the health records.
 // No drawing or network here: `send` carries messages out, `receive` takes them in.
-import { MATCH, Fighter, cleanSummary, table, maxHpFor, BEASTS, HATS, MASKS, CAPES, SHIELDS, GUNS } from "./rules.js?v=6";
+import { MATCH, Fighter, cleanSummary, table, maxHpFor, BEASTS, HATS, MASKS, CAPES, SHIELDS, GUNS } from "./rules.js?v=7";
 
 const BEAT = 900, LOST = 7000, GONE = 25000, RESEND = 260, GIVE_UP = 5000, SETTLE = 1600;
 const text = (v, n) => String(v ?? "").slice(0, n), one = (v, set, or) => (Object.hasOwn(set, v) ? v : or);

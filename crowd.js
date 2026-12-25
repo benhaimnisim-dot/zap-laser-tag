@@ -14,7 +14,7 @@ export class Crowd {
   /** With more than one opponent, two can be followed closely at the same time. The others are placed by their outline only. */
   async ready(rivals) { if (rivals > 1 && this.finders.length && this.finders.length < FINDERS && !this.adding) { this.adding = true; try { this.finders.push(await new Finder().load()); } finally { this.adding = false; } } }
   reset() { this.seen.clear(); this.scene.clear(); for (const f of this.finders) { f.who = null; f.forget(); } this.frames = this.cost = this.nextLook = 0; this.hurtAt.clear(); }
-  get tooSlow() { return this.frames > 90 && this.cost > SLOW_MS; }
+  get tooSlow() { return this.frames > 40 && this.cost > SLOW_MS; }
   /** That player was hit. mine: by me, just now; the same hit is heard again from their phone. */
   hit(who, mine) { const now = performance.now(); if (!mine && now - (this.hurtAt.get(who) || -9999) < 900) return; this.hurtAt.set(who, now); this.scene.hit(who); }
 

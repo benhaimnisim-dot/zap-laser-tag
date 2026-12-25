@@ -1,13 +1,13 @@
-import { BEASTS, GUNS, GUN_IDS, HATS, MASKS, CAPES, SHIELDS, UPGRADES, UPGRADE_PRICES, MATCH, coinsFor } from "./rules.js?v=5";
-import { MAPS } from "./maps.js?v=5";
-import { Stage } from "./stage.js?v=5";
-import { Showroom } from "./showroom.js?v=5";
-import { Room, cleanLook } from "./room.js?v=5";
-import { Mesh, randomCode } from "./peers.js?v=5";
-import { Battle, TEAM, TEAM_NAMES } from "./battle.js?v=5";
-import { Controls } from "./controls.js?v=5";
-import { rankOf, levelOf } from "../game.js?v=5";
-import { unlockSound, play, music, setMusic, setTalk, say } from "../sound.js?v=5";
+import { BEASTS, POWERS, GUNS, GUN_IDS, HATS, MASKS, CAPES, SHIELDS, UPGRADES, UPGRADE_PRICES, MATCH, coinsFor } from "./rules.js?v=6";
+import { MAPS } from "./maps.js?v=6";
+import { Stage } from "./stage.js?v=6";
+import { Showroom } from "./showroom.js?v=6";
+import { Room, cleanLook } from "./room.js?v=6";
+import { Mesh, randomCode } from "./peers.js?v=6";
+import { Battle, TEAM, TEAM_NAMES } from "./battle.js?v=6";
+import { Controls } from "./controls.js?v=6";
+import { rankOf, levelOf } from "../game.js?v=6";
+import { unlockSound, play, music, setMusic, setTalk, say } from "../sound.js?v=6";
 
 const $ = (id) => document.getElementById(id), LTR = "\u200e";
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
@@ -34,8 +34,9 @@ function home() {
 }
 const hashCode = () => /^#([a-z0-9]{8})$/.exec(location.hash)?.[1];
 function first() { show("first"); drawKind(); $("name").value = profile.name; }
-function drawKind() { document.querySelector(".kindName").textContent = BEASTS[look.kind].name; document.querySelector(".kindText").textContent = BEASTS[look.kind].text; document.querySelectorAll("[data-sex]").forEach((b) => b.classList.toggle("on", b.dataset.sex === look.sex)); showroom.wear(look); }
+function drawKind() { document.querySelector(".kindName").textContent = BEASTS[look.kind].name; document.querySelector(".kindText").textContent = BEASTS[look.kind].text; $("kindPower").textContent = powerText(look.kind); document.querySelectorAll("[data-sex]").forEach((b) => b.classList.toggle("on", b.dataset.sex === look.sex)); showroom.wear(look); }
 
+const powerText = (k) => `${POWERS[k].name}: ${POWERS[k].text}`;
 let slot = "kind", picked = null;
 function shop() {
   show("shop"); $("coins2").textContent = mine.coins; const list = SLOTS[slot].list; picked ??= slot === "up" ? "hp" : look[slot];
@@ -44,7 +45,7 @@ function shop() {
     const b = el("button", id === picked ? "on" : ""); b.append(el("span", "", it.name)); b.append(slot === "up" ? el("small", "", `רמה ${up(id)} מתוך ${UPGRADE_PRICES.length}`) : slot === "kind" || has(slot, id) ? el("small", "", look[slot] === id ? "עליך" : "שלך") : el("small", "coin", String(it.price)));
     b.onclick = () => { picked = id; if (slot !== "up" && (slot === "kind" || has(slot, id))) { look = { ...look, [slot]: id }; save(); play("scan"); } shop(); }; return b;
   })); $("items").scrollLeft = at;
-  const it = list[picked], buy = $("buy"), price = slot === "up" ? UPGRADE_PRICES[up(picked)] : it.price; showroom.wear(slot === "up" ? look : { ...look, [slot]: picked }); $("itemText").textContent = it.text || ""; buy.disabled = false;
+  const it = list[picked], buy = $("buy"), price = slot === "up" ? UPGRADE_PRICES[up(picked)] : it.price; showroom.wear(slot === "up" ? look : { ...look, [slot]: picked }); $("itemText").textContent = slot === "kind" ? powerText(picked) : it.text || ""; buy.disabled = false;
   if (slot === "kind") { buy.textContent = look.sex === "m" ? "מעבר לאישה" : "מעבר לגבר"; buy.onclick = () => { look = { ...look, sex: look.sex === "m" ? "f" : "m" }; save(); shop(); }; return; }
   if (slot !== "up" && has(slot, picked)) { buy.textContent = "עליך"; buy.disabled = true; return; }
   if (price === undefined) { buy.textContent = "הגעת למקסימום"; buy.disabled = true; return; }
@@ -67,7 +68,7 @@ function leave(quiet) {
 let ticks = 0;
 function tick() { if (!room) return; const now = Date.now(); room.tick(now); if (ticks++ % 20 === 0) { link?.meet([...room.others.keys()]); if (screen() === "lobby") lobby(); } if (document.hidden && battle && !room.open) battle.ship(now); }
 function event(type, d) {
-  if (type === "round") { battle?.dispose(); rewarded = 0; run.kills = run.coins = 0; $("pause").hidden = true; const hud = Object.fromEntries(["over", "red", "clock", "score", "feed", "big", "hpnum", "hpbar", "absorb", "ammo", "gun", "fire", "shield", "zoom", "back", "backnum", "backby"].map((k) => [k, $(k)])), css = getComputedStyle(document.documentElement); hud.safeT = parseFloat(css.getPropertyValue("--top")) || 0; hud.safeR = parseFloat(css.getPropertyValue("--r")) || 0;
+  if (type === "round") { battle?.dispose(); rewarded = 0; run.kills = run.coins = 0; $("pause").hidden = true; const hud = Object.fromEntries(["over", "red", "clock", "score", "feed", "big", "hpnum", "hpbar", "absorb", "ammo", "gun", "fire", "shield", "zoom", "nade", "nades", "power", "guns", "back", "backnum", "backby"].map((k) => [k, $(k)])), css = getComputedStyle(document.documentElement); hud.safeT = parseFloat(css.getPropertyValue("--top")) || 0; hud.safeR = parseFloat(css.getPropertyValue("--r")) || 0;
     controls ||= new Controls($("touch")); controls.active = true; controls.reset(); controls.sense = 0.5 + mine.sense * 0.1; show("game"); battle = new Battle({ stage, room, controls, hud, settings: mine, speedLevel: up("speed"), reloadLevel: up("reload"), send: (m, now) => (link ? link.sendFast(m, now) : true), onCoins: (n) => { run.coins += n; } }); return; }
   if (type === "end") { if (controls) controls.active = false; document.exitPointerLock?.(); ending(); return; }
   if (type === "final") { if (screen() === "end") ending(); return; }

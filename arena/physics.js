@@ -167,3 +167,28 @@ export function rayBody(ox, oy, oz, dx, dy, dz, x, y, z, r, h) {
   const at = oy + dy * t, on = Math.max(y + r, Math.min(y + h - r, at));
   return Math.hypot(ox + dx * t - x, at - on, oz + dz * t - z) <= r ? t : null;
 }
+
+// ---------- thrown grenades ----------
+export const BALL = { step: 1 / 60, fall: 14, size: 0.1 };
+/** One small step of a thrown ball { p, v }. Returns true when it bounced off something. */
+export function fly(world, { p, v }) {
+  const l = Math.hypot(v.x, v.y, v.z), step = l * BALL.step; let n = null;
+  if (l > 0.01) {
+    const d = [v.x / l, v.y / l, v.z / l], r = world.ray(p.x, p.y, p.z, ...d, step + BALL.size), hit = r.n && r.t < step + BALL.size, go = hit ? Math.max(0, r.t - BALL.size) : step;
+    p.x += d[0] * go; p.y += d[1] * go; p.z += d[2] * go; if (hit) n = r.n;
+  }
+  const floor = world.height(p.x, p.z) + BALL.size;
+  if (p.y < floor) { p.y = floor; n = [0, 1, 0]; }
+  v.y -= BALL.fall * BALL.step;
+  const into = n ? -(v.x * n[0] + v.y * n[1] + v.z * n[2]) : 0;
+  if (into <= 0) return false;
+  const back = into > 1 ? into * 1.42 : into, slide = into > 1 ? 0.75 : 0.92; // keeps 42% of the bounce and slows along the surface
+  const w = [v.x + n[0] * into, v.y + n[1] * into, v.z + n[2] * into];
+  v.x = w[0] * slide + n[0] * (back - into); v.y = w[1] * slide + n[1] * (back - into); v.z = w[2] * slide + n[2] * (back - into);
+  return into > 1;
+}
+/** The throw that lands on a point. */
+export function lob(from, to) {
+  const dx = to.x - from.x, dz = to.z - from.z, d = Math.hypot(dx, dz) || 1, t = d / 11;
+  return { x: (dx / d) * 11, y: (to.y - from.y) / t + (BALL.fall / 2) * t, z: (dz / d) * 11 };
+}

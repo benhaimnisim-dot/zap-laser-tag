@@ -1,6 +1,6 @@
 // Who is in the room, who hosts it, the clock, the teams and the health records.
 // No drawing or network here: `send` carries messages out, `receive` takes them in.
-import { MATCH, Fighter, cleanSummary, table, maxHpFor, BEASTS, HATS, MASKS, CAPES, SHIELDS, GUNS } from "./rules.js?v=5";
+import { MATCH, Fighter, cleanSummary, table, maxHpFor, BEASTS, HATS, MASKS, CAPES, SHIELDS, GUNS } from "./rules.js?v=6";
 
 const BEAT = 900, LOST = 7000, GONE = 25000, RESEND = 260, GIVE_UP = 5000, SETTLE = 1600;
 const text = (v, n) => String(v ?? "").slice(0, n), one = (v, set, or) => (Object.hasOwn(set, v) ? v : or);
@@ -47,7 +47,7 @@ export class Room {
   }
   start(now, rand) {
     if (!this.isHost) return;
-    const h = this.host, people = 1 + this.others.size; h.phase = "play"; h.round++; h.final = null;
+    const h = this.host, people = 1 + this.others.size; h.phase = "play"; h.round++; h.seed = 1 + Math.floor((rand || Math.random)() * 1e6); h.final = null;
     h.bots = makeBots(this.open ? 9 : Math.max(0, Math.min(MATCH.seats - people, h.cfg.bots)), this.roster().map((p) => p.name), rand);
     this.balance(); this.end = now + (this.open ? 864e5 : MATCH.ms) + MATCH.countdownMs; this.enter(now); this.beat(true, now);
   }
@@ -72,17 +72,17 @@ export class Room {
 
   // ---------- hits ----------
   /** Somebody on this phone (me, or a computer player when hosting) hit somebody. */
-  hit(by, to, damage, now) {
+  hit(by, to, damage, now, fx = 0) {
     const id = this.me.id + ":" + ++this.hitN;
-    if (to === this.me.id || (this.isHost && this.botFights.has(to))) return this.apply(id, by, to, damage, now);
-    this.waiting.set(id, { to, at: now, sent: now, msg: { k: "x", id, to, by, dmg: damage, r: this.myRound } }); this.send(this.waiting.get(id).msg);
+    if (to === this.me.id || (this.isHost && this.botFights.has(to))) return this.apply(id, by, to, damage, now, fx);
+    this.waiting.set(id, { to, at: now, sent: now, msg: { k: "x", id, to, by, dmg: damage, fx, r: this.myRound } }); this.send(this.waiting.get(id).msg);
   }
-  apply(id, by, to, damage, now) {
+  apply(id, by, to, damage, now, fx) {
     const f = to === this.me.id ? this.fight : this.botFights.get(to);
     if (!f || !this.foes(by, to) || this.phase !== "play") return;
     const what = f.takeHit(id, by, damage, now);
     if (what === "repeat") return this.beat(true, now);
-    if (to === this.me.id) this.on("hurt", { what, by }); else this.on("bothurt", { what, by, id: to });
+    if (to === this.me.id) this.on("hurt", { what, by, fx }); else this.on("bothurt", { what, by, id: to, fx });
     if (what === "down") this.on("feed", { by, id: to });
     if (by === this.me.id && what !== "ignored") this.on("score", { to, what });
     if (to === this.me.id || !this.botFights.has(by)) this.soon = Math.min(this.soon || Infinity, now + 70);
@@ -97,7 +97,7 @@ export class Room {
   receive(m, now) {
     const old = this.others.get(m.from);
     if (m.k === "bye") { if (old) { this.others.delete(m.from); this.on("left", old); if (this.host?.id === m.from) this.hostSeen = now - LOST + 400; this.on("players"); } return; }
-    if (m.k === "x") { if (m.r === this.myRound && (m.by === m.from || (this.host?.id === m.from && this.botFights.has(m.by)))) this.apply(String(m.id), m.by, m.to, m.dmg, now); return; }
+    if (m.k === "x") { if (m.r === this.myRound && (m.by === m.from || (this.host?.id === m.from && this.botFights.has(m.by)))) this.apply(String(m.id), m.by, m.to, m.dmg, now, m.fx | 0); return; }
     if (m.k !== "s" || (old && m.n <= old.n)) return;
     const p = old || { id: m.from, downs: 0 };
     Object.assign(p, { n: m.n, last: now, name: text(m.me?.name, 14) || "שחקן", look: cleanLook(m.me?.look), level: Math.min(99, m.me?.level | 0) || 1, joined: +m.me?.joined || now });
@@ -112,7 +112,7 @@ export class Room {
     if (mine && mine.id !== from && (h.term < mine.term || (h.term === mine.term && from > mine.id))) return;
     if (h.id !== from) return;
     const was = mine?.phase, had = mine?.final; this.hostSeen = now;
-    this.host = { id: from, term: h.term | 0, cfg: { map: text(h.cfg?.map, 12), mode: h.cfg?.mode === "team" ? "team" : "ffa", bots: h.cfg?.bots | 0, skill: h.cfg?.skill | 0 }, phase: ["lobby", "play", "end"].includes(h.phase) ? h.phase : "lobby", round: h.round | 0, teams: Object(h.teams), bots: (h.bots || []).slice(0, 12).map((b) => ({ id: text(b.id, 6), bot: true, name: text(b.name, 14), level: 1, look: cleanLook(b.look) })), final: h.final };
+    this.host = { id: from, term: h.term | 0, cfg: { map: text(h.cfg?.map, 12), mode: h.cfg?.mode === "team" ? "team" : "ffa", bots: h.cfg?.bots | 0, skill: h.cfg?.skill | 0 }, phase: ["lobby", "play", "end"].includes(h.phase) ? h.phase : "lobby", round: h.round | 0, seed: h.seed | 0 || 1, teams: Object(h.teams), bots: (h.bots || []).slice(0, 12).map((b) => ({ id: text(b.id, 6), bot: true, name: text(b.name, 14), level: 1, look: cleanLook(b.look) })), final: h.final };
     const end = now + (+h.left || 0);
     if (!this.end || Math.abs(end - this.end) > 1500 || end < this.end) this.end = end; // the quickest message has the truest clock
     if (this.host.phase === "play" && this.host.round !== this.myRound) { this.end = end; this.enter(now); }

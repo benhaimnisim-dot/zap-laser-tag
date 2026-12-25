@@ -1,7 +1,7 @@
 // Everything a fighter can wear or hold: weapons, hats, masks and capes, built from simple shapes.
-import * as T from "./lib/three.js?v=5";
-import { Builder, picture, seeded } from "./build.js?v=5";
-import { GUNS, CAPES } from "./rules.js?v=5";
+import * as T from "./lib/three.js?v=6";
+import { Builder, picture, seeded } from "./build.js?v=6";
+import { GUNS, CAPES } from "./rules.js?v=6";
 
 export const DARK = 0x1d1f1b, STEEL = 0x6d757b;
 export const shared = {};
@@ -98,9 +98,21 @@ export function makeGun(id) {
   if (id === "storm") { b.add("flat", 0x23262a, rbox(0.05, 0.13, 0.08), 0, -0.09, -0.12, -0.15); for (let i = 0; i < 5; i++) { const a = i * 1.257; tubeZ("flat", mid, 0.01, 0.012, 0.28, Math.cos(a) * 0.03, 0.02 + Math.sin(a) * 0.03, -0.34); } tubeZ("glow", c, 0.012, 0.012, 0.26, 0, 0.02, -0.33); ringZ("flat", c, 0.044, 0.009, 0.02, -0.42); ringZ("flat", body, 0.046, 0.012, 0.02, -0.25); }
   if (id === "burst") { b.add("flat", body, rbox(0.1, 0.075, 0.24), 0, 0.02, -0.28); for (const x of [-0.027, 0.027]) { tubeZ("flat", mid, 0.026, 0.026, 0.2, x, 0.025, -0.38); tubeZ("glow", c, 0.017, 0.017, 0.205, x, 0.025, -0.381); } b.add("flat", 0x23262a, rbox(0.07, 0.045, 0.13), 0, -0.035, -0.28); }
   if (id === "beam") { for (const s of [-1, 1]) b.add("flat", mid, rbox(0.014, 0.045, 0.52), s * 0.03, 0.02, -0.43); tubeZ("glow", c, 0.008, 0.013, 0.46, 0, 0.02, -0.42); for (let i = 0; i < 5; i++) ringZ("flat", i % 2 ? body : c, 0.024, 0.006, 0.02, -0.27 - i * 0.075); tubeZ("flat", 0x23262a, 0.024, 0.024, 0.16, 0, 0.14, -0.06); tubeZ("glow", c, 0.019, 0.019, 0.004, 0, 0.14, 0.022); b.add("flat", mid, rbox(0.02, 0.04, 0.04), 0, 0.115, -0.06); b.add("flat", body, rbox(0.05, 0.08, 0.16), 0, 0.01, 0.16); }
-  if (id === "boom") { tubeZ("flat", body, 0.062, 0.066, 0.34, 0, 0.03, -0.3); tubeZ("flat", mid, 0.072, 0.06, 0.05, 0, 0.03, -0.48); tubeZ("glow", c, 0.05, 0.05, 0.006, 0, 0.03, -0.503); for (let i = 0; i < 3; i++) ringZ("glow", c, 0.066, 0.006, 0.03, -0.2 - i * 0.08); b.add("flat", 0x23262a, rbox(0.045, 0.1, 0.05), 0, -0.07, -0.25); }
+  if (id === "boom") { tubeZ("flat", body, 0.062, 0.066, 0.34, 0, 0.03, -0.3); tubeZ("flat", mid, 0.072, 0.06, 0.05, 0, 0.03, -0.48); tubeZ("glow", c, 0.05, 0.05, 0.006, 0, 0.03, -0.503); for (let i = 0; i < 3; i++) ringZ("glow", c, 0.066, 0.006, 0.03, -0.2 - i * 0.08); b.add("flat", 0x23262a, rbox(0.045, 0.1, 0.05), 0, -0.07, -0.25); tubeZ("flat", body, 0.05, 0.056, 0.2, 0, 0.05, 0.16); tubeZ("flat", mid, 0.07, 0.052, 0.07, 0, 0.05, 0.27); b.add("flat", 0x23262a, rbox(0.03, 0.07, 0.07), -0.07, 0.09, -0.16); }
   const g = finish(b); g.userData.muzzle = new T.Vector3(0, 0.02, { pulse: -0.47, storm: -0.5, burst: -0.5, beam: -0.7, boom: -0.53 }[id]);
   return g;
+}
+/** An injector full of health. */
+export function makeSyringe() {
+  const b = new Builder(), c = 0x4dff8a;
+  b.add("glow", c, tube(0.065, 0.065, 0.24)); for (const y of [-0.14, 0.14]) b.add("flat", 0xe8ece8, tube(0.085, 0.085, 0.05), 0, y); b.add("flat", 0xe8ece8, tube(0.02, 0.02, 0.16), 0, 0.24); b.add("flat", 0xe8ece8, rbox(0.15, 0.03, 0.09), 0, 0.33); b.add("flat", 0x8a949c, tube(0.03, 0.008, 0.12), 0, -0.22);
+  for (const x of [-1, 1]) b.add("flat", 0xe8ece8, rbox(0.014, 0.26, 0.03), x * 0.07, 0);
+  return finish(b);
+}
+export function makeNade() {
+  const b = new Builder(), c = 0xffd23d;
+  b.add("flat", 0x2f3338, ball(0.1)); b.add("glow", c, ring(0.1, 0.014, 20)); b.add("glow", c, ring(0.1, 0.014, 20).rotateX(H)); b.add("flat", 0x8a949c, tube(0.04, 0.05, 0.06), 0, 0.11);
+  return finish(b);
 }
 
 export function makeCape(id) {

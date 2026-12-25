@@ -6,13 +6,29 @@ export const GUNS = {
   storm: { name: "סופה", text: "יורה ברצף מהיר", price: 300, damage: 9, cooldown: 90, spread: 0.032, ammo: 36, reload: 1700, range: 70, color: 0xffa51f, kick: 0.6 },
   burst: { name: "רסס", text: "קטלני מקרוב", price: 400, damage: 9, pellets: 8, cooldown: 850, spread: 0.075, ammo: 6, reload: 1600, range: 24, color: 0x9dff4a, kick: 2 },
   beam: { name: "קרן", text: "מדויק לרחוק", price: 700, damage: 60, cooldown: 1200, spread: 0, ammo: 4, reload: 1900, range: 200, color: 0xff3f6e, kick: 2.2, zoom: true },
-  boom: { name: "רעם", text: "כדור אנרגיה מתפוצץ", price: 1000, damage: 70, splash: 3.4, speed: 30, cooldown: 1200, spread: 0, ammo: 3, reload: 2200, range: 120, color: 0xb07bff, kick: 2.4 },
+  boom: { name: "בזוקה", text: "כדור אנרגיה שמתפוצץ", price: 1000, damage: 70, splash: 3.4, speed: 30, cooldown: 1200, spread: 0, ammo: 3, reload: 2200, range: 120, color: 0xb07bff, kick: 2.4 },
 };
 export const GUN_IDS = Object.keys(GUNS);
 export const BEASTS = {
   kerach: { name: "קרח", text: "יליד הסופות, קר ומדויק", glow: 0x58c8ff }, gachal: { name: "גחל", text: "נולד מהאש, לא נסוג", glow: 0xff6a1f }, tzel: { name: "צל", text: "רואים אותו רק כשמאוחר", glow: 0xb06bff },
   chol: { name: "חול", text: "צייד מדבר מהיר עין", glow: 0xffc23a }, yaar: { name: "יער", text: "שקט, סבלני, ענק", glow: 0x8dff5a }, barak: { name: "ברק", text: "פס כסף שחולף ביעף", glow: 0x35f5dc },
 };
+/** What a hit can leave behind, besides damage. */
+export const FX = { freeze: 1, blind: 2 };
+/** One special power for each creature. */
+export const POWERS = {
+  kerach: { name: "סופת קרח", text: "מקפיאה ומאטה את כל מי שקרוב", way: "nova", damage: 35, reach: 7, fx: FX.freeze, color: 0x7fdcff, sound: "freeze" },
+  gachal: { name: "גל להבה", text: "פוגע חזק בכל מי שסביבך", way: "nova", damage: 70, reach: 6.5, color: 0xff6a1f, sound: "explode" },
+  tzel: { name: "זינוק צל", text: "חותך קדימה ואז נעלם לרגע", way: "dash", damage: 60, reach: 1.7, color: 0xb06bff, sound: "dash" },
+  chol: { name: "סופת חול", text: "מסנוורת את כל מי שקרוב", way: "nova", damage: 30, reach: 9, fx: FX.blind, color: 0xffc23a, sound: "dash" },
+  yaar: { name: "נחיתת ענק", text: "קופץ גבוה ומרעיד את האדמה", way: "leap", damage: 75, reach: 6.5, color: 0x8dff5a, sound: "explode" },
+  barak: { name: "מכת ברק", text: "ברקים בשלושת היריבים הקרובים", way: "bolts", damage: 45, reach: 22, color: 0x35f5dc, sound: "zap" },
+};
+export const POWER_MS = 40000;            // a full charge without hitting anybody; hits make it quicker
+export const HEALS = { health: 50, syringe: 30 };
+export const NADES = { start: 2, max: 4, pack: 2 }, NADE_MS = 1700;
+/** Explosions: the bazooka's and the grenade's. */
+export const BLASTS = [{ color: GUNS.boom.color, splash: GUNS.boom.splash, damage: GUNS.boom.damage }, { color: 0xffd23d, splash: 4.2, damage: 80 }];
 export const HATS = {
   none: { name: "בלי כובע", price: 0 }, cap: { name: "מצחייה", price: 80 }, bandana: { name: "בנדנה", price: 120 }, beret: { name: "כומתה", price: 150 }, boonie: { name: "כובע רחב", price: 200 },
   helmet: { name: "קסדה", price: 300 }, samurai: { name: "קסדת סמוראי", price: 600 }, halo: { name: "הילה", price: 800 }, crown: { name: "כתר", price: 1200 },
@@ -39,6 +55,26 @@ export const maxHpFor = (level) => MATCH.baseHp + 5 * Math.max(0, Math.min(UPGRA
 export const coinsFor = (kills, won) => 40 + 15 * kills + (won ? 60 : 0);
 
 const num = (v, max) => Math.max(0, Math.min(max, Math.trunc(+v) || 0));
+
+/** The guns one player carries: their own, which never runs out, and up to two found ones. */
+export class Arsenal {
+  constructor(main) { this.list = [{ id: main, ammo: GUNS[main].ammo, left: Infinity }]; this.at = 0; }
+  get held() { return this.list[this.at]; }
+  /** Returns "new", "more" (already had one) or "full" (own gun in hand and no room; a found gun in hand is traded). */
+  add(id) {
+    const clip = GUNS[id].ammo, have = this.list.findIndex((g) => g.id === id);
+    if (have === 0) return "full";
+    if (have > 0) { const g = this.list[have], top = clip * 3; if (g.left >= top) return "full"; g.left = Math.min(top, g.left + clip * 2); return "more"; }
+    const gun = { id, ammo: clip, left: clip * 2 };
+    if (this.list.length < 3) this.at = this.list.push(gun) - 1; else if (this.at > 0) this.list[this.at] = gun; else return "full";
+    return "new";
+  }
+  pick(i) { if (!this.list[i] || i === this.at) return false; this.at = i; return true; }
+  /** Fills the gun in hand from what is left. */
+  fill() { const g = this.held, n = Math.min(GUNS[g.id].ammo - g.ammo, g.left); g.ammo += n; g.left -= n; }
+  /** An empty found gun is dropped. Returns true when that happened. */
+  drop() { const g = this.held; if (g.ammo > 0 || g.left > 0) return false; this.list.splice(this.at, 1); this.at = 0; return true; }
+}
 
 /** Health of one fighter, kept by the phone that owns them (the host's phone for computer players). */
 export class Fighter {

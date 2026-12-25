@@ -1,7 +1,7 @@
 // A dark studio where the player's own creature stands and can be turned around.
-import * as T from "./lib/three.js?v=5";
-import { Beast } from "./beast.js?v=5";
-import { picture } from "./build.js?v=5";
+import * as T from "./lib/three.js?v=6";
+import { Beast } from "./beast.js?v=6";
+import { picture } from "./build.js?v=6";
 
 export class Showroom {
   constructor() {

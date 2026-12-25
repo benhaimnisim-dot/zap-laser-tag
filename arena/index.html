@@ -10,7 +10,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884">
 <title>ZAP הזירה</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body data-screen="load">
 <canvas id="view"></canvas>
@@ -21,7 +21,7 @@
   <h2 class="head">מי אתה בזירה?</h2>
   <button class="step prev" data-kind="-1" aria-label="הקודם"><svg viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></svg></button>
   <button class="step next" data-kind="1" aria-label="הבא"><svg viewBox="0 0 24 24"><path d="m16 4-8 8 8 8"/></svg></button>
-  <div class="sheet"><p class="who"><b class="kindName"></b> <span class="kindText"></span></p>
+  <div class="sheet"><p class="who"><b class="kindName"></b> <span class="kindText"></span></p><p id="kindPower"></p>
     <div class="tabs sex"><button data-sex="m">גבר</button><button data-sex="f">אישה</button></div>
     <input id="name" aria-label="שם או כינוי" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="שם או כינוי">
     <button id="chosen" class="big">זה אני</button></div>
@@ -64,6 +64,9 @@
       <button data-do="jump" id="jump" aria-label="קפיצה"><svg viewBox="0 0 24 24"><path d="M12 19V6m-6 6 6-6 6 6"/></svg></button>
       <button data-do="shield" id="shield" aria-label="מגן"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg></button>
       <button data-do="reload" id="reload" aria-label="טעינה"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5m2-3v4h-4"/></svg></button>
+      <button data-do="nade" id="nade" aria-label="רימון"><svg viewBox="0 0 24 24"><circle cx="11" cy="14" r="7"/><path d="M9 7V4h5l4 4"/></svg><b id="nades">2</b></button>
+      <button data-do="power" id="power" aria-label="מכה מיוחדת"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/></svg></button>
+      <div id="guns" hidden><button data-do="gun0"><span></span><small></small></button><button data-do="gun1"><span></span><small></small></button><button data-do="gun2"><span></span><small></small></button></div>
       <button data-do="zoom" id="zoom" aria-label="כוונת" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg></button></div>
     <div id="back" hidden><p id="backby"></p><p>חוזרים בעוד</p><strong id="backnum">3</strong></div></div>
   <div id="pause" hidden><div class="sheet"><h2>הפסקה קצרה</h2><p class="note">הקרב ממשיך ברקע.</p>
@@ -78,6 +81,6 @@
   <button id="again" class="big">קרב נוסף</button><button class="leave link">יציאה</button></div></section>
 
 <script src="../lib/mqtt.min.js"></script>
-<script type="module" src="main.js?v=5"></script>
+<script type="module" src="main.js?v=6"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { World, rayBody } from "../arena/physics.js";
-import { Fighter, MATCH, table, maxHpFor } from "../arena/rules.js";
+import { World, rayBody, fly, lob } from "../arena/physics.js";
+import { Fighter, MATCH, table, maxHpFor, Arsenal, GUNS, POWERS, BEASTS } from "../arena/rules.js";
 
 const body = (x, y, z) => ({ x, y, z, vy: 0, air: false, r: 0.38, h: 1.75 });
 const walk = (w, o, dx, dz, n) => { for (let i = 0; i < n; i++) w.move(o, dx, dz, 1 / 60); };
@@ -39,4 +39,18 @@ test("a shield soaks damage first", () => { const f = new Fighter(); f.shield(0,
 test("the table is ranked by knockouts, then damage", () => {
   const f = new Map([["a", { from: { b: [100, 1] }, downs: 1 }], ["b", { from: { a: [90, 0], c: [100, 1] }, downs: 1 }], ["c", { from: { a: [40, 0] }, downs: 0 }]]);
   assert.deepEqual(table([{ id: "a" }, { id: "b" }, { id: "c" }], f).map((r) => r.id + r.kills), ["c1", "b1", "a0"]);
+});
+test("three guns at most, and the own gun always stays", () => {
+  const a = new Arsenal("pulse"); assert.equal(a.add("pulse"), "full"); assert.equal(a.add("boom"), "new"); assert.equal(a.held.id, "boom"); assert.equal(a.add("beam"), "new"); assert.equal(a.list.length, 3);
+  assert.equal(a.add("storm"), "new"); assert.deepEqual(a.list.map((g) => g.id), ["pulse", "boom", "storm"]); assert.equal(a.pick(0), true); assert.equal(a.add("burst"), "full"); assert.equal(a.list.length, 3);
+});
+test("a found gun runs out and is dropped, going back and forth keeps its shots", () => {
+  const a = new Arsenal("pulse"), clip = GUNS.boom.ammo; a.add("boom"); a.held.ammo = 1; a.pick(0); a.pick(1); assert.equal(a.held.ammo, 1); a.fill(); assert.equal(a.held.ammo + a.held.left, clip * 2 + 1);
+  assert.equal(a.add("boom"), "more"); a.held.ammo = a.held.left = 0; assert.equal(a.drop(), true); assert.equal(a.held.id, "pulse"); assert.equal(a.drop(), false); a.held.ammo = 0; assert.equal(a.drop(), false); a.fill(); assert.equal(a.held.ammo, GUNS.pulse.ammo);
+});
+test("every creature has a power", () => { for (const k of Object.keys(BEASTS)) assert.ok(POWERS[k]?.damage > 0 && POWERS[k].damage <= 90 && POWERS[k].reach > 0, k); });
+test("a thrown grenade bounces, stays above the floor and out of walls, and lands where it was aimed", () => {
+  const w = new World(20); w.add(5, 0, -3, 5.3, 3, 3);
+  const n = { p: { x: 0, y: 1.5, z: 0 }, v: { x: 15, y: 3, z: 0 } }; let bounced = 0; for (let i = 0; i < 100; i++) { if (fly(w, n)) bounced++; assert.ok(n.p.y >= 0.099 && n.p.x < 4.95, `${n.p.x} ${n.p.y}`); } assert.ok(bounced > 1); assert.ok(n.p.x < 4.5);
+  const q = { p: { x: 0, y: 1.5, z: 6 }, v: lob({ x: 0, y: 1.5, z: 6 }, { x: -12, y: 0.4, z: 9 }) }; while (!fly(w, q)); assert.ok(Math.hypot(q.p.x + 12, q.p.z - 9) < 1.2, `${q.p.x} ${q.p.z}`);
 });

@@ -25,6 +25,8 @@ Third-person online battles for up to 8 (people and computer players) on three m
 - `beast.js`, `gear.js` – the creatures (fur drawn in layers), masks, hats, capes and weapons; `build.js`, `maps.js` – materials and maps.
 - `battle.js`, `bots.js`, `controls.js`, `effects.js`, `stage.js`, `showroom.js`, `main.js` – the round, computer players, fingers, light effects, quality levels, dressing room and screens.
 
+Things to pick up are scattered from a seed the host sends with each round, so they lie in the same places on every phone. `moves.js` holds the grenades and each creature's special power; the numbers are in `rules.js`.
+
 Coins are earned only by playing. They, and the gear, live in the phone's browser storage. Thumbnails in `arena/art/` are pictures taken from the game.
 
 Tests: `node --test tests/*.test.mjs` for the rules. On every push GitHub Actions also plays a short match in WebKit, Safari's engine, with a still picture in place of the camera.

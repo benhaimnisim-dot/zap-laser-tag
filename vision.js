@@ -1,12 +1,12 @@
 // Camera, and finding a person in the picture. Everything runs on the phone.
 import { ObjectDetector } from "./lib/vision.mjs";
-import { readLook } from "./look.js?v=11";
+import { readLook } from "./look.js?v=12";
 
 const FILES = [["lib/vision_wasm_internal.wasm", 13793926], ["lib/people.tflite", 4602795]];
 const MIN_SCORE = 0.35;
 let detector, loading;
 
-async function download(url, onBytes) {
+export async function download(url, onBytes) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(url + " " + res.status);
   if (!res.body) return new Uint8Array(await res.arrayBuffer());
@@ -32,7 +32,7 @@ export function loadDetector(onProgress) {
     const wasmUrl = URL.createObjectURL(new Blob([wasm], { type: "application/wasm" }));
     // The CPU path is chosen on purpose: the GPU path has given wrong results in iPhone Safari.
     detector = await ObjectDetector.createFromOptions(
-      { wasmLoaderPath: new URL("lib/vision_wasm_internal.js", location.href).href, wasmBinaryPath: wasmUrl },
+      { wasmLoaderPath: new URL("lib/vision_wasm_internal.js", import.meta.url).href, wasmBinaryPath: wasmUrl },
       { baseOptions: { modelAssetBuffer: model, delegate: "CPU" }, runningMode: "IMAGE", scoreThreshold: MIN_SCORE, categoryAllowlist: ["person"], maxResults: 4 },
     );
     URL.revokeObjectURL(wasmUrl);
@@ -42,12 +42,13 @@ export function loadDetector(onProgress) {
   })().catch((e) => { loading = null; throw e; }));
 }
 
-export async function startCamera(video) {
+/** facing: "environment" looks at the others, "user" at whoever holds the phone. */
+export async function startCamera(video, facing = "environment") {
   if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error("no camera"), { name: "NoCamera" });
   const old = video.srcObject;
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: false,
-    video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
+    video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
   });
   old?.getTracks().forEach((t) => t.stop());
   video.srcObject = stream;

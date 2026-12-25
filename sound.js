@@ -68,6 +68,7 @@ const SOUNDS = {
   reload() { burst(900, 0.08, 0.6); tone("sine", 300, 900, 0.35, 0.3, 0.3); burst(1800, 0.07, 0.7, 0.75); },
   hit() { tone("triangle", 880, 890, 0.09, 0.5); tone("triangle", 1320, 1330, 0.16, 0.5, 0.07); },
   whiz() { burst(2600, 0.22, 0.35); },
+  growl() { tone("sawtooth", 150, 62, 0.5, 0.55); tone("square", 96, 48, 0.55, 0.3); burst(260, 0.45, 1.6); burst(620, 0.3, 0.8, 0.05); },
   hurt() { tone("sawtooth", 260, 60, 0.4, 0.7); burst(500, 0.3, 1.2); },
   down() { [440, 350, 280, 175].forEach((f, i) => tone("square", f, f * 0.94, 0.22, 0.35, i * 0.17)); },
   up() { [392, 523, 784].forEach((f, i) => tone("triangle", f, f, 0.16, 0.5, i * 0.09)); },

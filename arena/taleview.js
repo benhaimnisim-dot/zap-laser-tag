@@ -1,5 +1,5 @@
 // The story's own screen: the four chapters as a trail of missions, and a short briefing before each.
-import { CHAPTERS, TALES, VOICES, taleOf, isOpen, nextTale, starCount } from "./story.js?v=11";
+import { CHAPTERS, TALES, VOICES, taleOf, isOpen, nextTale, starCount } from "./story.js?v=12";
 
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 export const starRow = (bits, cls = "") => { const r = el("span", "stars " + cls); r.setAttribute("aria-label", [1, 2, 4].filter((b) => bits & b).length + " מתוך 3 כוכבים"); for (const b of [1, 2, 4]) r.append(el("i", bits & b ? "on" : "", "★")); return r; };

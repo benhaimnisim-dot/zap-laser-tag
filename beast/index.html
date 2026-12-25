@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1830">
+<meta name="format-detection" content="telephone=no">
+<!-- The page can only talk to itself, so camera frames have nowhere to go. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob:">
+<title>ZAP: החבר הופך ליצור</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=12">
+</head>
+<body data-screen="home">
+<video id="cam" playsinline muted autoplay></video>
+<canvas id="gl"></canvas>
+<canvas id="fx"></canvas>
+
+<section id="home" class="screen">
+  <img class="logo" src="../logo.svg?v=12" alt="ZAP">
+  <img class="hero" src="../arena/art/gachal-m.webp" alt="">
+  <div>
+    <h1>החבר הופך ליצור</h1>
+    <p>מכוונים את המצלמה לחבר, והוא מקבל ראש של יצור שזז יחד איתו.</p>
+  </div>
+  <div class="go">
+    <button id="friend" class="big">על חבר</button>
+    <button id="me" class="big soft">עליי, במצלמה הקדמית</button>
+    <p class="tiny">התמונה נשארת בטלפון. לא שומרים אותה ולא שולחים אותה.</p>
+    <a href="../">חזרה למשחק</a>
+  </div>
+</section>
+
+<section id="loading" class="screen"><h2 id="loadText"></h2><div class="bar"><i id="loadBar"></i></div><p class="tiny">בפעם הראשונה זה לוקח קצת זמן.</p></section>
+<section id="problem" class="screen"><h2 id="problemText"></h2><button id="retry" class="big">לנסות שוב</button><a href="../">חזרה למשחק</a></section>
+
+<section id="play" class="screen">
+  <div id="cross"></div>
+  <p id="hint" hidden>כוונו לחבר, שיראו את הראש והכתפיים</p>
+  <div id="stars" hidden><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></div>
+  <a id="out" href="../" aria-label="יציאה"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+  <button id="flip" aria-label="החלפת מצלמה"><svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/></svg></button>
+  <button id="swap"><small>יצור אחר</small><b id="who"></b></button>
+  <button id="fire" aria-label="ירי"><svg viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 9-13h-6z"/></svg></button>
+</section>
+<script type="module" src="main.js?v=12"></script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 // The fighters: furry creatures in battle gear. Fur is drawn as many thin layers around a solid body.
-import * as T from "./lib/three.js?v=11";
-import { Builder } from "./build.js?v=11";
-import { BEASTS, SHIELDS, PAINTS } from "./rules.js?v=11";
-import { DARK, STEEL, rbox, cap, ball, tube, ring, sweep, finish, addHat, addMask, makeGun, makeCape, cut } from "./gear.js?v=11";
+import * as T from "./lib/three.js?v=12";
+import { Builder } from "./build.js?v=12";
+import { BEASTS, SHIELDS, PAINTS } from "./rules.js?v=12";
+import { DARK, STEEL, rbox, cap, ball, tube, ring, sweep, finish, addHat, addMask, makeGun, makeCape, cut } from "./gear.js?v=12";
 
 const H = Math.PI / 2, LAYERS = 40;
 /** Colours: back, belly, face, paws, hair tips. */
@@ -118,6 +118,19 @@ function headOf(kind, sex, hat, mask) {
   paint(b, (x, y, z) => { const front = Math.min(1, Math.max(0, (-z - 0.06) / 0.09)); return [[c.face, front * (kind === "barak" && Math.abs(x) < 0.028 && y > 0.02 ? 0 : 0.85)], [0xffffff, kind === "barak" && Math.abs(x) < 0.022 && y > 0.05 ? 0.75 : 0], [c.paw, y > 0.17 && Math.abs(x) > 0.1 ? 0.35 : 0], [kind === "tzel" ? 0x0d0c14 : kind === "gachal" ? 0x120e0d : c.back, Math.max(0, 0.8 - Math.hypot(Math.abs(x) - 0.085, y - 0.035) / 0.055) * front]]; });
   b.eye = c.eye; addMask(b, mask, glow); addHat(b, hat, glow);
   return b;
+}
+
+/** Only the head and a thick collar of fur, to put on somebody in the camera picture. Looks along -z. */
+export class BeastHead {
+  constructor(look) {
+    this.root = new T.Group(); const furs = [], c = COATS[look.kind], b = new Builder();
+    this.root.add(furry(headOf(look.kind, look.sex, look.hat, look.mask), furs));
+    fur(b, c, ball(0.15, 24, 16), [0, -0.23, 0.05], { s: [1.35, 0.75, 1.1], long: 0.1, comb: [0, -1.1, 0.1] });
+    paint(b, (x, y, z) => [[c.belly, Math.min(1, Math.max(0, (-z - 0.02) / 0.1)) * 0.7]]);
+    this.collar = furry(b, furs); this.root.add(this.collar);
+    this.root.traverse((o) => { o.castShadow = false; });
+  }
+  dispose() { this.root.traverse((o) => o.geometry?.dispose()); this.root.removeFromParent(); }
 }
 
 let soft;

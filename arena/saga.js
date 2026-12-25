@@ -1,9 +1,9 @@
 // One mission of the story while it is played: its places, its radio, and when each step is done.
-import * as T from "./lib/three.js?v=11";
-import { LIVES, VOICES, comesOut } from "./story.js?v=11";
-import { GATES } from "./modes.js?v=11";
-import { seeded } from "./build.js?v=11";
-import { sign } from "./flags.js?v=11";
+import * as T from "./lib/three.js?v=12";
+import { LIVES, VOICES, comesOut } from "./story.js?v=12";
+import { GATES } from "./modes.js?v=12";
+import { seeded } from "./build.js?v=12";
+import { sign } from "./flags.js?v=12";
 
 const LIGHT = 0x2ff5e0, glow = (color, o) => new T.MeshBasicMaterial({ color, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide });
 const WORD = { go: "לכאן", hold: "לעיגול", free: "הכלוב", pick: "רסיס", ride: "שער" };

@@ -1,5 +1,5 @@
 // The ways to play, and their rules as plain numbers. The host's phone runs the step functions. No drawing here.
-import { FLAG } from "./rules.js?v=11";
+import { FLAG } from "./rules.js?v=12";
 
 export const MODES = {
   team: { name: "קבוצות", text: "הקבוצה עם הכי הרבה חיסולים מנצחת.", team: true, bots: 3 },

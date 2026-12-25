@@ -1,6 +1,6 @@
 // Capture the flag. The host's phone decides (stepFlags); every phone shows it (FlagShow).
-import * as T from "./lib/three.js?v=11";
-import { FLAG } from "./rules.js?v=11";
+import * as T from "./lib/three.js?v=12";
+import { FLAG } from "./rules.js?v=12";
 
 /** A free spot between each side's first two starting points. */
 export const basesOf = (map) => map.spawns.slice(0, 2).map(([a, b]) => { const w = map.world, x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, c = w.nearestOpen(w.cellOf(x, z)), [u, v] = c < 0 ? [x, z] : w.cellAt(c % w.n, (c / w.n) | 0); return [u, w.floor(u, v, w.height(u, v) + 0.5), v]; });

@@ -10,8 +10,8 @@ export function resize() {
   g.setTransform(r, 0, 0, r, 0, 0);
 }
 export function bolt(tip, weapon) { bolts.push({ ...tip, c: weapon.color, k: weapon.bolt, t: performance.now() }); }
-export function sparks(big) {
-  const colors = ["#ffb52e", "#ff7a3c", "#fff3c9", "#ffffff"], t = performance.now();
+export function sparks(big, colors = ["#ffb52e", "#ff7a3c", "#fff3c9", "#ffffff"]) {
+  const t = performance.now();
   for (let i = 0, n = calm ? 6 : big ? 44 : 20; i < n; i++) {
     const a = Math.random() * 7, v = 120 + Math.random() * (big ? 620 : 380);
     bits.push({ vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, s: 2 + Math.random() * (big ? 4 : 2.5), c: colors[i % 4], t });

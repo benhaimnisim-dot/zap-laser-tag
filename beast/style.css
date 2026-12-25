@@ -1,0 +1,43 @@
+@font-face{font-family:Rubik;src:url(../fonts/rubik-hebrew-wght-normal.woff2) format("woff2");font-weight:300 900;unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Rubik;src:url(../fonts/rubik-latin-wght-normal.woff2) format("woff2");font-weight:300 900}
+:root{--ink:#14180f;--sun:#ffb52e;--coral:#f2542f;--teal:#2ff5e0;--night:#0e1830;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--night)}
+body{color:#fff;font:500 18px/1.45 Rubik,-apple-system,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;position:fixed;inset:0}
+#cam,#gl,#fx{position:absolute;inset:0;width:100%;height:100%}
+#cam{object-fit:cover}
+#gl{background:#000}/* thin hair leaves see-through points in this canvas */
+#fx{pointer-events:none;z-index:2}
+.mirror #cam,.mirror #gl{transform:scaleX(-1)}
+/* Covered rather than display:none: hiding a live camera video has crashed Safari. */
+.screen{position:absolute;inset:0;visibility:hidden;z-index:3;padding:calc(var(--top) + 24px) 24px calc(var(--bot) + 24px)}
+body[data-screen=home] #home,body[data-screen=loading] #loading,body[data-screen=problem] #problem,body[data-screen=play] #play{visibility:visible}
+#home{background:linear-gradient(#0e183033,#0e1830e6 70%),url(../art/dusk.webp) 50% 100%/cover;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:20px;text-align:center;overflow-y:auto}
+#loading,#problem{background:var(--night);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
+.logo{width:min(62vw,300px)}
+.hero{width:min(44vw,24vh,200px);border-radius:50%;border:5px solid var(--sun)}
+h1{font-size:44px;font-weight:900;line-height:1.05;margin-bottom:12px}
+h2{font-size:26px;font-weight:800;line-height:1.25;max-width:22em}
+#home p{max-width:21em;margin-inline:auto}
+.tiny{font-size:15px;line-height:1.4}
+.go{width:100%;max-width:420px;display:grid;gap:12px}
+a{color:#fff;font-weight:700;padding:10px}
+button{font:800 22px/1.15 Rubik,sans-serif;border:0;color:inherit;touch-action:manipulation;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.big{min-height:68px;border-radius:20px;background:var(--coral);padding:12px 26px}
+.soft{background:#fff;color:var(--ink)}
+.bar{width:min(80%,360px);height:14px;border-radius:7px;background:#ffffff2e;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--sun)}
+#cross{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0005}
+#cross:after{content:"";position:absolute;inset:16px;border-radius:50%;background:#fff}
+#cross.lock{border-color:var(--teal)}#cross.lock:after{background:var(--teal)}
+#hint{position:absolute;left:24px;right:24px;top:calc(var(--top) + 86px);margin:auto;width:fit-content;background:#0e1830d9;border-radius:16px;padding:12px 20px;font-weight:700;text-align:center}
+#stars i{position:absolute;left:0;top:0;font:900 34px/1 Rubik,sans-serif;color:var(--sun);text-shadow:0 2px 0 #0007}
+#out,#flip{position:absolute;top:calc(var(--top) + 14px);width:54px;height:54px;border-radius:50%;background:#0e1830b3;display:grid;place-items:center;padding:0}
+#out{right:16px}#flip{left:16px}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#swap{position:absolute;right:18px;bottom:calc(var(--bot) + 34px);min-height:72px;min-width:128px;border-radius:20px;background:#0e1830cc;display:grid;gap:3px;place-content:center;padding:8px 18px}
+#swap small{font-size:15px;font-weight:600}
+#fire{position:absolute;left:18px;bottom:calc(var(--bot) + 24px);width:104px;height:104px;border-radius:50%;background:var(--coral);border:5px solid #fff;display:grid;place-items:center}
+#fire svg{width:50px;height:50px;fill:#fff;stroke:none}

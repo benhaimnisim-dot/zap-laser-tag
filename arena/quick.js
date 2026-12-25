@@ -1,6 +1,6 @@
 // Quick battle: a public hall where rooms with free seats announce themselves. Players appear under a
 // nickname, everything goes through the relays (no phone learns another's address), and there is no voice.
-import { Link } from "../net.js?v=11";
+import { Link } from "../net.js?v=12";
 
 const NAMES = ["סופה", "נשר", "ברד", "סער", "פנתר", "כוכב", "גל", "רשף", "ינשוף", "דרקון"];
 export const nickname = (rand = Math.random) => `${NAMES[Math.floor(rand() * NAMES.length)]} ${10 + Math.floor(rand() * 90)}`;

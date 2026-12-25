@@ -263,7 +263,7 @@ export const MAPS = {
 
 function sky(o) {
   const c = (v) => new T.Color(v), stars = o.stars ? 1 : 0;
-  return new T.Mesh(new T.SphereGeometry(400, 32, 20), new T.ShaderMaterial({
+  const m = new T.Mesh(new T.SphereGeometry(400, 32, 20), new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false, fog: false,
     uniforms: { a: { value: c(o.top) }, b: { value: c(o.mid) }, c: { value: c(o.low) }, s: { value: new T.Vector3(...o.sun).normalize() }, sc: { value: c(o.sunColor) }, st: { value: stars }, map: { value: cloudMap() }, t: air },
     vertexShader: "varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}",
@@ -272,13 +272,14 @@ function sky(o) {
       float puff(vec2 p){return texture2D(map,p*.085+t*.0006).r*.68+texture2D(map,p*.27-t*.0009).r*.32;}
       void main(){vec3 v=normalize(d);float y=v.y;vec3 k=mix(c,b,smoothstep(-.02,.16,y));k=mix(k,a,smoothstep(.1,.62,y));
       float m=max(dot(v,s),0.);k+=sc*(pow(m,900.)*3.+pow(m,14.)*.28*(1.-st*.6));
-      if(y>.015){vec2 p=v.xz/(y+.14)*1.5;float q=puff(p),l=q-puff(p+s.xz*.42);          // brighter on the side of the sun
+      if(y>.015){vec2 p=v.xz/(y+.14)*1.5;float q=puff(p),l=q-texture2D(map,(p+s.xz*.42)*.085+t*.0006).r*.68-.16;          // brighter on the side of the sun
       vec3 lit=mix(b,vec3(1.),.62)*(1.02+clamp(l*2.4,-.34,.3))+sc*pow(m,6.)*.16;k=mix(k,lit*(1.-st*.66),smoothstep(.5,.72,q)*smoothstep(.015,.2,y)*.86*(1.-st*.45));}
       if(st>.5){vec2 g=floor(v.xz/(abs(y)+.25)*90.);k+=vec3(step(.9975,h(g)))*smoothstep(.1,.5,y)*.8;}
       gl_FragColor=vec4(k,1.);
       #include <colorspace_fragment>
       }`,
   }));
+  m.renderOrder = 0.5; return m; // after the solid things, so that only the visible sky is worked out
 }
 
 /** Builds a map: { world, group, light, spawns, pads, targets, camps, coins }. */

@@ -32,7 +32,7 @@ furMaterial.onBeforeCompile = (s) => {
     float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\n` + s.fragmentShader
     .replace("#include <color_fragment>", `
       float lock=n3(vRoot*vec3(62.,30.,62.)),patchy=vPatch;vec3 lean=vec3(lock-.5,0.,sin(vRoot.x*71.+vRoot.y*43.+vRoot.z*59.)*.3)*vT*2.4;
-      vec3 q=vRoot*430.+lean,cell=floor(q);float away=smoothstep(.45,1.7,length(fwidth(vRoot))*430.),tuft=n3(vRoot*vec3(120.,46.,120.)+lean*.5),hair=mix(h3(cell),.35+.5*tuft,away),reach=(.3+.7*hair)*(.42+.72*lock);   // single hairs up close, soft tufts from afar
+      vec3 q=vRoot*430.+lean,cell=floor(q);float away=smoothstep(.45,1.7,length(fwidth(vRoot))*430.),tuft=.5+.25*(sin(vRoot.x*113.+lock*5.)+sin(vRoot.z*127.+vRoot.y*31.+lock*4.)),hair=mix(h3(cell),.35+.5*tuft,away),reach=(.3+.7*hair)*(.42+.72*lock);   // single hairs up close, soft tufts from afar
       float thin=1.-vT/reach;if(thin<0.)discard;
       float off=length(fract(q)-.5),wide=.36+.5*sqrt(thin),edge=fwidth(off)+.05,a=vT<.12?1.:mix(1.-smoothstep(wide-edge,wide+edge,off),smoothstep(0.,.45,thin),away);if(a<.08)discard;
       vec3 c=mix(vColor.rgb,vTip,smoothstep(.35,1.,vT)*.5)*(.86+.28*patchy);

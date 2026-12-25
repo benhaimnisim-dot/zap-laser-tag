@@ -131,3 +131,5 @@ footer{position:absolute;bottom:calc(var(--bot) + 16px);inset-inline:20px;displa
 #awards div{background:var(--ink);color:#fff;border-radius:14px;padding:8px 12px}#awards small{display:block;font-size:13px;color:var(--sun);line-height:1.3}#awards b{font-size:16px;line-height:1.25;display:block}
 #cover.light{background:rgba(27,33,20,.38)}#cover.light p{text-shadow:0 1px 4px var(--ink)}
 .stage>img{top:auto;bottom:0;height:83%;transform:translateX(-50%)}
+.logo{font-size:44px;line-height:1;font-weight:900;font-style:italic;letter-spacing:-.02em;color:var(--sun);text-shadow:0 3px 0 var(--ink)}
+.stage .logo{position:absolute;top:0;left:22px;z-index:1}

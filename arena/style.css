@@ -95,3 +95,5 @@ dt{font-size:13px;font-weight:600}dd{margin:0;font-size:22px;font-weight:900;lin
 #back{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;background:#14180f66;pointer-events:none;font-weight:700;font-size:20px}#back strong{font-size:84px;font-weight:900;line-height:1}
 #pause{position:absolute;inset:0;background:#14180fa6}.note{margin-top:-6px}
 @media (orientation:landscape) and (max-height:560px){.sheet{inset:0 0 0 auto;margin:0;width:min(46vw,430px);border-radius:26px 0 0 26px;align-content:center;padding:14px calc(20px + var(--r)) 14px 20px;overflow-y:auto}.tall{max-height:none;align-content:start;width:min(60vw,520px)}.switch{right:auto;left:14px;margin:0;width:46vw}.purse{right:auto;left:0;margin:0;width:50vw}.head{right:auto;left:0;width:54vw}.prev{right:calc(min(46vw,430px) + 6px)}#big{top:16%}}
+.logo{font-size:44px;line-height:1;font-weight:900;font-style:italic;letter-spacing:-.02em;color:var(--sun);text-shadow:0 3px 0 var(--ink)}
+#home .logo{position:absolute;top:calc(var(--top) + 108px);left:20px;pointer-events:none}#load .logo{font-size:76px}

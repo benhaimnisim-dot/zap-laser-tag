@@ -19,7 +19,7 @@ const check = (name, ok, detail = "") => { console.log(ok ? "PASS" : "FAIL", nam
 const browser = await pw[engine].launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } : {});
 async function phone(name, kind, sex) {
   const c = await browser.newContext({ ...(engine === "webkit" ? pw.devices["iPhone 15"] : { viewport: { width: 393, height: 659 }, hasTouch: true, isMobile: true }), deviceScaleFactor: 1 });
-  await c.addInitScript(([name, kind, sex]) => { if (!localStorage["zap-arena"]) { localStorage["zap-profile"] = JSON.stringify({ name }); localStorage["zap-arena"] = JSON.stringify({ look: { kind, sex, mask: "half" } }); } }, [name, kind, sex]);
+  await c.addInitScript(([name, kind, sex]) => { if (location.protocol !== "about:" && !localStorage["zap-arena"]) { localStorage["zap-profile"] = JSON.stringify({ name }); localStorage["zap-arena"] = JSON.stringify({ look: { kind, sex, mask: "half" } }); } }, [name, kind, sex]);
   const p = await c.newPage(); p.errors = [];
   p.on("pageerror", (e) => p.errors.push(e.message)); p.on("console", (m) => { if (m.type() === "error") { console.log(name, "console:", m.text().slice(0, 400)); if (/shader|WebGL/i.test(m.text())) p.errors.push(m.text().slice(0, 200)); } });
   return p;

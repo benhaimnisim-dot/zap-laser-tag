@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14180f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884">
+<title>זאפ! הזירה</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body data-screen="load">
+<canvas id="view"></canvas>
+
+<section id="load" class="screen"><h2>נכנסים לזירה</h2><p id="loadText">בונים את היצורים והעולם</p></section>
+
+<section id="first" class="screen">
+  <h2 class="head">מי אתה בזירה?</h2>
+  <button class="step prev" data-kind="-1" aria-label="הקודם"><svg viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></svg></button>
+  <button class="step next" data-kind="1" aria-label="הבא"><svg viewBox="0 0 24 24"><path d="m16 4-8 8 8 8"/></svg></button>
+  <div class="sheet"><p class="who"><b class="kindName"></b> <span class="kindText"></span></p>
+    <div class="tabs sex"><button data-sex="m">גבר</button><button data-sex="f">אישה</button></div>
+    <input id="name" aria-label="שם או כינוי" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="שם או כינוי">
+    <button id="chosen" class="big">זה אני</button></div>
+</section>
+
+<section id="home" class="screen">
+  <nav class="switch"><a href="../">יחד, במצלמה</a><b>מרחוק, בזירה</b></nav>
+  <div class="purse"><span id="rank"></span><span class="coin" id="coins"></span></div>
+  <div class="sheet"><dl id="stats"></dl>
+    <button id="fight" class="big">קרב</button>
+    <div class="pair"><button id="train" class="soft">עולם פתוח</button><button id="gear" class="soft">דמות וציוד</button></div></div>
+</section>
+
+<section id="shop" class="screen">
+  <div class="purse"><button id="shopBack" class="soft small">חזרה</button><span class="coin" id="coins2"></span></div>
+  <div class="sheet"><div id="slots" class="slots"></div><div id="items" class="items"></div>
+    <p id="itemText"></p><button id="buy" class="big"></button></div>
+</section>
+
+<section id="lobby" class="screen"><div class="sheet tall">
+  <h2 id="lobbyTitle">קרב חדש</h2>
+  <button id="invite" class="big">שליחת קישור לחבר</button>
+  <div id="maps" class="maps"></div>
+  <div id="setup"><div class="tabs" id="mode"><button data-mode="ffa">כולם נגד כולם</button><button data-mode="team">קבוצות</button></div>
+    <div class="line"><span>יריבי מחשב</span><div class="count"><button id="less" aria-label="פחות">−</button><b id="bots">3</b><button id="plus" aria-label="יותר">+</button></div></div>
+    <div class="tabs three" id="skill"><button data-skill="0">קל</button><button data-skill="1">בינוני</button><button data-skill="2">קשה</button></div></div>
+  <div id="players" class="players"></div>
+  <p id="lobbyText"></p>
+  <button id="start" class="big">מתחילים</button><button class="leave link">יציאה</button>
+</div></section>
+
+<section id="game" class="screen">
+  <div id="touch"><canvas id="over"></canvas><div id="red"></div>
+    <div id="stick"><i id="knob"></i></div>
+    <button id="menu" data-tap aria-label="תפריט"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+    <div id="top"><div id="clock">4:00</div><div id="score"></div></div><div id="feed"></div><div id="big"></div>
+    <div id="life"><strong id="hpnum">100</strong><div class="hp"><i id="hpbar"></i><i id="absorb"></i></div></div>
+    <div id="pad"><button data-do="fire" id="fire" aria-label="ירי"><b id="ammo">14</b><small id="gun"></small></button>
+      <button data-do="jump" id="jump" aria-label="קפיצה"><svg viewBox="0 0 24 24"><path d="M12 19V6m-6 6 6-6 6 6"/></svg></button>
+      <button data-do="shield" id="shield" aria-label="מגן"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg></button>
+      <button data-do="reload" id="reload" aria-label="טעינה"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5m2-3v4h-4"/></svg></button>
+      <button data-do="zoom" id="zoom" aria-label="כוונת" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg></button></div>
+    <div id="back" hidden><p id="backby"></p><p>חוזרים בעוד</p><strong id="backnum">3</strong></div></div>
+  <div id="pause" hidden><div class="sheet"><h2>הפסקה קצרה</h2><p class="note">הקרב ממשיך ברקע.</p>
+    <button id="resume" class="big">חזרה לקרב</button>
+    <div class="line"><span>ירי אוטומטי על יריב בכוונת</span><button id="auto" class="toggle" role="switch"></button></div>
+    <div class="line"><span>מהירות הסיבוב</span><div class="count"><button id="slower" aria-label="לאט יותר">−</button><b id="sense">5</b><button id="faster" aria-label="מהר יותר">+</button></div></div>
+    <div class="line"><span>מוזיקה</span><button id="music" class="toggle" role="switch"></button></div>
+    <button id="quit" class="link">יציאה</button></div></div>
+</section>
+
+<section id="end" class="screen"><div class="sheet tall"><h2 id="result"></h2><p id="resultText"></p><div id="gain"></div><div id="table"></div>
+  <button id="again" class="big">קרב נוסף</button><button class="leave link">יציאה</button></div></section>
+
+<script src="../lib/mqtt.min.js"></script>
+<script type="module" src="main.js?v=4"></script>
+</body>
+</html>

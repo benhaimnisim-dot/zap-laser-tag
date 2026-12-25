@@ -1,5 +1,5 @@
 // All sounds are made on the spot, so there is nothing to download.
-let ctx, out, noise, tune, tuneFilter;
+let ctx, out, noise, tune, tuneFilter, loud = 1;
 
 export function unlockSound() {
   try {
@@ -23,7 +23,7 @@ function tone(type, from, to, len, vol, delay = 0) {
   o.type = type;
   o.frequency.setValueAtTime(from, t);
   o.frequency.exponentialRampToValueAtTime(to, t + len);
-  g.gain.setValueAtTime(vol, t);
+  g.gain.setValueAtTime(Math.max(0.0011, vol * loud), t);
   g.gain.exponentialRampToValueAtTime(0.001, t + len);
   o.connect(g).connect(out);
   o.start(t); o.stop(t + len);
@@ -31,7 +31,7 @@ function tone(type, from, to, len, vol, delay = 0) {
 function burst(freq, len, vol, delay = 0) {
   const t = ctx.currentTime + delay, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
   s.buffer = noise; f.type = "bandpass"; f.frequency.value = freq;
-  g.gain.setValueAtTime(vol, t);
+  g.gain.setValueAtTime(Math.max(0.0011, vol * loud), t);
   g.gain.exponentialRampToValueAtTime(0.001, t + len);
   s.connect(f).connect(g).connect(out);
   s.start(t, Math.random() * 0.5, len);
@@ -44,6 +44,12 @@ const SOUNDS = {
   siren() { for (let i = 0; i < 3; i++) { tone("sawtooth", 420, 760, 0.28, 0.22, i * 0.56); tone("sawtooth", 760, 420, 0.28, 0.22, i * 0.56 + 0.28); } },
   scan() { tone("sine", 900, 1300, 0.08, 0.3); },
   level() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone("triangle", f, f, 0.25, 0.5, i * 0.1)); },
+  burst() { burst(900, 0.22, 1.5); tone("square", 420, 60, 0.16, 0.4); tone("sine", 150, 38, 0.24, 0.9); burst(2600, 0.08, 0.7); },
+  boom() { tone("sine", 95, 240, 0.22, 0.8); tone("sawtooth", 240, 900, 0.25, 0.16); burst(500, 0.2, 0.7); },
+  explode() { tone("sine", 120, 26, 0.7, 1.1); burst(240, 0.6, 2); burst(1300, 0.25, 0.8); },
+  coin() { tone("triangle", 988, 988, 0.08, 0.4); tone("triangle", 1319, 1319, 0.24, 0.4, 0.07); },
+  shieldup() { tone("sine", 240, 760, 0.3, 0.45); tone("triangle", 480, 1520, 0.3, 0.2, 0.05); },
+  jump() { tone("sine", 180, 330, 0.1, 0.16); },
   empty() { tone("square", 190, 140, 0.07, 0.25); },
   reload() { burst(900, 0.08, 0.6); tone("sine", 300, 900, 0.35, 0.3, 0.3); burst(1800, 0.07, 0.7, 0.75); },
   hit() { tone("triangle", 880, 890, 0.09, 0.5); tone("triangle", 1320, 1330, 0.16, 0.5, 0.07); },
@@ -56,7 +62,8 @@ const SOUNDS = {
   win() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone("triangle", f, f, 0.2, 0.5, i * 0.13)); },
   lose() { [392, 370, 349, 262].forEach((f, i) => tone("triangle", f, f, 0.28, 0.45, i * 0.2)); },
 };
-export function play(name) { if (ctx?.state === "running") SOUNDS[name](); }
+/** volume: 1 is close by, near 0 is far away. */
+export function play(name, volume = 1) { if (ctx?.state !== "running" || volume < 0.03) return; loud = volume; SOUNDS[name](); loud = 1; }
 
 // ---------- music: written for this game and played live, so it can follow the match ----------
 const NOTE = (n) => 440 * 2 ** ((n - 69) / 12);

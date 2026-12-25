@@ -1,10 +1,10 @@
-import { Match, RULES, WEAPONS, HEROES, SKINS, rankOf, levelOf, xpForLevel, scoreOf, newStats } from "./game.js?v=3";
-import { Link, randomCode } from "./net.js?v=3";
-import { loadDetector, startCamera, stopCamera, cameraAlive, grab, findPeople } from "./vision.js?v=3";
-import { readLook, hasLegs, packLook, unpackLook, looksGap, SIMILAR } from "./look.js?v=3";
-import { Tracker } from "./players.js?v=3";
-import { unlockSound, play, music, setMusic, muffle, say, setTalk } from "./sound.js?v=3";
-import * as fx from "./fx.js?v=3";
+import { Match, RULES, WEAPONS, HEROES, SKINS, rankOf, levelOf, xpForLevel, scoreOf, newStats } from "./game.js?v=4";
+import { Link, randomCode } from "./net.js?v=4";
+import { loadDetector, startCamera, stopCamera, cameraAlive, grab, findPeople } from "./vision.js?v=4";
+import { readLook, hasLegs, packLook, unpackLook, looksGap, SIMILAR } from "./look.js?v=4";
+import { Tracker } from "./players.js?v=4";
+import { unlockSound, play, music, setMusic, muffle, say, setTalk } from "./sound.js?v=4";
+import * as fx from "./fx.js?v=4";
 
 const $ = (id) => document.getElementById(id);
 const video = $("cam");

@@ -1,5 +1,9 @@
 # זאפ! לייזר טאג
 
+Two games on one site: the live camera game (this folder), and the online arena (`arena/`).
+
+## Camera game
+
 AR laser tag for 2-8 players, solo, in two teams or in infection mode, for iPhone Safari. Static files, no build step: serve the folder over HTTPS.
 
 - `game.js` – match rules. Each phone judges its own health; scores derive from everyone's records of who hit them. Weapons and levels are here too.
@@ -11,5 +15,16 @@ AR laser tag for 2-8 players, solo, in two teams or in infection mode, for iPhon
 The Content-Security-Policy in `index.html` limits connections to this site and the two relays, so camera frames cannot be uploaded. It also blocks the vision library's usage logging, which shows as a harmless console error.
 
 The room creator's phone runs the lobby and starts matches; if it leaves, another phone takes over. Characters, points and levels are kept only in each phone's browser storage. Images in `art/` are original renders. When a script or stylesheet changes, raise the `?v=` number everywhere it appears, so phones do not mix versions.
+
+## Arena
+
+Third-person online battles for up to 8 (people and computer players) on three maps, plus an open valley for practice. Everything on screen is drawn from code with a bundled three.js; there are no model or texture files.
+
+- `rules.js`, `physics.js`, `room.js` – health, prices, walls, paths, hosting and hits, all testable without a screen. The host's phone runs the computer players; if it leaves, another phone takes over.
+- `peers.js` – direct phone-to-phone channels (WebRTC, public STUN), falling back to the encrypted relays of `net.js`.
+- `beast.js`, `gear.js` – the creatures (fur drawn in layers), masks, hats, capes and weapons; `build.js`, `maps.js` – materials and maps.
+- `battle.js`, `bots.js`, `controls.js`, `effects.js`, `stage.js`, `showroom.js`, `main.js` – the round, computer players, fingers, light effects, quality levels, dressing room and screens.
+
+Coins are earned only by playing. They, and the gear, live in the phone's browser storage. Thumbnails in `arena/art/` are pictures taken from the game.
 
 Tests: `node --test tests/*.test.mjs` for the rules. On every push GitHub Actions also plays a short match in WebKit, Safari's engine, with a still picture in place of the camera.

@@ -1,0 +1,43 @@
+// Two phones play a short online round in Safari's engine, through the real relays.
+// Usage: arena-webkit.mjs shots-folder [browser]
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+const [, , shots, engine = "webkit"] = process.argv;
+const pw = await import(process.env.PLAYWRIGHT || "playwright");
+const root = path.resolve(import.meta.dirname, "..");
+const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webp": "image/webp" };
+fs.mkdirSync(shots, { recursive: true });
+http.createServer((q, r) => {
+  const url = new URL(q.url, "http://x").pathname, file = path.join(root, url.endsWith("/") ? url + "index.html" : url);
+  if (!fs.existsSync(file)) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { "content-type": types[path.extname(file)] || "application/octet-stream" });
+  r.end(file.endsWith("arena/rules.js") ? fs.readFileSync(file, "utf8").replace("ms: 240000", "ms: 40000") : fs.readFileSync(file));
+}).listen(8101);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const check = (name, ok, detail = "") => { console.log(ok ? "PASS" : "FAIL", name, detail); if (!ok) process.exitCode = 1; };
+const browser = await pw[engine].launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } : {});
+async function phone(name, kind, sex) {
+  const c = await browser.newContext({ ...(engine === "webkit" ? pw.devices["iPhone 15"] : { viewport: { width: 393, height: 659 }, hasTouch: true, isMobile: true }), deviceScaleFactor: 1 });
+  await c.addInitScript(([name, kind, sex]) => { if (!localStorage["zap-arena"]) { localStorage["zap-profile"] = JSON.stringify({ name }); localStorage["zap-arena"] = JSON.stringify({ look: { kind, sex, mask: "half" } }); } }, [name, kind, sex]);
+  const p = await c.newPage(); p.errors = [];
+  p.on("pageerror", (e) => p.errors.push(e.message)); p.on("console", (m) => { if (m.type() === "error") { console.log(name, "console:", m.text().slice(0, 400)); if (/shader|WebGL/i.test(m.text())) p.errors.push(m.text().slice(0, 200)); } });
+  return p;
+}
+const at = (p, s, ms = 30000) => p.waitForSelector(`body[data-screen=${s}]`, { timeout: ms, state: "attached" }), snap = (p, n) => p.screenshot({ path: `${shots}/${n}.png`, timeout: 60000 });
+const a = await phone("נועם", "gachal", "m"), b = await phone("מאיה", "kerach", "f");
+try {
+  let t = Date.now(); await a.goto("http://localhost:8101/arena/?test"); await at(a, "home", 60000); check("the arena opens", true, `${Date.now() - t} ms`); await wait(2500); await snap(a, "arena-1-home");
+  await a.evaluate(() => { arena.stage.level = 4; arena.stage.resize(); }); await a.click("#fight"); await at(a, "lobby");
+  await b.goto(a.url()); await at(b, "home", 60000); await b.evaluate(() => { arena.stage.level = 4; arena.stage.resize(); }); await b.click("#fight");
+  await a.waitForFunction(() => document.querySelectorAll("#players .row").length === 2, null, { timeout: 30000 }); check("two phones meet through the real relays", true); await snap(a, "arena-2-lobby");
+  for (let i = 0; i < 3; i++) await a.click("#less"); await a.click("#start"); await at(a, "game", 40000); await at(b, "game", 40000); await a.waitForFunction(() => Date.now() > arena.battle.startAt + 500, null, { timeout: 30000 });
+  await b.evaluate(() => { const m = arena.battle.me.body; m.x = 0; m.z = 16; m.y = 0; }); await a.evaluate(() => { const B = arena.battle, m = B.me.body; m.x = 0; m.z = 22; m.y = 0; B.view.yaw = 0; B.view.pitch = -0.05; }); await wait(3500);
+  const far = await a.evaluate(() => { const o = [...arena.battle.actors.values()].find((x) => !x.me); return Math.hypot(o.x, o.z - 16); }); check("a friend's moves arrive", far < 1.5, far.toFixed(2)); console.log("road:", await a.evaluate(() => [...arena.link.peers.values()].map((p) => p.ch?.readyState || "relay").join()));
+  await a.evaluate(() => { arena.mine.auto = true; }); await wait(1500); await snap(a, "arena-3-game"); await wait(4500); await a.evaluate(() => { arena.mine.auto = false; }); await wait(2500);
+  const [x, y] = await Promise.all([a, b].map((p) => p.evaluate(() => arena.room.score().map((r) => [r.name, r.kills, r.downs, r.damage]).join(";")))); check("hits count and both phones agree", x === y && /,[1-9]\d*(;|$)/.test(x), x);
+  await at(a, "end", 60000); await at(b, "end", 20000); await a.waitForSelector("#gain .coin", { timeout: 20000 }); await snap(a, "arena-4-end"); check("the round ends with a winner and coins", true, await a.textContent("#result") + " " + (await a.textContent("#gain")));
+  await a.click("#again"); await at(b, "lobby", 20000); check("back to the lobby together", true);
+} catch (e) { check("flow", false, e.message.split("\n").slice(0, 3).join(" ")); await snap(a, "arena-fail-a").catch(() => {}); await snap(b, "arena-fail-b").catch(() => {}); }
+check("no script errors", !a.errors.length && !b.errors.length, [...a.errors, ...b.errors].slice(0, 4).join(" | "));
+await browser.close(); process.exit(process.exitCode || 0);

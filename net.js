@@ -28,11 +28,13 @@ export class Link {
       this.clients.push(c);
     }
   }
-  async send(msg) {
+  /** Marks a message with its sender and a number of its own. */
+  stamp(msg) { this.lastN = Math.max(this.lastN + 1, Date.now()); return { ...msg, from: this.myId, n: this.lastN }; }
+  send(msg) { return this.post(this.stamp(msg)); }
+  async post(stamped) {
     if (!this.key || this.closed) return;
-    this.lastN = Math.max(this.lastN + 1, Date.now());
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const plain = new TextEncoder().encode(JSON.stringify({ ...msg, from: this.myId, n: this.lastN }));
+    const plain = new TextEncoder().encode(JSON.stringify(stamped));
     const body = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, this.key, plain));
     const out = new Uint8Array(12 + body.length);
     out.set(iv); out.set(body, 12);
@@ -44,6 +46,10 @@ export class Link {
       const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: data.slice(0, 12) }, this.key, data.slice(12));
       msg = JSON.parse(new TextDecoder().decode(plain));
     } catch { return; } // not ours
+    this.accept(msg);
+  }
+  /** Passes a message on once, whichever way it came. */
+  accept(msg) {
     if (this.closed || msg.from === this.myId) return;
     const tag = msg.from + msg.n;
     if (this.seen.has(tag)) return; // the copy from the other relay

@@ -8,7 +8,7 @@ permissions:
 jobs:
   webkit:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,6 +20,11 @@ jobs:
           npx playwright install --with-deps webkit
           curl -sfL -o /tmp/people.jpg https://raw.githubusercontent.com/ultralytics/ultralytics/main/ultralytics/assets/bus.jpg
           node tests/webkit.mjs /tmp/people.jpg /tmp/shots 2>&1 | tee /tmp/webkit.txt
+          exit ${PIPESTATUS[0]}
+      - name: Play an online round in WebKit
+        if: always()
+        run: |
+          node tests/arena-webkit.mjs /tmp/shots 2>&1 | tee -a /tmp/webkit.txt
           exit ${PIPESTATUS[0]}
       - name: Keep the screenshots on a side branch
         if: always()

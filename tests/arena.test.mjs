@@ -108,3 +108,11 @@ test("in the story the boss waits for its turn and no more creatures come than a
   const { taleOf, comesOut } = await import("../arena/story.js"), m = taleOf("1c"), out = (step, got, extra) => [0, 1, 2, 3, 4, 5, 6].filter((i) => comesOut(m, step, i, got, extra));
   assert.deepEqual(out(m.steps[0], 0), [1, 2, 3]); assert.deepEqual(out(m.steps[0], 4), [1]); assert.deepEqual(out(m.steps[1], 0), [0, 1]); assert.deepEqual(out(m.steps[1], 0, 2), [0, 1, 2, 3]); assert.ok(!out(m.steps[1], 1).includes(0));
 });
+
+test("a newcomer who got no copy of the clan asks for it, and a member answers", async () => {
+  const { ClanSync, found } = await import("../arena/clan.js"); const members = [];
+  const make = (clan, id) => { const s = new ClanSync(clan, id, () => {}); Object.defineProperty(s, "online", { value: true }); s.send = s.hold = (m) => { for (const o of members) if (o !== s) o.hear(m); }; members.push(s); return s; };
+  const clan = found("בודקים", 0x3fa85a, "star", 5), a = make(clan, "aaaaaaaaaa"), b = make({ code: clan.code, name: "", color: 0xf2542f, emblem: "bolt", at: 0, gave: {}, built: {} }, "bbbbbbbbbb");
+  a.hear({ k: "ask" }); a.hear({ k: "ask" }); await new Promise((r) => setTimeout(r, 800));
+  assert.equal(b.clan.name, "בודקים"); for (const s of members) { clearTimeout(s.timer); clearTimeout(s.answer); }
+});

@@ -48,15 +48,16 @@ export function give(c, id, name, coins, now) { const g = c.gave[id] || { c: 0 }
 /** Keeps this phone's copy and everybody else's the same. */
 export class ClanSync extends Link {
   constructor(clan, myId, change) { super("clan:" + clan.code, myId, (m) => this.hear(m)); this.keep = true; this.clan = clan; this.change = change; }
-  async open() { await super.open(); this.timer = setTimeout(() => this.push(), 2600); }
+  async open() { await super.open(); this.timer = setTimeout(() => this.push(), 2600); this.asking = setInterval(() => { if (this.clan.at) clearInterval(this.asking); else if (this.online) this.send({ k: "ask" }); }, 2000); }
   hear(m) {
+    if (m.k === "ask") { if (this.clan.at && !this.answer) this.answer = setTimeout(() => { this.answer = null; this.push(); }, 100 + Math.random() * 600); return; } // a newcomer the relays gave no copy to
     if (m.k !== "clan") return; const theirs = clean(m.clan); if (!theirs || theirs.code !== this.clan.code) return; this.met = true; const mine = clean(this.clan), all = merge(mine, theirs), now = JSON.stringify(all);
     if (now !== JSON.stringify(theirs)) { clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), 400 + Math.random() * 1200); } else if (this.timer && !this.dirty) { clearTimeout(this.timer); this.timer = null; }
     if (now !== JSON.stringify(mine)) { Object.assign(this.clan, all); this.change(); }
   }
   /** Tells everybody, and leaves a copy for those who come later. */
   push() { this.timer = null; this.dirty = false; if (!this.clan.at) return; if (!this.online) { this.dirty = true; this.timer = setTimeout(() => this.push(), 1500); return; } this.hold({ k: "clan", clan: clean(this.clan) }); }
-  close() { clearTimeout(this.timer); super.close(); }
+  close() { clearInterval(this.asking); clearTimeout(this.answer); clearTimeout(this.timer); super.close(); }
 }
 
 const SHAPES = {

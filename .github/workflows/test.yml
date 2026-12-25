@@ -1,0 +1,42 @@
+name: Safari engine test
+on:
+  push:
+    branches: [main, "v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  webkit:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --test tests/*.test.mjs
+      - name: Play a match in WebKit
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install webkit
+          curl -sfL -o /tmp/people.jpg https://raw.githubusercontent.com/ultralytics/ultralytics/main/ultralytics/assets/bus.jpg
+          node tests/webkit.mjs /tmp/people.jpg /tmp/shots 2>&1 | tee /tmp/webkit.txt
+          exit ${PIPESTATUS[0]}
+      - name: Open the game in Safari on an iPhone simulator
+        if: always()
+        timeout-minutes: 7
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/shots
+          python3 -m http.server 8123 >/dev/null 2>&1 &
+          id=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [^(]*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl openurl "$id" http://localhost:8123/
+          sleep 25
+          xcrun simctl io "$id" screenshot /tmp/shots/simulator.png
+      - name: Keep the screenshots on a side branch
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp -r /tmp/shots /tmp/webkit.txt /tmp/out/ || true
+          cd /tmp/out && git init -q -b ci-shots && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Screenshots for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-shots

@@ -62,3 +62,26 @@ jobs:
           cd /tmp/out && git init -q -b ci-simulator && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Screenshots for ${GITHUB_SHA}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-simulator
+  android:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pack the Android test app
+        run: |
+          mkdir -p /tmp/out && android/build.sh /tmp/out/zap.apk
+          sha256sum /tmp/out/zap.apk | tee /tmp/out/android.txt
+      - name: Open it on an Android emulator
+        timeout-minutes: 11
+        continue-on-error: true
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          bash android/try.sh /tmp/out 2>&1 | tee -a /tmp/out/android.txt
+      - name: Keep the app and the screenshots on a side branch
+        if: always()
+        run: |
+          cd /tmp/out && git init -q -b ci-android && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Android test app for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-android

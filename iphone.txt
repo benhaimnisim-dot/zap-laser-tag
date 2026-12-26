@@ -1,0 +1,9 @@
+Xcode 26.6
+Build version 17F113
+** BUILD SUCCEEDED **
+io.github.benhaimnisimdot.zap: 24058
+io.github.benhaimnisimdot.zap: 25726
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-12-26 14:25:08.529 Df ZAP[24058:10846] (Foundation) zap report: ["zap://game/index.html","home","ready",true,true,true]
+2026-12-26 14:26:37.644 Df ZAP[25726:11c35] (Foundation) zap report: ["zap://game/arena/index.html","first","fresh",true,true,true]

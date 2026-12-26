@@ -1,0 +1,31 @@
+65fee11d099cbc014e7c2689d63ebbeae35f0380ff391cad69c6452b733026e5  /tmp/out/zap.apk
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+== swangle_indirect -feature -Vulkan
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+Performing Streamed Install
+Success
+Status: ok
+Status: ok
+still running: 2665
+12-26 13:09:38.699   526   556 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-26 13:09:38.699   526   556 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-26 13:09:38.699   526   556 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-26 13:09:38.752   526   558 I ActivityManager: Start proc 2657:com.android.chrome/u0a150 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-26 13:09:39.928   526   558 I ActivityManager: Start proc 2814:com.google.android.webview:webview_service/u0a133 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-26 13:09:40.141  2665  2845 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-26 13:09:40.402   526   558 I ActivityManager: Start proc 2928:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {io.github.benhaimnisimdot.zap/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 13:09:40.607  2665  2871 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.benhaimnisimdot.zap/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-26 13:09:40.607  2665  2871 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 13:09:40.607  2665  2845 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.benhaimnisimdot.zap/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-26 13:09:40.607  2665  2845 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 13:09:40.927  2928  2928 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 13:09:42.971   526   558 I ActivityManager: Start proc 3129:com.google.android.webview:webview_apk/u0a133 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-26 13:09:43.943   526   803 W JobServiceContext: Sending onNetworkChanged for a job that isn't started. JobStatus{bc51698 #u0a133/110 com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService u=0 s=10133 NET READY}
+12-26 13:09:43.944  2814  2814 W JobService: onNetworkChanged() not implemented in org.chromium.android_webview.services.AwVariationsSeedFetcher. Must override in a subclass.
+12-26 13:09:45.091  3129  3129 W JobService: onNetworkChanged() not implemented in org.chromium.android_webview.nonembedded.AwComponentUpdateService. Must override in a subclass.
+12-26 13:09:45.791  3129  3241 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-26 13:09:51.555  3243  3309 W id.gms.unstable: Verification of org.chromium.net.ExperimentalBidirectionalStream org.chromium.net.impl.CronetUrlRequestContext.a(java.lang.String, org.chromium.net.BidirectionalStream$Callback, java.util.concurrent.Executor, java.lang.String, java.util.List, int, boolean, java.util.Collection, boolean, int, boolean, int, long) took 125.819ms (524.56 bytecodes/s) (3736B approximate peak alloc)
+12-26 13:10:41.352  4404  4920 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@8b354ad
+OK: killing emulator, bye bye
+OK

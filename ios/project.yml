@@ -1,0 +1,36 @@
+# The Xcode project is generated from this file: `xcodegen` in this folder.
+name: ZAP
+options: { bundleIdPrefix: io.github.benhaimnisimdot, deploymentTarget: { iOS: "16.4" }, createIntermediateGroups: true }
+targets:
+  ZAP:
+    type: application
+    platform: iOS
+    sources:
+      - Game.swift
+      - Assets.xcassets
+      - PrivacyInfo.xcprivacy
+      - { path: www, type: folder }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.benhaimnisimdot.zap
+        MARKETING_VERSION: "15"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: false
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: false
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: ZAP
+        CFBundleDevelopmentRegion: he
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: { UIColorName: Ink }
+        UIStatusBarHidden: true
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSCameraUsageDescription: המצלמה מציגה את החברים שמולך במשחק. התמונה נשארת בטלפון, לא נשמרת ולא נשלחת.
+        NSMicrophoneUsageDescription: המיקרופון מאפשר לדבר עם החברים בזמן הקרב, רק אחרי לחיצה על הכפתור.

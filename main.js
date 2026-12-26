@@ -4,6 +4,7 @@ import { loadDetector, startCamera, stopCamera, cameraAlive, grab, findPeople } 
 import { readLook, hasLegs, packLook, unpackLook, looksGap, SIMILAR } from "./look.js?v=15";
 import { Tracker } from "./players.js?v=15";
 import { unlockSound, play, music, setMusic, muffle, say, setTalk } from "./sound.js?v=15";
+import { publicUrl } from "./site.js?v=15";
 import { opened, settle as land } from "./brand.js?v=15";
 import * as fx from "./fx.js?v=15";
 import { BEASTS, HATS, MASKS } from "./arena/rules.js?v=15";
@@ -181,7 +182,7 @@ function openRoom() {
   link = new Link(code, myId, receive);
   link.open();
   const qr = qrcode(0, "M");
-  qr.addData(location.href); qr.make();
+  qr.addData(publicUrl()); qr.make();
   $("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
   save();
   const phase = match.phase(Date.now());
@@ -838,7 +839,7 @@ document.querySelectorAll(".step").forEach((b) => { b.onclick = () => step(+b.da
 document.querySelectorAll("[data-tab]").forEach((b) => { b.onclick = () => { tab = b.dataset.tab; drawHome(); }; });
 document.querySelectorAll("[data-mode]").forEach((b) => { b.onclick = () => { if (role === "host") { mode = b.dataset.mode; sendState(); save(); drawLobby(); } }; });
 $("share").onclick = async () => {
-  const url = location.href;
+  const url = publicUrl();
   try {
     if (navigator.share) await navigator.share({ title: "ZAP לייזר טאג", text: "מזמינים אותך לקרב לייזר טאג!", url });
     else { await navigator.clipboard.writeText(url); setText("share", "הקישור הועתק"); }

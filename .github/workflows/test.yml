@@ -85,3 +85,20 @@ jobs:
           cd /tmp/out && git init -q -b ci-android && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Android test app for ${GITHUB_SHA}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-android
+  iphone:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the iPhone app and open it on a simulator
+        run: |
+          mkdir -p /tmp/out
+          bash ios/try.sh /tmp/out 2>&1 | tee /tmp/out/iphone.txt
+          exit ${PIPESTATUS[0]}
+      - name: Keep the screenshots on a side branch
+        if: always()
+        run: |
+          cd /tmp/out && git init -q -b ci-iphone && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "iPhone app for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-iphone

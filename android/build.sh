@@ -5,7 +5,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); root=$(dirname "$here"); out=$(realpath -m "$1"); w=$(mktemp -d)
 tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); jar=$(ls "$ANDROID_HOME"/platforms/android-3[4-6]/android.jar | sort -V | tail -1)
 mkdir -p "$w"/{assets/www,classes,dex}
-(cd "$root" && git ls-files | grep -vE '^(android|tests|\.github)/|\.md$|^\.nojekyll$' | tar cf - -T - | tar xf - -C "$w/assets/www")
+(cd "$root" && git ls-files | grep -vE '^(android|ios|tests|\.github)/|\.md$|^\.nojekyll$' | tar cf - -T - | tar xf - -C "$w/assets/www")
 "$tools/aapt2" compile --dir "$here/res" -o "$w/res.zip"
 "$tools/aapt2" link -I "$jar" --manifest "$here/AndroidManifest.xml" --min-sdk-version 28 --target-sdk-version 34 -A "$w/assets" -o "$w/base.apk" "$w/res.zip"
 javac -nowarn -source 8 -target 8 -classpath "$jar" -d "$w/classes" "$here"/src/zap/*.java

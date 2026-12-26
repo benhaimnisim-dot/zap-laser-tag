@@ -16,6 +16,7 @@ import { TaleView, starRow } from "./taleview.js?v=15";
 import { CHAPTERS, TALES, taleOf, bitsFor, keepTale, nextTale, starCount } from "./story.js?v=15";
 import { ClanView, PrizeView } from "./views.js?v=15";
 import { TROPHIES, count, dayOf } from "./prizes.js?v=15";
+import { publicUrl } from "../site.js?v=15";
 import { opened, settle } from "../brand.js?v=15";
 import { rankOf, levelOf, xpForLevel } from "../game.js?v=15";
 import { unlockSound, play, music, muffle, setMusic, setLevels, setTalk, say } from "../sound.js?v=15";
@@ -75,7 +76,7 @@ function shop() {
 }
 
 // ---------- the room ----------
-const inviteLink = () => location.href.split("#")[0] + "#" + code;
+const inviteLink = () => publicUrl().split("#")[0] + "#" + code;
 /** quick: a public room. base: the clan's own place. */
 function enter(theCode, host, map, { quick = false, base = false, tale = null, go = false, lesson = false } = {}) {
   save(); leave(true); showroom.ride(null); code = theCode || randomCode(8); rewarded = 0; const now = clock.now(), solo = !!tale || (map === "valley" && !theCode);

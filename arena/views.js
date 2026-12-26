@@ -1,4 +1,5 @@
 // The clan screen, with its base turning behind it, and the prizes screen.
+import { publicUrl } from "../site.js?v=15";
 import * as T from "./lib/three.js?v=15";
 import { BUILD, DECOR, STYLES, SPOTS, COLORS, EMBLEMS, found, clean, build, give, levelOf, decorAt, styleOf, boxOf, bonusOf, ClanSync, drawEmblem } from "./clan.js?v=15";
 import { DECOR_AT, LOOK_AT } from "./base.js?v=15";
@@ -13,7 +14,7 @@ const row = (list) => { const r = el("div", "items"); r.append(...list); return 
 export class ClanView {
   constructor(app) { this.app = app; this.tab = "build"; this.pick = "hall"; this.spot = 0; this.look = LOOK_AT.hall.slice(); this.turn = 0; this.draft = { color: COLORS[0], emblem: "bolt" }; }
   get clan() { return this.app.mine.clan; }
-  link() { return location.href.split("#")[0] + "#clan-" + this.clan.code; }
+  link() { return publicUrl().split("#")[0] + "#clan-" + this.clan.code; }
   /** Talks to the other members for a while, or as long as the screen is open. */
   sync(ms) { if (!this.clan) return; if (!this.net) { this.net = new ClanSync(this.clan, this.app.uid, () => { this.app.save(); this.stale = true; if (document.body.dataset.screen === "clan") this.draw(); }); this.net.open(); } clearTimeout(this.rest); if (ms) this.rest = setTimeout(() => this.quiet(), ms); }
   quiet() { clearTimeout(this.rest); this.net?.close(); this.net = null; }

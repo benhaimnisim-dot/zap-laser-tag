@@ -13,6 +13,7 @@ for gpu in "swangle_indirect -feature -Vulkan" "guest -feature -Vulkan" "swiftsh
   echo "== $gpu"
   emulator -avd zap -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -skin 480x1000 -camera-back emulated -memory 4096 -gpu $gpu >/tmp/emulator.txt 2>&1 & emu=$!
   if timeout 120 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' && timeout 60 adb install --no-incremental "$out/zap.apk"; then
+    adb shell wm density 180; adb shell settings put secure immersive_mode_confirmations confirmed # a phone's proportions, without the first-time notice
     adb logcat -c; visit ""; sleep 20; look camera; visit arena/; sleep 40; look arena && break
   fi
   tail -5 /tmp/emulator.txt; kill -9 $emu; adb kill-server; sleep 2

@@ -1,10 +1,11 @@
 #!/bin/bash
 # Installs zap.apk from the given folder on an Android emulator and leaves screenshots and the log beside it.
 set -uo pipefail
+export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p "$ANDROID_AVD_HOME"
 out=$1; image="system-images;android-34;google_apis;x86_64"; app=io.github.benhaimnisimdot.zap
 bin=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | sort -V | tail -1); PATH="$bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-(yes || true) | sdkmanager --licenses >/dev/null 2>&1; sdkmanager emulator platform-tools "$image" >/dev/null || exit 1
-echo no | avdmanager create avd -n zap -k "$image" -d pixel_6 --force >/dev/null || exit 1
+(yes 2>/dev/null || true) | sdkmanager --licenses >/dev/null 2>&1; sdkmanager emulator platform-tools "$image" >/dev/null || exit 1
+echo no | avdmanager create avd -n zap -k "$image" -d pixel_6 --force || exit 1
 emulator -avd zap -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back emulated -memory 4096 >/tmp/emulator.txt 2>&1 &
 timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -20 /tmp/emulator.txt; exit 1; }
 adb install "$out/zap.apk" || exit 1

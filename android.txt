@@ -1,0 +1,21 @@
+f06a53ca9de25a3a5d1f45bb642c32b2689c7647c6f67e579c8e52c8a252f075  /tmp/out/zap.apk
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+== swangle_indirect -feature -Vulkan
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+Performing Streamed Install
+Success
+Status: ok
+Status: ok
+still running: 2866
+12-26 14:10:38.580   522   551 I ActivityManager: Start proc 2998:com.google.android.webview:webview_service/u0a134 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-26 14:10:38.795   522   551 I ActivityManager: Start proc 3030:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {io.github.benhaimnisimdot.zap/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 14:10:39.014  2866  3005 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-26 14:10:40.007  3030  3030 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 14:10:43.168   522   551 I ActivityManager: Start proc 3366:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-26 14:10:45.078  3366  3534 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-26 14:10:46.964  1801  2350 W earchbox:search: Verification of void org.chromium.net.impl.CronetUrlRequestContext.stopNetLog() took 249.437ms (208.47 bytecodes/s) (2744B approximate peak alloc)
+12-26 14:11:17.665  4377  4894 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@6ecfa41
+12-26 14:11:24.504  1786  2299 W YouTubeMusic: 	at org.chromium.net.impl.CronetUrlRequest.onError(PG:2)
+OK: killing emulator, bye bye
+OK

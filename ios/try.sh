@@ -2,8 +2,7 @@
 # Builds the iPhone app without signing, opens it on a simulator and leaves screenshots in the given folder. Runs on a Mac.
 set -uo pipefail
 out=$1; cd "$(dirname "$0")"; app=io.github.benhaimnisimdot.zap
-rm -rf www && mkdir www && (cd .. && git ls-files | grep -vE '^(android|ios|tests|\.github)/|\.md$|^\.(nojekyll|gitignore)$' | tar cf - -T -) | tar xf - -C www
-command -v xcodegen >/dev/null || brew install -q xcodegen >/dev/null 2>&1; xcodegen -q || exit 1
+bash prepare.sh || exit 1
 xcodebuild -version
 xcodebuild -project ZAP.xcodeproj -scheme ZAP -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/build CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E 'error:|warning:.*swift|BUILD' | head -40
 built=/tmp/build/Build/Products/Debug-iphonesimulator/ZAP.app; [ -d "$built" ] || exit 1

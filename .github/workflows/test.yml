@@ -3,6 +3,11 @@ on:
   push:
     branches: [main, "v*"]
   workflow_dispatch:
+    inputs:
+      testflight:
+        description: Also send the iPhone app to TestFlight
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -102,3 +107,18 @@ jobs:
           cd /tmp/out && git init -q -b ci-iphone && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "iPhone app for ${GITHUB_SHA}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-iphone
+  testflight:
+    if: github.event_name == 'workflow_dispatch' && inputs.testflight
+    runs-on: macos-26-intel
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign the iPhone app and send it to TestFlight
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER: ${{ secrets.ASC_ISSUER }}
+          APPLE_TEAM: ${{ secrets.APPLE_TEAM }}
+        run: bash ios/release.sh

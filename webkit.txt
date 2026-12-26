@@ -1,0 +1,36 @@
+PASS camera and person finder start 4935 ms
+PASS two phones meet through the real relays 
+PASS scan finishes 
+PASS the friend wears a creature 
+PASS hits count and both phones agree 150 / 150
+PASS sound engine 
+PASS match ends with points דרגה חדשה: לוחם! ‎+300 נקודות לדמות
+PASS no script errors 
+PASS the arena opens 3598 ms
+PASS two phones meet through the real relays 
+PASS a guest changes sides 
+PASS a friend's moves arrive 0.00
+road: open
+PASS hits count and both phones agree נועם,1,0,100;מאיה,0,1,0
+PASS injectors, guns and grenades lie in the same places 22 things
+PASS a friend's power hurts, slows and is seen 75,true,1
+PASS a grenade flies, is seen and hurts 41,1,0
+PASS a guest takes the other side's flag and both phones know [["carried","base"],[0,0],[]]
+PASS bringing it home scores [["base","base"],[0,1],[1]]
+PASS the round ends with a winner and coins ניצחו האדומים ‎+55‎+65 ניסיון
+PASS back to the lobby together 
+PASS a friend joins the clan by its code 
+PASS both walk in the clan's base 
+microphone button: true
+PASS getting on a motorcycle 
+PASS a friend sees the rider 
+PASS the daily gift is given once 
+PASS a story mission moves on and its guards come out 
+PASS a finished mission gives its stars ‎+200‎+225 ניסיוןדרגה חדשה: לוחם
+PASS the number of computer players is remembered 
+PASS a battle on the beach, with its animals 
+PASS no script errors 
+PASS creature trial opens 
+PASS a head is found 213 ms a picture
+PASS the other camera is mirrored 
+PASS no script errors in the trial 

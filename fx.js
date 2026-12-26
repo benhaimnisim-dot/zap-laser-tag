@@ -54,7 +54,7 @@ function drawTag(t) {
   const bw = 124, bx = Math.max(8, Math.min(W - bw - 8, x - bw / 2)), over = info.at ? y - info.at.r * 2.1 - 48 : y - 54;
   const by = over < 168 && info.at ? y + info.at.r * 2.2 : Math.max(168, over); // no room above a creature: under its chin
   g.fillStyle = "#14180f"; g.beginPath(); g.roundRect(bx, by, bw, 44, 12); g.fill();
-  g.fillStyle = "#fff"; g.font = "700 16px Rubik,sans-serif"; g.textAlign = "center"; g.direction = "rtl";
+  g.fillStyle = "#fff"; g.font = "700 16px Plex,sans-serif"; g.textAlign = "center"; g.direction = "rtl";
   g.fillText(info.ally ? info.name + " (איתך)" : info.first ? "מוביל: " + info.name : info.name, bx + bw / 2, by + 19, bw - 16);
   g.fillStyle = "#4b5340"; g.beginPath(); g.roundRect(bx + 10, by + 28, bw - 20, 8, 4); g.fill();
   if (info.hp > 0) { const n = (bw - 20) * info.hp / 100; g.fillStyle = side; g.beginPath(); g.roundRect(bx + bw - 10 - n, by + 28, n, 8, 4); g.fill(); }

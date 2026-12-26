@@ -1,9 +1,10 @@
 // The clan screen, with its base turning behind it, and the prizes screen.
-import * as T from "./lib/three.js?v=14";
-import { BUILD, DECOR, STYLES, SPOTS, COLORS, EMBLEMS, found, clean, build, give, levelOf, decorAt, styleOf, boxOf, bonusOf, ClanSync, drawEmblem } from "./clan.js?v=14";
-import { DECOR_AT, LOOK_AT } from "./base.js?v=14";
-import { MAPS } from "./maps.js?v=14";
-import { GIFTS, giftOf, dayOf, MISSIONS, missionsOf, TROPHIES, newTrophies, count } from "./prizes.js?v=14";
+import { publicUrl } from "../site.js?v=15";
+import * as T from "./lib/three.js?v=15";
+import { BUILD, DECOR, STYLES, SPOTS, COLORS, EMBLEMS, found, clean, build, give, levelOf, decorAt, styleOf, boxOf, bonusOf, ClanSync, drawEmblem } from "./clan.js?v=15";
+import { DECOR_AT, LOOK_AT } from "./base.js?v=15";
+import { MAPS } from "./maps.js?v=15";
+import { GIFTS, giftOf, dayOf, MISSIONS, missionsOf, TROPHIES, newTrophies, count } from "./prizes.js?v=15";
 
 const $ = (id) => document.getElementById(id), hex = (c) => "#" + c.toString(16).padStart(6, "0"), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 function badge(clan, size = 54) { const c = el("canvas", "badge"), g = c.getContext("2d"); c.width = c.height = size * 2; g.fillStyle = hex(clan.color); g.fillRect(0, 0, size * 2, size * 2); drawEmblem(g, clan.emblem, size * 0.4, size * 0.4, size * 1.2); c.style.width = c.style.height = size + "px"; return c; }
@@ -13,7 +14,7 @@ const row = (list) => { const r = el("div", "items"); r.append(...list); return 
 export class ClanView {
   constructor(app) { this.app = app; this.tab = "build"; this.pick = "hall"; this.spot = 0; this.look = LOOK_AT.hall.slice(); this.turn = 0; this.draft = { color: COLORS[0], emblem: "bolt" }; }
   get clan() { return this.app.mine.clan; }
-  link() { return location.href.split("#")[0] + "#clan-" + this.clan.code; }
+  link() { return publicUrl().split("#")[0] + "#clan-" + this.clan.code; }
   /** Talks to the other members for a while, or as long as the screen is open. */
   sync(ms) { if (!this.clan) return; if (!this.net) { this.net = new ClanSync(this.clan, this.app.uid, () => { this.app.save(); this.stale = true; if (document.body.dataset.screen === "clan") this.draw(); }); this.net.open(); } clearTimeout(this.rest); if (ms) this.rest = setTimeout(() => this.quiet(), ms); }
   quiet() { clearTimeout(this.rest); this.net?.close(); this.net = null; }

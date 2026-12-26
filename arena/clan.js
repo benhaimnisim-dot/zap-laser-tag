@@ -1,7 +1,7 @@
 // A clan: friends who share a name, a flag, a money box and a base. There is no server that keeps it.
 // Every member's phone holds a full copy, and copies are joined whenever they meet. An encrypted
 // copy also waits on the public relays, for members who are not online at the same time.
-import { Link, randomCode } from "../net.js?v=14";
+import { Link, randomCode } from "../net.js?v=15";
 
 const text = (v, n) => String(v ?? "").replace(/[<>]/g, "").slice(0, n), num = (v, max) => Math.max(0, Math.min(max, Math.floor(+v) || 0)), CODE = /^[a-z0-9]{16}$/;
 export const COLORS = [0xf2542f, 0xffb52e, 0x3fa85a, 0x2f8fd0, 0x7a52c7, 0xd6417f, 0x23272a], EMBLEMS = ["bolt", "horns", "flame", "star", "claw", "moon"];

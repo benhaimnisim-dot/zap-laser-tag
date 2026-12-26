@@ -1,10 +1,10 @@
 // The beach: a sandy island with a lagoon around it. The same half is built twice, turned half around.
-import * as T from "./lib/three.js?v=14";
-import { Builder, seeded } from "./build.js?v=14";
-import { inland, beachHeight, smooth, SHORE } from "./shore.js?v=14";
-import { sea } from "./water.js?v=14";
-import { sweep } from "./gear.js?v=14";
-import { Life } from "./life.js?v=14";
+import * as T from "./lib/three.js?v=15";
+import { Builder, seeded } from "./build.js?v=15";
+import { inland, beachHeight, smooth, SHORE } from "./shore.js?v=15";
+import { sea } from "./water.js?v=15";
+import { sweep } from "./gear.js?v=15";
+import { Life } from "./life.js?v=15";
 
 const HALF = 31;
 
@@ -13,7 +13,7 @@ export function palmTree(b, x, y, z, h, lean, r) {
   const dir = r() * 6.28, dx = Math.cos(dir) * lean, dz = Math.sin(dir) * lean, at = (t) => [x + dx * t * t, y + h * t, z + dz * t * t], top = at(1);
   b.add("trunk", 0xe2cba6, sweep(at, (t) => (0.24 - t * 0.1 + Math.max(0, 0.1 - t) * 1.6) * (1 + 0.05 * Math.sin(t * h * 9)), Math.round(h * 5), 8));
   for (let k = 0; k < 19; k++) {
-    const a = k * 2.399 + r(), low = k / 19, l = 2.7 + r() * 0.7, leaf = new T.PlaneGeometry(1.25, 1, 4, 7), p = leaf.attributes.position, lift = 1.25 - low * 1.15, drop = 1.5 + low * 1.1;
+    const a = k * 2.399 + r(), low = k / 19, l = 2.7 + r() * 0.7, leaf = new T.PlaneGeometry(1.25, 1, 2, 7), p = leaf.attributes.position, lift = 1.25 - low * 1.15, drop = 1.5 + low * 1.1;
     for (let i = 0; i < p.count; i++) { const t = p.getY(i) + 0.5, side = p.getX(i); p.setXYZ(i, side, lift * t - drop * t * t - Math.abs(side) * (0.32 + t * 0.45), l * t * (1 - low * 0.12)); }
     leaf.computeVertexNormals(); { const n = leaf.attributes.normal; for (let i = 0; i < n.count; i++) if (n.getY(i) < 0) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); }
     b.add("frond", low > 0.86 ? 0xb8995c : [0x86b04c, 0x9cc25a, 0x74a044][k % 3], leaf, ...top, 0, a, 0);
@@ -23,7 +23,7 @@ export function palmTree(b, x, y, z, h, lean, r) {
 }
 const palm = (s, x, z, h, lean, r) => { const y = beachHeight(x, z) - 0.15; s.block(x, y, z, 0.42, h * 0.6, 0.42); return palmTree(s.b, x, y, z, h, lean, r); };
 function rockShape() {
-  const g = new T.IcosahedronGeometry(1, 4), v = g.attributes.position;
+  const g = new T.IcosahedronGeometry(1, 3), v = g.attributes.position;
   for (let i = 0; i < v.count; i++) { const x = v.getX(i), y = v.getY(i), z = v.getZ(i), k = 1 + 0.16 * Math.sin(x * 4 + 1) * Math.cos(z * 3.2 + y) + 0.1 * Math.sin(y * 8 + x * 5) + 0.05 * Math.sin(z * 15 + y * 11) + 0.03 * Math.sin(x * 27); v.setXYZ(i, x * k, y * k, z * k); }
   g.computeVertexNormals(); return g;
 }
@@ -80,7 +80,7 @@ export function makeBeach(Site) {
   for (let i = 0; i < 3000 && tufts.length < 620; i++) { const x = (r() - 0.5) * 46, z = (r() - 0.5) * 56, u = inland(x, z), y = at(x, z); if (u < 5 || Math.hypot(x, z) < 8.5 || Math.sin(x * 0.5 + 1) + Math.cos(z * 0.43) < 0.35 + r() * 0.8 || [...s.w.near(x, z, 0.5)].some((q) => x > q.x0 - 0.4 && x < q.x1 + 0.4 && z > q.z0 - 0.4 && z < q.z1 + 0.4)) continue; tufts.push([x, y + 0.06, z, 0.75 + r() * 0.8]); }
   for (let i = 0; i < 90; i++) { const a = r() * 6.28, x = Math.cos(a) * 24, z = Math.sin(a) * 28.5, u = inland(x, z), q = 0.05 + r() * 0.06; if (u < 0.6 || u > 5) continue; b.add("gloss", [0xf4e3d0, 0xf0b9a0, 0xe9d3b0, 0xd98f77][i % 4], new T.SphereGeometry(1, 6, 3, 0, 6.28, 0, 1.57), x, at(x, z), z, 0.2, r() * 6, 0, [q, q * 0.55, q * 1.25]); }
   // land: dry sand, wet sand at the edge and the bottom of the lagoon
-  const land = new T.PlaneGeometry(116, 116, 124, 124).rotateX(-Math.PI / 2), p = land.attributes.position, uv = land.attributes.uv, col = [], c = new T.Color(), dry = new T.Color(0xf0dcb2), warm = new T.Color(0xe3c48f), wet = new T.Color(0xa98a62), under = new T.Color(0xd9cda3), green = new T.Color(0xa9a468);
+  const land = new T.PlaneGeometry(116, 116, 100, 100).rotateX(-Math.PI / 2), p = land.attributes.position, uv = land.attributes.uv, col = [], c = new T.Color(), dry = new T.Color(0xf0dcb2), warm = new T.Color(0xe3c48f), wet = new T.Color(0xa98a62), under = new T.Color(0xd9cda3), green = new T.Color(0xa9a468);
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), u = inland(x, z); p.setY(i, u < -14 ? Math.max(-7, -0.62 + (u + 14) * 0.22) : H(x, z)); uv.setXY(i, x * 0.3, z * 0.3); }
   land.computeVertexNormals();
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), u = inland(x, z), m = 0.5 + 0.5 * Math.sin(x * 0.31 + Math.sin(z * 0.23) * 2); c.copy(dry).lerp(warm, m * 0.55); if (u > 5) c.lerp(green, 0.3 * smooth(0.2, 1.2, Math.sin(x * 0.5 + 1) + Math.cos(z * 0.43))); c.lerp(wet, 1 - smooth(0.6, 2.7, u + m * 0.7)); if (u < 0) c.lerp(under, smooth(0, -2.5, u) || 1 - smooth(-2.5, 0, u)); const j = 0.96 + r() * 0.08; col.push(c.r * j, c.g * j, c.b * j); }

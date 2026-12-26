@@ -1,9 +1,9 @@
 // Motorcycles: how they look, how they drive, and who sits on them.
-import * as T from "./lib/three.js?v=14";
-import { Builder } from "./build.js?v=14";
-import { BIKES } from "./rules.js?v=14";
-import { DARK, STEEL, rbox, tube, ring, ball, sweep, finish } from "./gear.js?v=14";
-import { play, engine } from "../sound.js?v=14";
+import * as T from "./lib/three.js?v=15";
+import { Builder } from "./build.js?v=15";
+import { BIKES } from "./rules.js?v=15";
+import { DARK, STEEL, rbox, tube, ring, ball, sweep, finish } from "./gear.js?v=15";
+import { play, engine } from "../sound.js?v=15";
 
 const H = Math.PI / 2, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), WHEEL = 0.36, BASE = 0.72;
 export const RIDE = { battle: 12, open: 19, hop: 5.4, reach: 2.1, r: 0.5 };

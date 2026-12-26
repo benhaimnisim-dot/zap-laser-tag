@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0e1830">
+<meta name="theme-color" content="#22271a">
 <meta name="format-detection" content="telephone=no">
 <!-- The page can only talk to itself, so camera frames have nowhere to go. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob:">
 <title>ZAP: החבר הופך ליצור</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="../kit.css?v=15">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body data-screen="home">
 <video id="cam" playsinline muted autoplay></video>
@@ -17,7 +18,7 @@
 <canvas id="fx"></canvas>
 
 <section id="home" class="screen">
-  <img class="logo" src="../logo.svg?v=14" alt="ZAP">
+  <img class="logo" src="../logo.svg?v=15" alt="ZAP">
   <img class="hero" src="../art/beast-gachal-m.webp" alt="">
   <div>
     <h1>החבר הופך ליצור</h1>
@@ -25,14 +26,14 @@
   </div>
   <div class="go">
     <button id="friend" class="big">על חבר</button>
-    <button id="me" class="big soft">עליי, במצלמה הקדמית</button>
+    <button id="me" class="soft">עליי, במצלמה הקדמית</button>
     <p class="tiny">התמונה נשארת בטלפון. לא שומרים אותה ולא שולחים אותה.</p>
-    <a href="../">חזרה למשחק</a>
+    <a class="link" href="../">חזרה למשחק</a>
   </div>
 </section>
 
 <section id="loading" class="screen"><h2 id="loadText"></h2><div class="bar"><i id="loadBar"></i></div><p class="tiny">בפעם הראשונה זה לוקח קצת זמן.</p></section>
-<section id="problem" class="screen"><h2 id="problemText"></h2><button id="retry" class="big">לנסות שוב</button><a href="../">חזרה למשחק</a></section>
+<section id="problem" class="screen"><h2 id="problemText"></h2><button id="retry" class="big">לנסות שוב</button><a class="link" href="../">חזרה למשחק</a></section>
 
 <section id="play" class="screen">
   <div id="cross"></div>
@@ -42,6 +43,6 @@
   <button id="swap"><small>יצור אחר</small><b id="who"></b></button>
   <button id="fire" aria-label="ירי"><svg viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 9-13h-6z"/></svg></button>
 </section>
-<script type="module" src="main.js?v=14"></script>
+<script type="module" src="main.js?v=15"></script>
 </body>
 </html>

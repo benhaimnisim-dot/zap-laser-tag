@@ -1,5 +1,5 @@
 // Collects many small shapes into a few big ones, which phones draw much faster.
-import * as T from "./lib/three.js?v=14";
+import * as T from "./lib/three.js?v=15";
 
 /** The time, for everything that moves in the wind. */
 export const air = { value: 0 };

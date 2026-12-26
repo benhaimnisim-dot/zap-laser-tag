@@ -1,5 +1,5 @@
 // All sounds are made on the spot, so there is nothing to download.
-let ctx, out, noise, tune, tuneFilter, loud = 1;
+let ctx, master, out, noise, tune, tuneFilter, loud = 1, musicLevel = 1, soundLevel = 1;
 
 let micOpen = false;
 /** Call around using the microphone, so that the phone plays and listens together. */
@@ -9,11 +9,12 @@ export function unlockSound() {
     if (navigator.audioSession) navigator.audioSession.type = micOpen ? "play-and-record" : "playback"; // play even with the silent switch on
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
-      out = ctx.createDynamicsCompressor();
-      out.connect(ctx.destination);
+      master = ctx.createDynamicsCompressor();
+      master.connect(ctx.destination);
+      out = ctx.createGain(); out.gain.value = soundLevel; out.connect(master); // everything but the music
       tune = ctx.createGain(); tuneFilter = ctx.createBiquadFilter();
       tune.gain.value = 0; tuneFilter.frequency.value = 18000;
-      tune.connect(tuneFilter).connect(out);
+      tune.connect(tuneFilter).connect(master);
       noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -159,8 +160,12 @@ export function music(next) {
   if (!mood || !next || (next === "fight" && mood === "calm")) step = 0;
   mood = next;
   clock ||= setInterval(runClock, 90);
-  tune.gain.setTargetAtTime(mood && musicOn ? (mood === "calm" ? 0.3 : 0.38) : 0, ctx.currentTime, 0.15);
+  tune.gain.setTargetAtTime(mood && musicOn ? (mood === "calm" ? 0.3 : 0.38) * musicLevel : 0, ctx.currentTime, 0.15);
 }
+/** Each from 0 to 1. Steps feel even to the ear when squared. */
+export function setLevels(tuneLevel, effects) { musicLevel = tuneLevel ** 2; soundLevel = effects ** 2; if (out) out.gain.setTargetAtTime(soundLevel, ctx.currentTime, 0.03); const m = mood; if (m && ctx) { mood = null; music(m); } }
+/** A short buzz, on phones whose browser allows it. */
+export function buzz(pattern) { try { navigator.vibrate?.(pattern); } catch { /* not allowed */ } }
 export function setMusic(on) { musicOn = on; const m = mood; mood = null; if (ctx) { tune.gain.value = 0; music(m); } mood = m; }
 /** Knocked out: the music sounds as if it comes from behind a wall. */
 export function muffle(on) { if (ctx) tuneFilter.frequency.setTargetAtTime(on ? 380 : 18000, ctx.currentTime, 0.08); }

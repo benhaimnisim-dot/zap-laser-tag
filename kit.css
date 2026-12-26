@@ -1,0 +1,41 @@
+/* The field kit: the one place for colours, type, buttons and movement of every screen. Loaded before each page's own sheet. */
+@font-face{font-family:Karantina;src:url(fonts/karantina-hebrew-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Karantina;src:url(fonts/karantina-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2011-206F,U+2212}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-hebrew-hebrew-500-normal.woff2) format("woff2");font-weight:300 599;font-display:swap;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-hebrew-latin-500-normal.woff2) format("woff2");font-weight:300 599;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2011-206F,U+2212}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-hebrew-hebrew-700-normal.woff2) format("woff2");font-weight:600 900;font-display:swap;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-hebrew-latin-700-normal.woff2) format("woff2");font-weight:600 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2011-206F,U+2212}
+:root{
+  --ink:#22271a;--deep:#1a1e13;--olive:#434b32;--moss:#39402b;--khaki:#d3c8a2;--cloth:#c9bd95;--bone:#ece3c8;--orange:#f0702c;--orange2:#c9541a;--grey:#6a6b4f;--good:#3f7d3f;--blue:#4fc3ff;--red:#ff6a45;
+  --text:Plex,-apple-system,"Arial Hebrew",sans-serif;--show:Karantina,Plex,"Arial Hebrew",sans-serif;
+  --round:6px;--gap:12px;--quick:.12s;--calm:.22s;
+  --weave:repeating-linear-gradient(0deg,#0000000f 0 1px,#0000 1px 3px);--mesh:repeating-linear-gradient(0deg,#0000001c 0 1px,#0000 1px 3px),repeating-linear-gradient(90deg,#ffffff0b 0 1px,#0000 1px 3px);
+  --oct:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);
+  --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+body{font:500 17px/1.4 var(--text)}
+button,input,textarea{font-family:var(--text)}
+h2{font:700 46px/.95 var(--show)}h3{font:700 19px/1.2 var(--text)}
+.num,.num *{font-family:var(--show);font-weight:700}
+.ic{width:26px;height:26px;fill:currentColor!important;stroke:none!important;flex:none;display:block}
+
+/* A cloth patch. sewn adds the stitches, hot is the one main action on a screen, dark lies on cloth. */
+.patch{background:var(--weave),var(--cloth);color:var(--ink);border-radius:var(--round);position:relative}
+.patch.dark{background:var(--mesh),var(--ink);color:var(--cloth)}
+.sewn:after{content:"";position:absolute;inset:5px;border:1.5px dashed currentColor;opacity:.5;border-radius:3px;pointer-events:none}
+.patch.hot,.big{background:repeating-linear-gradient(90deg,#0000000e 0 2px,#0000 2px 5px),var(--orange);color:var(--deep)}
+.big{position:relative;width:100%;min-height:62px;padding:4px 18px;border-radius:var(--round);font:700 38px/1 var(--show);box-shadow:0 4px 0 var(--orange2);transition:transform var(--quick),box-shadow var(--quick)}
+.big:not(:disabled):after{content:"";position:absolute;inset:4px;border:1.5px dashed currentColor;opacity:.45;border-radius:3px;pointer-events:none}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 var(--orange2)}
+.big:disabled{background:#b5ab87;color:#5a5a43;box-shadow:none;transform:none}
+.soft{background:var(--mesh),var(--ink);color:var(--bone);border-radius:var(--round);min-height:52px;width:100%;font-size:18px;font-weight:700;transition:transform var(--quick)}
+.soft:active,.patch:is(button,a):active{transform:translateY(2px);filter:brightness(.9)}
+.soft:disabled{background:#b5ab87;color:#5a5a43}
+.small{width:auto;min-height:44px;padding:0 18px;font-size:17px}
+.link{background:none;min-height:44px;font-size:17px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.link:active{opacity:.6}
+:is(button,input,textarea,a):focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+/* Screens slide in shortly, unless the phone or the player asked for less movement. */
+@keyframes come{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:no-preference){body:not(.calm) .screen>:is(.sheet,.purse,#taleBox){animation:come var(--calm) cubic-bezier(.2,.8,.3,1)}}
+.calm *{animation:none!important;transition:none!important}

@@ -1,7 +1,7 @@
 // Builds the clan's base from what the clan has bought. Same shapes and boxes as the battle maps.
-import * as T from "./lib/three.js?v=14";
-import { picture } from "./build.js?v=14";
-import { levelOf, decorAt, styleOf, STYLES, SPOTS, drawEmblem } from "./clan.js?v=14";
+import * as T from "./lib/three.js?v=15";
+import { picture } from "./build.js?v=15";
+import { levelOf, decorAt, styleOf, STYLES, SPOTS, drawEmblem } from "./clan.js?v=15";
 
 const hex = (c) => "#" + c.toString(16).padStart(6, "0"), SKIES = {
   noon: { top: 0x2f73b8, mid: 0xa9cfe6, low: 0xe8e2cc, sun: [0.45, 0.8, 0.35], sunColor: 0xfff0d2, power: 3.4, fill: 0xb7d0e6, ground: 0x8a7a5c, fillPower: 2.5, fog: [50, 220] },

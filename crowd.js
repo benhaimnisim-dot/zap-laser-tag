@@ -1,8 +1,8 @@
 // The players' creatures in the camera match: who is where in the picture, and a creature on each of them.
-import { grab, findPeople } from "./vision.js?v=14";
-import { Finder } from "./beast/pose.js?v=14";
-import { headFromBox } from "./beast/head.js?v=14";
-import { Scene } from "./beast/scene.js?v=14";
+import { grab, findPeople } from "./vision.js?v=15";
+import { Finder } from "./beast/pose.js?v=15";
+import { headFromBox } from "./beast/head.js?v=15";
+import { Scene } from "./beast/scene.js?v=15";
 
 const SEARCH_MS = 260, RECHECK_MS = 450, CALM_MS = 1100, KEEP_MS = 1300, SLOW_MS = 75, FINDERS = 2;
 

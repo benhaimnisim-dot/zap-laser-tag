@@ -1,8 +1,9 @@
 // Who is in the room, who hosts it, the clock, the teams and the health records.
 // No drawing or network here: `send` carries messages out, `receive` takes them in.
-import { MODES, cleanMode, decided, order, resultFor, livesFor } from "./modes.js?v=14";
-import { crewOf } from "./story.js?v=14";
-import { MATCH, Fighter, cleanSummary, table, maxHpFor, BEASTS, HATS, MASKS, CAPES, SHIELDS, GUNS, PAINTS, BIKES } from "./rules.js?v=14";
+import * as clock from "./clock.js?v=15";
+import { MODES, cleanMode, decided, order, resultFor, livesFor } from "./modes.js?v=15";
+import { crewOf } from "./story.js?v=15";
+import { MATCH, Fighter, cleanSummary, table, maxHpFor, BEASTS, HATS, MASKS, CAPES, SHIELDS, GUNS, PAINTS, BIKES } from "./rules.js?v=15";
 
 const BEAT = 900, LOST = 7000, GONE = 25000, RESEND = 260, GIVE_UP = 5000, SETTLE = 1600;
 const text = (v, n) => String(v ?? "").slice(0, n), one = (v, set, or) => (Object.hasOwn(set, v) ? v : or);
@@ -78,7 +79,7 @@ export class Room {
     for (const p of this.others.values()) { p.f = null; p.downs = 0; }
     this.ended = false; this.on("round");
   }
-  beat(force, now = Date.now()) {
+  beat(force, now = clock.now()) {
     if (!force && now - this.lastBeat < BEAT) return;
     this.lastBeat = now;
     const m = { k: "s", me: { name: this.me.name, look: this.me.look, level: this.me.level, joined: this.joined }, r: this.myRound, f: this.fight.summary() };

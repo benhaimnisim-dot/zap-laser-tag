@@ -3,41 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#14180f">
+<meta name="theme-color" content="#22271a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ZAP">
 <meta name="format-detection" content="telephone=no">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884">
 <title>ZAP הזירה</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../brand.css?v=14">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="../brand.css?v=15">
+<link rel="stylesheet" href="../kit.css?v=15">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body data-screen="load">
 <canvas id="view"></canvas>
-<div id="brand" role="img" aria-label="ZAP"><div class="zap"><img src="../logo.svg?v=14" alt=""><img src="../logo.svg?v=14" alt=""><b></b><i></i></div></div>
+<div id="brand" role="img" aria-label="ZAP"><div class="zap"><img src="../logo.svg?v=15" alt=""><img src="../logo.svg?v=15" alt=""><b></b><i></i></div></div>
 
-<section id="load" class="screen"><img class="logo" src="../logo.svg?v=14" alt="ZAP"><h2>נכנסים לזירה</h2><p id="loadText">בונים את היצורים והעולם</p></section>
+<section id="load" class="screen"><img class="logo" src="../logo.svg?v=15" alt="ZAP"><h2>נכנסים לזירה</h2><p id="loadText">בונים את היצורים והעולם</p></section>
 
 <section id="first" class="screen">
-  <h2 class="head">מי אתה בזירה?</h2>
   <button class="step prev" data-kind="-1" aria-label="הקודם"><svg viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></svg></button>
   <button class="step next" data-kind="1" aria-label="הבא"><svg viewBox="0 0 24 24"><path d="m16 4-8 8 8 8"/></svg></button>
-  <div class="sheet"><p class="who"><b class="kindName"></b> <span class="kindText"></span></p><p id="kindPower"></p>
+  <div class="sheet"><h2 class="who">בחירת יצור</h2><p class="who"><b class="kindName"></b> <span class="kindText"></span></p><p id="kindPower"></p>
     <div class="tabs sex"><button data-sex="m">גבר</button><button data-sex="f">אישה</button></div>
     <input id="name" aria-label="שם או כינוי" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="שם או כינוי">
     <button id="chosen" class="big">זה אני</button></div>
 </section>
 
 <section id="home" class="screen">
-  <nav class="switch"><a href="../">יחד, במצלמה</a><b>מרחוק, בזירה</b></nav>
-  <div class="purse rise"><div class="me"><b id="rank"></b><span><i id="xp"></i></span></div><span class="coin pill" id="coins"></span></div>
-  <div id="slot"></div>
+  <div class="patch dark" id="mark"><img id="slot" src="../logo.svg?v=15" alt="ZAP"></div>
+  <div class="tools"><span class="patch num"><span class="coin" id="coins"></span></span><button id="setOpen" class="patch" aria-label="הגדרות"><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#gear"/></svg></button></div>
+  <div class="patch sewn card"><b id="myKind"></b><span id="rank"></span><i class="track"><i id="xp"></i></i><small id="toNext"></small></div>
   <div class="deck rise">
-    <button id="fight" class="big shine">קרב</button>
-    <button id="taleOpen" class="tile tale"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></svg><span><b>סיפור</b><small id="taleNext"></small></span><em id="taleCount"></em></button>
-    <div class="pair"><button id="quick" class="tile"><svg class="ico" viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 8-12h-6z"/></svg>קרב מהיר</button><button id="train" class="tile"><svg class="ico" viewBox="0 0 24 24"><path d="m2 19 6-11 4 7 3-5 7 9z"/><circle cx="17" cy="5" r="2"/></svg>עולם פתוח</button></div>
-    <div class="dock"><button id="gear"><svg class="ico" viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/></svg>ציוד</button><button id="clanOpen"><svg class="ico" viewBox="0 0 24 24"><path d="M5 22V3m0 1c5-3 8 3 14 0v10c-6 3-9-3-14 0"/></svg>קלאן</button><button id="prizesOpen"><svg class="ico" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3c0 4 2 6 4 6m10-6h4c0 4-2 6-4 6m-5 3v4m-4 3h8"/></svg>פרסים</button></div></div>
+    <div class="patch hot sewn go"><button id="fight"><b>קרב</b><span id="fightText"></span></button><button id="change"><span>שינוי</span><span>וחברים</span></button></div>
+    <div class="cards"><button id="taleOpen" class="patch"><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#book"/></svg><span><b>סיפור</b><small id="taleNext"></small></span></button><a class="patch" href="../"><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#camera"/></svg><span><b>במצלמה</b><small>חברים לידך</small></span></a><button id="train" class="patch"><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#hills"/></svg><span><b>עולם פתוח</b><small>בלי שעון</small></span></button></div>
+  </div>
+  <nav class="dock"><b><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#tent"/></svg>מחנה</b><button id="gear"><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#bag"/></svg>ציוד</button><button id="clanOpen"><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#flag"/></svg>קלאן</button><button id="prizesOpen"><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#medal"/></svg>פרסים</button></nav>
 </section>
 
 <section id="shop" class="screen">
@@ -55,7 +55,7 @@
 <section id="prizes" class="screen"><div class="purse"><button id="prizesBack" class="soft small">חזרה</button><span class="coin" id="coins3"></span></div><div class="sheet tall" id="prizeBox"></div></section>
 
 <section id="lobby" class="screen"><div class="sheet tall">
-  <h2 id="lobbyTitle">קרב חדש</h2>
+  <div class="title"><h2 id="lobbyTitle">קרב חדש</h2><button id="quick" class="soft small"><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#bolt"/></svg>קרב מהיר עם זרים</button></div>
   <div id="scan"><div id="qr"></div><div><b>סורקים ונכנסים</b><p>החבר פותח את המצלמה באייפון, מכוון לברקוד ולוחץ על הקישור שמופיע.</p><button id="invite" class="link">חבר רחוק? שליחת קישור</button></div></div>
   <div id="maps" class="maps"></div>
   <div id="setup"><div class="modes" id="mode"></div><p id="modeText"></p>
@@ -64,42 +64,62 @@
   <div id="players" class="players"></div>
   <button id="mic2" class="soft mic" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span></span></button>
   <p id="lobbyText"></p>
-  <button id="start" class="big">מתחילים</button><button class="leave link">יציאה</button>
+  <div class="foot"><button class="leave soft">חזרה</button><button id="start" class="big">מתחילים</button></div>
 </div></section>
 
 <section id="game" class="screen">
   <div id="touch"><canvas id="over"></canvas><div id="red"></div>
     <div id="stick"><i id="knob"></i></div>
-    <button id="menu" data-tap aria-label="תפריט"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
-    <button id="mic" data-tap aria-label="מיקרופון" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-    <div id="top"><div id="clock">4:00</div><div id="score"></div></div><div id="feed"></div><div id="big"></div>
+    <button id="menu" data-tap aria-label="הפסקה"><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#pause"/></svg></button>
+    <button id="mic" data-tap aria-label="מיקרופון" hidden><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#mic"/></svg></button>
+    <div id="top"><div id="clock">4:00</div><div id="score"></div></div><div id="feed"></div><div id="meter" hidden></div><div id="big"></div>
     <div id="radio" hidden><img alt=""><p><b></b><span></span></p></div>
     <div id="life"><strong id="hpnum">100</strong><div class="hp"><i id="hpbar"></i><i id="absorb"></i></div></div>
     <div id="pad"><button data-do="fire" id="fire" aria-label="ירי"><b id="ammo">14</b><small id="gun"></small></button>
-      <button data-do="jump" id="jump" aria-label="קפיצה"><svg viewBox="0 0 24 24"><path d="M12 19V6m-6 6 6-6 6 6"/></svg></button>
-      <button data-do="shield" id="shield" aria-label="מגן"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg></button>
-      <button data-do="reload" id="reload" aria-label="טעינה"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5m2-3v4h-4"/></svg></button>
-      <button data-do="nade" id="nade" aria-label="רימון"><svg viewBox="0 0 24 24"><circle cx="11" cy="14" r="7"/><path d="M9 7V4h5l4 4"/></svg><b id="nades">2</b></button>
-      <button data-do="power" id="power" aria-label="מכה מיוחדת"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/></svg></button>
-      <button data-do="bike" id="bike" aria-label="אופנוע" hidden><svg viewBox="0 0 24 24"><circle cx="5" cy="16" r="3.6"/><circle cx="19" cy="16" r="3.6"/><path d="M5 16l4-6h6l4 6M9 10l3 6h7M15 10l-1-4h3"/></svg></button>
+      <button data-do="jump" id="jump" aria-label="קפיצה"><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#jump"/></svg></button>
+      <button data-do="shield" id="shield" aria-label="מגן"><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#shield"/></svg></button>
+      <button data-do="reload" id="reload" aria-label="טעינה"><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#reload"/></svg></button>
+      <button data-do="nade" id="nade" aria-label="רימון"><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#bomb"/></svg><b id="nades">2</b></button>
+      <button data-do="power" id="power" aria-label="מכה מיוחדת"><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#paw"/></svg></button>
+      <button data-do="bike" id="bike" aria-label="אופנוע" hidden><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#bike"/></svg></button>
       <div id="guns" hidden><button data-do="gun0"><span></span><small></small></button><button data-do="gun1"><span></span><small></small></button><button data-do="gun2"><span></span><small></small></button></div>
-      <button data-do="zoom" id="zoom" aria-label="כוונת" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg></button></div>
+      <button data-do="zoom" id="zoom" aria-label="כוונת" hidden><svg class="ic" aria-hidden="true"><use href="../icons.svg?v=15#aim"/></svg></button></div>
+    <div id="coach" hidden><p></p><i></i><button id="skip" data-tap class="soft small">דילוג</button></div>
     <div id="back" hidden><p id="backby"></p><p>חוזרים בעוד</p><strong id="backnum">3</strong></div></div>
-  <div id="pause" hidden><div class="sheet"><h2>הפסקה קצרה</h2><p class="note">הקרב ממשיך ברקע.</p>
+  <div id="pause" hidden><div class="sheet tall"><h2>הפסקה</h2><p class="note" id="pauseText"></p>
     <button id="resume" class="big">חזרה לקרב</button>
-    <div class="line"><span>ירי אוטומטי על יריב בכוונת</span><button id="auto" class="toggle" role="switch"></button></div>
-    <div class="line"><span>מהירות הסיבוב</span><div class="count"><button id="slower" aria-label="לאט יותר">−</button><b id="sense">5</b><button id="faster" aria-label="מהר יותר">+</button></div></div>
-    <div class="line"><span>חיסכון בסוללה<small>פחות חום, תנועה פחות חלקה</small></span><button id="saver" class="toggle" role="switch"></button></div>
-    <div class="line" id="hearLine"><span>לשמוע חברים</span><button id="hear" class="toggle" role="switch"></button></div>
-    <div class="line"><span>מוזיקה</span><button id="music" class="toggle" role="switch"></button></div>
-    <button id="quit" class="link">יציאה</button></div></div>
+    <div id="prefsInGame"></div>
+    <button id="quit" class="soft">יציאה מהקרב</button></div></div>
 </section>
 
+<section id="settings" class="screen"><div class="purse"><button id="setBack" class="soft small">חזרה</button></div><div class="sheet tall"><h2>הגדרות</h2>
+  <div id="prefsAtHome"><div id="prefs">
+    <h3>צלילים</h3>
+    <div class="line"><span>מוזיקה</span><div class="count" data-vol="music"><button aria-label="מוזיקה חלשה יותר">−</button><b></b><button aria-label="מוזיקה חזקה יותר">+</button></div></div>
+    <div class="line"><span>צלילי המשחק</span><div class="count" data-vol="sfx"><button aria-label="צלילים חלשים יותר">−</button><b></b><button aria-label="צלילים חזקים יותר">+</button></div></div>
+    <div class="line"><span>קריין</span><button id="talk" class="toggle" role="switch" aria-label="קריין"></button></div>
+    <div class="line" id="hearLine"><span>לשמוע חברים</span><button id="hear" class="toggle" role="switch" aria-label="לשמוע חברים"></button></div>
+    <h3>שליטה</h3>
+    <div class="line"><span>ירי אוטומטי<small>יורה לבד כשיריב בכוונת</small></span><button id="auto" class="toggle" role="switch" aria-label="ירי אוטומטי"></button></div>
+    <div class="line"><span>מהירות הסיבוב</span><div class="count"><button id="slower" aria-label="לאט יותר">−</button><b id="sense">5</b><button id="faster" aria-label="מהר יותר">+</button></div></div>
+    <h3>תמונה</h3>
+    <div class="line"><span>פחות תנועה<small>בלי רעידות ובלי נענוע המסך</small></span><button id="calm" class="toggle" role="switch" aria-label="פחות תנועה"></button></div>
+    <div class="line"><span>חיסכון בסוללה<small>פחות חום, תנועה פחות חלקה</small></span><button id="saver" class="toggle" role="switch" aria-label="חיסכון בסוללה"></button></div>
+    <div class="line"><span>מד חלקוּת<small>כמה תמונות בשנייה, בזמן קרב</small></span><button id="gauge" class="toggle" role="switch" aria-label="מד חלקוּת"></button></div>
+  </div></div>
+  <div class="pair"><button id="lesson" class="soft">אימון קצר</button><button id="backupOpen" class="soft">גיבוי ושחזור</button></div></div></section>
+
+<section id="backup" class="screen"><div class="purse"><button id="backupBack" class="soft small">חזרה</button></div><div class="sheet tall"><h2>גיבוי ושחזור</h2>
+  <p>המטבעות, הציוד והדרגה שמורים רק בטלפון הזה. קוד גיבוי מחזיר אותם גם אחרי מחיקה או בטלפון אחר.</p>
+  <button id="backupSave" class="big">שמירת קוד גיבוי</button><p class="note">כדאי לשמור אותו בפתקים. הקוד אישי: מי שמקבל אותו מקבל את כל הציוד.</p>
+  <h3>יש לי קוד</h3><textarea id="backupCode" rows="3" dir="ltr" aria-label="קוד גיבוי" placeholder="ZAP1" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+  <p id="backupText" role="status"></p><button id="backupLoad" class="soft">בדיקת הקוד</button></div></section>
+
 <section id="end" class="screen"><div class="sheet tall"><h2 id="result"></h2><p id="resultText"></p><div id="gain"></div><div id="starList"></div><div id="table"></div>
-  <button id="again" class="big">קרב נוסף</button><button class="leave link">יציאה</button></div></section>
+  <p id="pace"></p><div class="foot"><button class="leave soft">יציאה</button><button id="again" class="big">קרב נוסף</button></div></div></section>
 
 <script src="../lib/mqtt.min.js"></script>
 <script src="../lib/qrcode.js"></script>
-<script type="module" src="main.js?v=14"></script>
+<script type="module" src="main.js?v=15"></script>
 </body>
 </html>

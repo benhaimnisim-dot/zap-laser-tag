@@ -1,7 +1,7 @@
 // Finds a person's body points in the camera picture. Everything runs on the phone.
 import { PoseLandmarker } from "../lib/vision.mjs";
-import { engineAnd } from "../vision.js?v=14";
-import { headFrom, nearest, regionFor, leaving } from "./head.js?v=14";
+import { engineAnd } from "../vision.js?v=15";
+import { headFrom, nearest, regionFor, leaving } from "./head.js?v=15";
 
 const LONG = 640;
 /** How close to look at the middle of the picture while searching. A far person is too small in the whole picture. */

@@ -1,6 +1,6 @@
 // Camera, and finding a person in the picture. Everything runs on the phone.
 import { ObjectDetector } from "./lib/vision.mjs";
-import { readLook } from "./look.js?v=14";
+import { readLook } from "./look.js?v=15";
 
 const ENGINE = ["lib/vision_wasm_internal.wasm", 13793926], MODEL = ["lib/people.tflite", 4602795];
 const MIN_SCORE = 0.35;

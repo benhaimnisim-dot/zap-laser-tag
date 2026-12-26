@@ -1,6 +1,6 @@
 /* The opening: the name slams together where a laser cuts it, then flies to its place on the home screen. */
 #brand{position:fixed;inset:0;z-index:9;display:grid;place-items:center;direction:ltr;overflow:hidden}
-#brand:before{content:"";position:absolute;inset:0;background:radial-gradient(80% 50% at 50% 50%,#0000,#0a0d18cc),#0e1830 url(art/dusk.webp) 50% 100%/cover;transition:opacity .55s}
+#brand:before{content:"";position:absolute;inset:0;background:radial-gradient(80% 50% at 50% 50%,#0000,#1a1e13cc),repeating-linear-gradient(0deg,#0000001c 0 1px,#0000 1px 3px),#434b32;transition:opacity .55s}
 .zap{position:relative;width:min(88vw,520px,140vh);aspect-ratio:726/300;transform-origin:0 0}
 .zap img{position:absolute;inset:0;width:100%;height:100%}
 .zap img:first-child{clip-path:polygon(0 0,100% 0,100% 55.5%,0 58.5%);animation:zap-in .42s .1s cubic-bezier(.2,.9,.3,1.15) both}

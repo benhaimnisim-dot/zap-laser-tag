@@ -1,6 +1,6 @@
 // Talking with friends in the same room. The sound goes straight from phone to phone, encrypted by the browser,
 // and is never recorded or stored. Each open microphone makes its own one-way line to every friend.
-import { micMode } from "../sound.js?v=14";
+import { micMode } from "../sound.js?v=15";
 
 const ICE = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }] };
 const ready = (pc) => (pc.iceGatheringState === "complete" ? null : new Promise((done) => { const t = setTimeout(done, 2000); pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") { clearTimeout(t); done(); } }); }));

@@ -1,6 +1,6 @@
 // Sea and lakes, drawn by one shader: colour by depth, foam at the edge, the sky mirrored in it and glints of sun.
-import * as T from "./lib/three.js?v=14";
-import { seeded, picture, air } from "./build.js?v=14";
+import * as T from "./lib/three.js?v=15";
+import { seeded, picture, air } from "./build.js?v=15";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 let ripples;

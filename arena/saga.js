@@ -1,9 +1,10 @@
 // One mission of the story while it is played: its places, its radio, and when each step is done.
-import * as T from "./lib/three.js?v=14";
-import { LIVES, VOICES, comesOut } from "./story.js?v=14";
-import { GATES } from "./modes.js?v=14";
-import { seeded } from "./build.js?v=14";
-import { sign } from "./flags.js?v=14";
+import * as clock from "./clock.js?v=15";
+import * as T from "./lib/three.js?v=15";
+import { LIVES, VOICES, comesOut } from "./story.js?v=15";
+import { GATES } from "./modes.js?v=15";
+import { seeded } from "./build.js?v=15";
+import { sign } from "./flags.js?v=15";
 
 const LIGHT = 0x2ff5e0, glow = (color, o) => new T.MeshBasicMaterial({ color, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide });
 const WORD = { go: "לכאן", hold: "לעיגול", free: "הכלוב", pick: "רסיס", ride: "שער" };
@@ -18,7 +19,7 @@ export class Saga {
     g.add(this.ring, this.wall, this.pillar, this.core, this.gate, this.cage); g.visible = false; this.cage.visible = false; for (const p of [this.gate, this.cage]) p.traverse((o) => { o.castShadow = true; });
   }
   get step_() { return this.m.steps[this.at]; }
-  get secs() { return this.start ? ((this.ended || Date.now()) - this.start) / 1000 : 0; }
+  get secs() { return this.start ? ((this.ended || clock.now()) - this.start) / 1000 : 0; }
   downs() { let n = 0; for (const [id, f] of this.b.room.fights()) if (id.startsWith("bot") && !(this.m.boss && id === "bot0")) n += f.downs; return n; }
 
   // ---------- places ----------
@@ -87,7 +88,7 @@ export class Saga {
   text() {
     const s = this.step_, life = ` · חיים ${this.lives}`; if (!s) return this.m.name; if (this.ended) return ""; const left = (n) => Math.max(0, Math.ceil(n));
     if (s.do === "boss") { const f = this.b.room.botFights.get("bot0"); return `${VOICES[this.m.boss.who].name} ${f ? Math.ceil((f.hp / f.maxHp) * 100) : 100}%${life}`; }
-    return { go: "להגיע לעיגול", beat: s.n - this.got === 1 ? "נשאר יריב אחד" : `נשארו ${s.n - this.got} יריבים`, pick: `${s.word?.[0] || "רסיסים"} ${this.got} מתוך ${s.n}`, hold: `בעיגול עוד ${left(s.secs - this.time)} שניות`, free: `לפתוח את הכלוב, ${left(s.secs - this.time)}`, ride: `שערים ${this.got} מתוך ${s.gates}, ${left((this.limit - Date.now()) / 1000)} שניות` }[s.do] + life;
+    return { go: "להגיע לעיגול", beat: s.n - this.got === 1 ? "נשאר יריב אחד" : `נשארו ${s.n - this.got} יריבים`, pick: `${s.word?.[0] || "רסיסים"} ${this.got} מתוך ${s.n}`, hold: `בעיגול עוד ${left(s.secs - this.time)} שניות`, free: `לפתוח את הכלוב, ${left(s.secs - this.time)}`, ride: `שערים ${this.got} מתוך ${s.gates}, ${left((this.limit - clock.now()) / 1000)} שניות` }[s.do] + life;
   }
 }
 const wait = (t) => 1700 + t.length * 52;

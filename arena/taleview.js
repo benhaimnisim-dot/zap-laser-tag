@@ -1,5 +1,5 @@
 // The story's own screen: the four chapters as a trail of missions, and a short briefing before each.
-import { CHAPTERS, TALES, VOICES, taleOf, isOpen, nextTale, starCount } from "./story.js?v=14";
+import { CHAPTERS, TALES, VOICES, taleOf, isOpen, nextTale, starCount } from "./story.js?v=15";
 
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 export const starRow = (bits, cls = "") => { const r = el("span", "stars " + cls); r.setAttribute("aria-label", [1, 2, 4].filter((b) => bits & b).length + " מתוך 3 כוכבים"); for (const b of [1, 2, 4]) r.append(el("i", bits & b ? "on" : "", "★")); return r; };
@@ -22,7 +22,7 @@ export class TaleView {
   brief(box, m) {
     document.body.classList.add("briefing"); const bits = this.done[m.id] | 0, sheet = el("section", "brief"), c = m.chapter; sheet.style.setProperty("--pic", `url(art/map-${c.map}.webp)`); const head = el("header"); head.append(el("small", "", `פרק ${c.id}, ${c.name}`), el("h2", "", m.name)); if (m.boss) { const f = el("img", "foe"); f.src = `art/${VOICES[m.boss.who].face}.webp`; f.alt = ""; head.append(f); }
     const talk = el("div", "said"), face = el("img"), words = el("p", "", (m.id.endsWith("a") ? c.text + " " : "") + m.text); face.src = `art/${VOICES.nona.face}.webp`; face.alt = ""; talk.append(face, words); const goals = el("ul", "goals"); for (const [b, t] of [[1, "לסיים את המשימה"], [2, "בלי ליפול אף פעם"], [4, `לסיים בפחות מ־${Math.floor(m.par / 60)}:${String(m.par % 60).padStart(2, "0")} דקות`]]) { const l = el("li", bits & b ? "on" : ""); l.append(el("i", "", "★"), el("span", "", t), el("span", "coin", String(b === 1 ? (m.boss ? 150 : 70) : 50))); goals.append(l); }
-    sheet.append(head, talk, goals); if (m.last && !this.app.mine.owned[c.prize]) sheet.append(el("p", "extra", `ובנוסף, פרס הפרק: ${this.app.itemName(c.prize)}`)); const go = el("button", "big shine", "יוצאים לדרך"); go.onclick = () => { document.body.classList.remove("briefing"); this.app.go(m); }; sheet.append(go); box.replaceChildren(sheet); box.scrollTop = 0;
+    sheet.append(head, talk, goals); if (m.last && !this.app.mine.owned[c.prize]) sheet.append(el("p", "extra", `ובנוסף, פרס הפרק: ${this.app.itemName(c.prize)}`)); const go = el("button", "big", "יוצאים לדרך"); go.onclick = () => { document.body.classList.remove("briefing"); this.app.go(m); }; sheet.append(go); box.replaceChildren(sheet); box.scrollTop = 0;
   }
 }
 const $ = (id) => document.getElementById(id);

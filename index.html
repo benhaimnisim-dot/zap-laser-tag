@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2b3322">
+<meta name="theme-color" content="#22271a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ZAP">
 <meta name="format-detection" content="telephone=no">
@@ -11,23 +11,20 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884">
 <title>ZAP לייזר טאג</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="brand.css?v=14">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="brand.css?v=15">
+<link rel="stylesheet" href="kit.css?v=15">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body data-screen="home">
-<div id="brand" role="img" aria-label="ZAP"><div class="zap"><img src="logo.svg?v=14" alt=""><img src="logo.svg?v=14" alt=""><b></b><i></i></div></div>
+<div id="brand" role="img" aria-label="ZAP"><div class="zap"><img src="logo.svg?v=15" alt=""><img src="logo.svg?v=15" alt=""><b></b><i></i></div></div>
 
 <video id="cam" playsinline muted autoplay></video>
 <canvas id="gl"></canvas>
 <canvas id="fx"></canvas>
 
 <section id="home" class="screen">
-  <nav class="modes"><b>יחד, במצלמה</b><a href="arena/">מרחוק, בזירה</a></nav>
-  <div class="rank"><b id="level"></b><div><span id="xpText"></span><div class="bar thin"><i id="xpBar"></i></div></div>
-    <button id="beasts" class="switch" aria-label="יצורים במצלמה"><svg viewBox="0 0 24 24"><path d="M5 10C2.500 8 2.500 5 4 3c.5 3 2 4 4 4.500M19 10c2.500-2 2.500-5 1-7-.5 3-2 4-4 4.500M5.500 12a6.500 6.500 0 0 1 13 0c0 4-2.500 9-6.500 9s-6.500-5-6.500-9zM9 13h.01M15 13h.01M10 17h4"/></svg></button>
-    <button id="music" class="switch" aria-label="מוזיקה"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
-    <button id="talk" class="switch" aria-label="קריין"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l6 5V5l-6 5zM17 9q3 3 0 6M19.500 6q6 6 0 12"/></svg></button></div>
-  <img id="slot" src="logo.svg?v=14" alt="ZAP">
+  <div class="bar1"><div class="patch dark mark"><img id="slot" src="logo.svg?v=15" alt="ZAP"></div><div class="switches"><button id="beasts" class="switch" aria-label="יצורים במצלמה"><svg viewBox="0 0 24 24"><path d="M5 10C2.500 8 2.500 5 4 3c.5 3 2 4 4 4.500M19 10c2.500-2 2.500-5 1-7-.5 3-2 4-4 4.500M5.500 12a6.500 6.500 0 0 1 13 0c0 4-2.500 9-6.500 9s-6.500-5-6.500-9zM9 13h.01M15 13h.01M10 17h4"/></svg></button><button id="music" class="switch" aria-label="מוזיקה"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button><button id="talk" class="switch" aria-label="קריין"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l6 5V5l-6 5zM17 9q3 3 0 6M19.500 6q6 6 0 12"/></svg></button></div></div>
+  <div class="rank patch sewn"><b id="level"></b><div><span id="xpText"></span><div class="bar thin"><i id="xpBar"></i></div></div></div>
   <div class="stage">
     <img id="stageImg" alt="">
     <button class="step" data-step="-1" aria-label="הקודם"><svg viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></svg></button>
@@ -36,11 +33,11 @@
     <p id="itemText"><b id="itemName"></b> <span id="itemInfo"></span></p>
   </div>
   <div class="panel rise">
-    <dl id="stats"></dl>
     <input id="name" aria-label="שם או כינוי" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="שם או כינוי">
-    <button id="start" class="big shine">פתיחת משחק</button>
-    <button id="practice" class="soft">אימון לבד</button>
+    <button id="start" class="big">פתיחת משחק</button>
+    <div class="pair"><button id="practice" class="soft">אימון לבד</button><a href="arena/" class="soft"><svg class="ic" aria-hidden="true"><use href="icons.svg?v=15#tent"/></svg>לזירה, מרחוק</a></div>
     <p class="tiny">המצלמה נשארת בטלפון. שום תמונה לא נשמרת ולא נשלחת.</p>
+    <dl id="stats"></dl>
   </div>
 </section>
 
@@ -87,7 +84,7 @@
   <div id="gun"><img id="gunImg" alt=""><img id="gunGlow" alt=""></div>
   <footer>
     <button id="fire" aria-label="ירייה"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M58 10 24 56h22l-6 34 36-48H52z"/></svg></button>
-    <button id="reload"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 14A17 17 0 1 0 41 27" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M41 4v14H27z" fill="currentColor"/></svg><span id="ammo">10</span></button>
+    <button id="reload"><svg class="ic" aria-hidden="true"><use href="icons.svg?v=15#reload"/></svg><span id="ammo">10</span></button>
     <button class="leave out" aria-label="יציאה"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 12l24 24M36 12 12 36" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg></button>
   </footer>
   <div id="hurt"></div>
@@ -115,6 +112,6 @@
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script type="module" src="main.js?v=14"></script>
+<script type="module" src="main.js?v=15"></script>
 </body>
 </html>

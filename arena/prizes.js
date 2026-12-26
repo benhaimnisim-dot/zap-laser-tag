@@ -6,7 +6,7 @@ const nextDay = (day) => { const d = new Date(Math.floor(day / 10000), (Math.flo
 export function giftOf(gift, today) { if (gift?.day === today) return null; const row = gift && nextDay(gift.day) === today ? (gift.row + 1) % GIFTS.length : 0; return { row, coins: GIFTS[row] }; }
 
 export const MISSIONS = {
-  kills: { text: "להפיל 12 יריבים", need: 12, coins: 60 }, games: { text: "לסיים 3 קרבות", need: 3, coins: 60 }, wins: { text: "לנצח בקרב", need: 1, coins: 70 }, flags: { text: "להביא 2 דגלים", need: 2, coins: 90 }, hill: { text: "להחזיק את העיגול 40 שניות", need: 40, coins: 80 },
+  kills: { text: "לחסל 12 יריבים", need: 12, coins: 60 }, games: { text: "לסיים 3 קרבות", need: 3, coins: 60 }, wins: { text: "לנצח בקרב", need: 1, coins: 70 }, flags: { text: "להביא 2 דגלים", need: 2, coins: 90 }, hill: { text: "להחזיק את העיגול 40 שניות", need: 40, coins: 80 },
   waves: { text: "לעבור 4 גלים", need: 4, coins: 80 }, ride: { text: "לרכוב 800 מטר", need: 800, coins: 60 }, story: { text: "לסיים משימה בסיפור", need: 1, coins: 80 }, stars: { text: "לזכות בכוכב חדש בסיפור", need: 1, coins: 70 }, nades: { text: "לזרוק 6 רימונים", need: 6, coins: 60 }, powers: { text: "להפעיל את הכוח המיוחד 4 פעמים", need: 4, coins: 60 }, races: { text: "לסיים מרוץ אופנועים", need: 1, coins: 80 }, clan: { text: "לתרום 50 מטבעות לקלאן", need: 50, coins: 60 },
 };
 /** Three missions a day, the same for everybody. */

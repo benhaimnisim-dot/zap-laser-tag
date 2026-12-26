@@ -1,10 +1,10 @@
 // A trial: whoever is in the camera picture gets a creature's head. No match, no score, nothing leaves the phone.
-import { startCamera, stopCamera, cameraAlive } from "../vision.js?v=14";
-import * as fx from "../fx.js?v=14";
-import { unlockSound, play } from "../sound.js?v=14";
-import { BEASTS, HATS, MASKS } from "../arena/rules.js?v=14";
-import { Finder } from "./pose.js?v=14";
-import { Scene } from "./scene.js?v=14";
+import { startCamera, stopCamera, cameraAlive } from "../vision.js?v=15";
+import * as fx from "../fx.js?v=15";
+import { unlockSound, play } from "../sound.js?v=15";
+import { BEASTS, HATS, MASKS } from "../arena/rules.js?v=15";
+import { Finder } from "./pose.js?v=15";
+import { Scene } from "./scene.js?v=15";
 
 const $ = (id) => document.getElementById(id), video = $("cam"), still = document.createElement("canvas"), ink = still.getContext("2d");
 const load = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };

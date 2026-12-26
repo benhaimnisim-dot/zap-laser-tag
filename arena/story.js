@@ -1,5 +1,5 @@
 // The story, for one player: four chapters of three missions. Plain data and rules, no drawing.
-import { BEASTS } from "./rules.js?v=14";
+import { BEASTS } from "./rules.js?v=15";
 
 export const LIVES = 3;
 /** Who speaks on the radio. */

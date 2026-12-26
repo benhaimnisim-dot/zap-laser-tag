@@ -40,7 +40,7 @@ final class Shell: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessage
     #if DEBUG
     if #available(iOS 16.4, *) { v.isInspectable = true }
     if let page = UserDefaults.standard.string(forKey: "page"), let u = URL(string: page, relativeTo: URL(string: "zap://game/")) { first = u.absoluteURL }
-    DispatchQueue.main.asyncAfter(deadline: .now() + 20) { self.report() }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 30) { self.report() }
     #endif
     v.load(URLRequest(url: first))
     return v

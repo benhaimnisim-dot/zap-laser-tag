@@ -9,8 +9,9 @@ xcodebuild -project ZAP.xcodeproj -scheme ZAP -configuration Debug -sdk iphonesi
 built=/tmp/build/Build/Products/Debug-iphonesimulator/ZAP.app; [ -d "$built" ] || exit 1
 id=$(xcrun simctl list devices available | grep -E 'iPhone 1[67] Pro Max' | head -1 | grep -oE '[0-9A-F-]{36}'); [ -n "$id" ] || id=$(xcrun simctl list devices available | grep -m1 iPhone | grep -oE '[0-9A-F-]{36}')
 xcrun simctl bootstatus "$id" -b >/dev/null; xcrun simctl install "$id" "$built" || exit 1
-for page in arena index; do
-  xcrun simctl launch --terminate-running-process --stderr=/tmp/$page.log "$id" "$app" -page "$([ $page = arena ] && echo arena/index.html || echo index.html)"
-  sleep 35; xcrun simctl io "$id" screenshot "$out/iphone-$page.png"; grep 'zap ' /tmp/$page.log | cut -c1-400
+for page in index arena; do # the camera game first: it is lighter, and the simulator is slow in its first minutes
+  xcrun simctl launch --terminate-running-process "$id" "$app" -page "$([ $page = arena ] && echo arena/index.html || echo index.html)"
+  sleep $([ $page = arena ] && echo 75 || echo 35); xcrun simctl io "$id" screenshot "$out/iphone-$page.png" 2>/dev/null
 done
-grep -q 'zap report: \[' /tmp/arena.log
+xcrun simctl spawn "$id" log show --last 5m --style compact --predicate 'process == "ZAP" AND eventMessage CONTAINS "zap "' | tee /tmp/zap.log | cut -c1-500
+grep -q 'zap report: \[.*arena' /tmp/zap.log

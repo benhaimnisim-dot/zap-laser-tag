@@ -20,7 +20,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const check = (name, ok, detail = "") => { console.log(ok ? "PASS" : "FAIL", name, detail); if (!ok) process.exitCode = 1; };
 const browser = await pw[engine].launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const page = await (await browser.newContext({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 2, hasTouch: true })).newPage(), errors = [];
-page.on("pageerror", (e) => errors.push(e.message));
+page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (m.type() === "error") console.log("page says:", m.text().slice(0, 300)); }); // the page tells players only that something did not load
 await page.addInitScript(() => {
   const camera = async () => {
     const i = new Image(); i.src = "/people.jpg"; await i.decode();

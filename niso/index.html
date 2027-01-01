@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<title>ניסו, ניסיון דיבור</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:#03060e;color:#dff6fb;color-scheme:dark;font:17px/1.5 -apple-system,"Arial Hebrew",Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 18px calc(14px + env(safe-area-inset-bottom))}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 55% at 50% 36%,#0b2a55 0,#03060e00 75%),repeating-linear-gradient(0deg,#35e7ee09 0 1px,transparent 1px 34px),repeating-linear-gradient(90deg,#35e7ee09 0 1px,transparent 1px 34px)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:2px solid #35e7ee}
+#orb{flex:0 1 auto;width:min(92vw,46vh,520px);aspect-ratio:1;border-radius:50%;padding:0;margin-top:2vh}#orb canvas{width:100%;height:100%;display:block}
+#st{color:#35e7ee;text-shadow:0 0 12px #35e7ee;min-height:26px;text-align:center}
+#say{font-size:25px;line-height:1.35;font-weight:600;text-align:center;margin:6px 0 12px;min-height:68px;max-width:640px;text-wrap:balance}#say.me{color:#8fb3c4}
+#mid{flex:1;min-height:0;width:100%;max-width:640px;overflow-y:auto}
+.pn{background:linear-gradient(160deg,#0d2a45d9,#071220e6);border:1px solid #35e7ee66;padding:14px;margin-bottom:12px;animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards;box-shadow:0 0 26px #35e7ee22}
+@keyframes rise{from{opacity:0;transform:perspective(900px) translateY(90px) rotateX(-40deg)}}
+.pn h2{margin:0 0 6px;font-size:16px;font-weight:500;color:#35e7ee}.pn p{margin:0;padding:7px 0;border-top:1px solid #35e7ee22}.pn h2+p{border:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 10px;color:#8fb3c4;font-size:15px}.chips span{border:1px solid #35e7ee44;padding:5px 10px}
+#copy{min-height:44px;padding:0 16px;border:1px solid #35e7ee;color:#35e7ee;margin-top:8px}
+#log{color:#8fb3c4;font-size:12px;direction:ltr;text-align:center;max-width:640px;min-height:18px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<button id="orb" aria-label="להעיר את ניסו"><canvas width="680" height="680"></canvas></button>
+<div id="st" role="status">נגיעה בכדור מעירה אותי</div>
+<p id="say" aria-live="polite">ניסו</p>
+<div id="mid"></div>
+<div id="log"></div>
+<script>
+{
+const $=s=>document.querySelector(s),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let phase='sleep',state='idle',rec=null,hearing=false,run=0,quiet=0,direct=false,level=0,t0=0;const steps=[];
+const note=x=>{steps.push(x);$('#log').textContent=steps.slice(-9).join(' > ')};
+const st=(s,t)=>{state=s;$('#st').textContent=t},say=(t,me)=>{$('#say').textContent=t;$('#say').classList.toggle('me',!!me)};
+const panel=(h,l)=>{const d=document.createElement('section');d.className='pn';const a=document.createElement('h2');a.textContent=h;d.append(a,...l.map(x=>{const p=document.createElement('p');p.textContent=x;return p}));$('#mid').prepend(d);while($('#mid').children.length>4)$('#mid').lastChild.remove();$('#mid').scrollTop=0;return d};
+/* mouth: the phone's own Hebrew voice */
+const voice=()=>{try{return speechSynthesis.getVoices().find(v=>/^(he|iw)/i.test(v.lang))}catch{}};
+const talk=(x)=>new Promise(r=>{const me=++run;say(x);st('talk','');let t,began=false;const end=k=>{clearTimeout(t);r(me===run&&k)};
+ try{const u=new SpeechSynthesisUtterance(x);u.lang='he-IL';const v=voice();if(v)u.voice=v;u.onstart=()=>{began=true;note('voice')};u.onend=()=>end('spoken');u.onerror=e=>{note('voice-'+(e.error||'error'));end('silent')};
+  speechSynthesis.cancel();speechSynthesis.speak(u);t=setTimeout(()=>{if(began)t=setTimeout(()=>end('spoken'),x.length*140);else{note('no-voice');speechSynthesis.cancel();end('silent')}},3000)}catch{end('silent')}});
+/* ears: short sessions, never cut from here. iPhone recognition can go deaf after stop() or abort(), WebKit bug 321436 */
+function listen(){if(phase!=='on')return;if(!SR)return noEars();if(hearing){st('listen','מקשיב');return}
+ const me=run;let txt='',err='';rec=new SR();rec.lang='he-IL';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=1;
+ rec.onstart=()=>{note('mic');st('listen','מקשיב, אפשר לדבר')};
+ rec.onaudiostart=()=>note('audio');rec.onspeechstart=()=>{note('speech');level=1};
+ rec.onresult=e=>{txt=[...e.results].map(r=>r[0].transcript).join(' ').trim();level=1;say(txt,1)};
+ rec.onerror=e=>{err=e.error;note('err:'+err)};
+ rec.onend=()=>{hearing=false;clearTimeout(rec.w);if(me!==run)return;note('end');
+  if(txt){quiet=0;note('heard');direct=false;return answer(txt)}
+  if(err==='not-allowed'||err==='service-not-allowed')return denied(err);
+  if(err==='audio-capture')return fail('לא הצלחתי להגיע למיקרופון.','אולי אפליקציה אחרת משתמשת בו. לסגור אותה ולנסות שוב.');
+  if(err==='language-not-supported')return fail('הטלפון לא מציע זיהוי דיבור בעברית בדף הזה.','זה מספיק לי כדי לדעת מה צריך לשנות.');
+  if(err==='network')return fail('אין חיבור לזיהוי הדיבור.','לבדוק את האינטרנט ולגעת שוב בכדור.');
+  quiet++;st('idle','נגיעה בכדור ואני מקשיב');say(quiet>1?'עדיין לא שמעתי אותך.':'לא שמעתי. ננסה שוב?')};
+ hearing=true;st('listen','רגע');
+ try{rec.start()}catch(x){hearing=false;note('start-'+x.name);return fail('ההקשבה לא נפתחה.','לסגור את הדף, לפתוח שוב ולגעת בכדור.')}
+ const r0=rec;rec.w=setTimeout(()=>{if(hearing&&rec===r0&&!txt){note('deaf');hearing=false;run++;try{r0.abort()}catch{}fail('המיקרופון נפתח, אבל שום דבר לא הגיע.','לסגור את ספארי לגמרי, לפתוח שוב ולנסות פעם נוספת.')}},16000)}
+function fail(a,b){st('idle','נגיעה בכדור כדי לנסות שוב');say(a);panel('מה לעשות',[b,'אם זה לא עוזר, צילום מסך של הדף הזה יגיד לי בדיוק מה קרה.'])}
+function denied(e){direct=!direct;if(e==='service-not-allowed')return fail('הטלפון חסם את זיהוי הדיבור.','בהגדרות האייפון: כללי, מקלדת, להפעיל הכתבה. אם הדף נפתח מתוך אפליקציה אחרת, לפתוח אותו בספארי עצמו.');
+ fail('אין לי אישור למיקרופון.','אם אישרת עכשיו, נגיעה נוספת בכדור. אם לא הופיעה שאלה, לוודא שהדף פתוח בספארי עצמו.')}
+function noEars(){st('idle','');say('כאן אין לי אוזניים.');const d=panel('צריך לפתוח אותי בספארי',['להעתיק את הכתובת, לפתוח את ספארי ולהדביק למעלה.']),b=document.createElement('button');b.id='copy';b.textContent='להעתיק את הכתובת';b.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);b.textContent='הועתק'}catch{b.textContent=location.href}};d.append(b);note('no-recognition')}
+/* sample answers, all written here: nothing private, nothing is sent to Claude */
+function think(q){const D=new Date();
+ if(/לישון|לילה טוב|להתראות/.test(q))return{x:'לילה טוב. אני כאן כשצריך.',sleep:1};
+ if(/שעה/.test(q))return{x:'השעה '+D.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+'.'};
+ if(/תאריך|איזה יום|היום יום/.test(q))return{x:'היום '+D.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'})+'.'};
+ if(/חדשות|בעולם/.test(q))return{x:'פתחתי חדשות. זו דוגמה בלבד.',p:['חדשות, דוגמה',['כאן תעלה כותרת ראשונה','כאן תעלה כותרת שנייה','כאן תעלה כותרת שלישית']]};
+ if(/משימ|תזכור/.test(q)&&!/תזכיר/.test(q))return{x:'אלה המשימות. זו דוגמה בלבד.',p:['משימות, דוגמה',['משימה ראשונה','משימה שנייה']]};
+ if(/פרויקט|עדכון|עדכן|מה חדש/.test(q))return{x:'העדכון יעלה כאן. זו דוגמה בלבד.',p:['עדכון, דוגמה',['מה הושלם היום','מה מחכה','מה הבא בתור']]};
+ if(/שומע|נשמע/.test(q))return{x:'שומע אותך מצוין.'};
+ if(/מי אתה|איך קוראים|השם שלך/.test(q))return{x:'אני ניסו. נעים מאוד.'};
+ if(/מה נשמע|מה שלומך|מה קורה|מה המצב/.test(q))return{x:'הכול טוב. שומע אותך, וזה העיקר.'};
+ if(/תודה/.test(q))return{x:'בשמחה.'};
+ return{x:'שמעתי: '+q+'.'}}
+async function answer(q){const a=think(q);if(a.p)panel(...a.p);const ok=await talk(a.x);if(!ok)return;if(a.sleep)return sleep();listen()}
+function sleep(){phase='sleep';$('#mid').textContent='';st('idle','נגיעה בכדור מעירה אותי');say('ניסו')}
+async function wake(){phase='on';t0=performance.now();$('#mid').textContent='';const h=new Date().getHours(),g=h<5?'לילה טוב':h<12?'בוקר טוב':h<17?'צהריים טובים':h<22?'ערב טוב':'לילה טוב';
+ const c=document.createElement('div');c.className='chips';['מה השעה','תראה לי חדשות','אתה שומע אותי','פתח משימות'].forEach(t=>{const s=document.createElement('span');s.textContent=t;c.append(s)});$('#mid').append(c);
+ const ok=await talk(g+'. אני ניסו. דבר אליי.');if(ok)listen()}
+$('#orb').onclick=()=>{if(phase==='sleep')return wake();if(hearing)return;if(state==='talk'){run++;speechSynthesis.cancel()}
+ if(direct)listen();else if(quiet||state==='idle'){talk('כן?').then(ok=>ok&&listen())}else listen()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='on'){run++;try{speechSynthesis.cancel()}catch{}if(hearing){hearing=false;clearTimeout(rec?.w);try{rec.abort()}catch{}}st('idle','נגיעה בכדור ואני מקשיב')}});
+try{speechSynthesis.getVoices()}catch{}
+/* orb */
+const cx=$('canvas').getContext('2d'),N=1500,P=Array.from({length:N},(_,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.399963;return{x:Math.cos(a)*r,y,z:Math.sin(a)*r,a:Math.random()*6.283,k:Math.random()}});let amp=0,spin=0,last=0;
+function frame(ms){requestAnimationFrame(frame);if(document.hidden)return;const t=ms/1000,dt=Math.min(.1,t-last);last=t;spin+=dt*.35;level*=.94;
+ const on=phase==='on',e=on?(ms-t0)/1000:9,rg=e<2?Math.sin(Math.min(1,e/2)*Math.PI):0;amp+=((state==='talk'?1:state==='listen'?.12+level:0)-amp)*.14;
+ cx.globalCompositeOperation='source-over';cx.clearRect(0,0,680,680);cx.globalCompositeOperation='lighter';
+ const R=190,c=Math.cos(spin),s=Math.sin(spin),g=cx.createRadialGradient(340,340,20,340,340,320);g.addColorStop(0,on?'#2b7dff77':'#123f9a55');g.addColorStop(1,'#2b7dff00');cx.fillStyle=g;cx.fillRect(0,0,680,680);
+ if(!on){cx.strokeStyle='#35b7ff55';cx.lineWidth=1.3;for(let k=0;k<6;k++){cx.beginPath();cx.ellipse(340,340,Math.abs(Math.cos(spin+k*Math.PI/6))*R,R,0,0,7);cx.stroke()}}
+ for(const p of P){const w=1+amp*.16*Math.sin(p.y*5+t*7+p.a*.25)*Math.sin(t*5)+.012*Math.sin(t*1.4+p.a),z=(p.z*c-p.x*s)*w;let X=(p.x*c+p.z*s)*w*R,Y=p.y*w*R;if(rg){const q=R*(.82+p.k*p.k*.62),A=p.a+spin*3;X+=(Math.cos(A)*q-X)*rg;Y+=(Math.sin(A)*q-Y)*rg}
+  cx.globalAlpha=(on?.85:.45)*(.25+.75*Math.max(0,Math.min(1,(z+1)/2)));cx.fillStyle=p.k>.8?'#a8f6ff':p.k>.45?'#35c9ff':'#2b7dff';const q=3.8*(.72+z*.28);cx.fillRect(340+X-q/2,340+Y-q/2,q,q)}
+ cx.globalAlpha=1;if(state==='listen'){cx.lineWidth=2.5;for(let k=0;k<2;k++){const u=(t*.45+k/2)%1;cx.strokeStyle=`rgba(53,231,238,${(1-u)*.55})`;cx.beginPath();cx.arc(340,340,R+14+u*(60+level*50),0,7);cx.stroke()}}}
+requestAnimationFrame(frame);
+}
+</script></body></html>
